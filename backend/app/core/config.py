@@ -1,0 +1,37 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "FinTwin AI"
+    app_env: str = "development"
+    secret_key: str = "dev-only-change-me"
+    database_url: str = "sqlite:///./fintwin.db"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    auth_mode: str = "demo"
+    clerk_jwks_url: str = ""
+    clerk_issuer: str = ""
+    default_currency: str = "INR"
+    default_timezone: str = "Asia/Kolkata"
+    financial_year_start_month: int = 4
+    demo_user_external_id: str = "user_demo_priya"
+    ai_provider: str = "none"
+    groq_api_key: str = ""
+    gemini_api_key: str = ""
+    openai_api_key: str = ""
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

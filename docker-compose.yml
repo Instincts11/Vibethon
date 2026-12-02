@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fintwin
+      POSTGRES_PASSWORD: fintwin
+      POSTGRES_DB: fintwin
+    ports:
+      - "5432:5432"
+    volumes:
+      - fintwin_pg:/var/lib/postgresql/data
+
+volumes:
+  fintwin_pg:
