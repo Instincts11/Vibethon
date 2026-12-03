@@ -62,19 +62,10 @@ export default function HomePage() {
     <div className="ft-page text-slate-800">
       <AppHeader />
 
-      <section className="relative bg-[#f3edff]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 right-[12%] h-[460px] w-[520px] rounded-full bg-violet-300/30 blur-3xl" />
-          <svg className="absolute bottom-0 left-0 h-36 w-full text-violet-300 md:h-40" viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <path fill="url(#heroMountains)" d="M0 320V210l80-40 120 70 160-110 140 80 180-90 130 50 190-80 140 60 160-40 140 30V320z" />
-            <path fill="#c4b5fd" opacity="0.55" d="M0 320V250l110-30 150 40 170-70 160 50 200-40 180 20 150-50 160 30 159 10V320z" />
-            <defs>
-              <linearGradient id="heroMountains" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ddd6fe" />
-                <stop offset="100%" stopColor="#a78bfa" />
-              </linearGradient>
-            </defs>
-          </svg>
+      <section className="relative bg-[#f4efff]">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%]">
+          <img src="/hero-mountains.jpg" alt="" className="h-full w-full object-cover object-[center_72%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#f4efff] via-[#f4efff]/25 to-transparent" />
         </div>
         <div className="relative mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-visible px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-2 lg:pt-3">
         <div className="min-w-0 lg:pl-6 xl:pl-10">
