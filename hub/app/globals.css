@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4efff;
+  --foreground: #1e1533;
+  --ft-primary: #6d28d9;
+  --ft-primary-strong: #5b21b6;
+  --ft-accent: #7c3aed;
+  --ft-ink: #1e1533;
+  --ft-muted: #6b6280;
+  --ft-card: #ffffff;
+  --ft-line: #ece6ff;
+  --ft-income: #059669;
+  --ft-expense: #e11d48;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--ft-primary);
+  --color-accent: var(--ft-accent);
+  --font-sans: var(--font-plus-jakarta);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), "Segoe UI", sans-serif;
+}
+
+@layer base {
+  a {
+    text-decoration: none;
+  }
+}
+
+.ft-page {
+  background:
+    radial-gradient(1200px 420px at 80% -10%, rgba(167, 139, 250, 0.28), transparent 55%),
+    radial-gradient(900px 360px at 0% 0%, rgba(196, 181, 253, 0.35), transparent 50%),
+    #f4efff;
+}
+
+.ft-card {
+  background: #fff;
+  border: 1px solid #ece6ff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
+}
+
+.ft-chip {
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #6d28d9;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.hero-tour {
+  perspective: 1800px;
+}
+
+.hero-tour-card {
+  transform: rotateX(11deg) rotateY(-20deg) rotateZ(7deg);
+  transform-origin: left center;
+}
+
+.hero-tour-ring-lg {
+  transform-origin: 48px 48px;
+  transform: rotate(-90deg);
+  stroke-dasharray: 214;
+  stroke-dashoffset: 214;
+  animation: hero-tour-ring-lg 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero-tour-bar {
+  display: block;
+  transform: scaleY(0);
+  animation: hero-tour-bar 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero-tour-ring {
+  transform-origin: 36px 36px;
+  transform: rotate(-90deg);
+  stroke-dasharray: 163;
+  stroke-dashoffset: 163;
+  animation: hero-tour-ring 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero-hotspot {
+  transition: box-shadow 280ms ease, transform 280ms ease;
+}
+
+.hero-hotspot-0 {
+  animation: hero-focus-0 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-1 {
+  animation: hero-focus-1 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-2 {
+  animation: hero-focus-2 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-3 {
+  animation: hero-focus-3 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-4 {
+  animation: hero-focus-4 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-5 {
+  animation: hero-focus-5 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-hotspot-6 {
+  animation: hero-focus-6 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hero-tour-cursor {
+  position: absolute;
+  z-index: 6;
+  width: 22px;
+  height: 22px;
+  left: 10%;
+  top: 20%;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 4px 6px rgba(17, 24, 39, 0.35));
+  will-change: left, top;
+  animation: hero-tour-cursor 7s cubic-bezier(0.45, 0.05, 0.2, 1) infinite;
+}
+
+@keyframes hero-tour-bar {
+  0% {
+    transform: scaleY(0);
+  }
+  12%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes hero-tour-ring {
+  0% {
+    stroke-dashoffset: 163;
+  }
+  16%,
+  100% {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes hero-tour-ring-lg {
+  0% {
+    stroke-dashoffset: 214;
+  }
+  16%,
+  100% {
+    stroke-dashoffset: 32;
+  }
+}
+
+@keyframes hero-tour-cursor {
+  0%,
+  4% {
+    left: 10%;
+    top: 20%;
+  }
+  12%,
+  16% {
+    left: 32%;
+    top: 20%;
+  }
+  24%,
+  28% {
+    left: 54%;
+    top: 20%;
+  }
+  36%,
+  40% {
+    left: 76%;
+    top: 20%;
+  }
+  50%,
+  56% {
+    left: 30%;
+    top: 52%;
+  }
+  66%,
+  72% {
+    left: 74%;
+    top: 52%;
+  }
+  84%,
+  90% {
+    left: 70%;
+    top: 84%;
+  }
+  100% {
+    left: 10%;
+    top: 20%;
+  }
+}
+
+@keyframes hero-focus-0 {
+  0%,
+  10% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+  14%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+}
+@keyframes hero-focus-1 {
+  0%,
+  10%,
+  22%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+  12%,
+  20% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+}
+@keyframes hero-focus-2 {
+  0%,
+  22%,
+  34%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+  24%,
+  32% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+}
+@keyframes hero-focus-3 {
+  0%,
+  34%,
+  46%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+  36%,
+  44% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+}
+@keyframes hero-focus-4 {
+  0%,
+  48%,
+  62%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+  50%,
+  60% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+}
+@keyframes hero-focus-5 {
+  0%,
+  64%,
+  78%,
+  100% {
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.04);
+    transform: none;
+  }
+  66%,
+  76% {
+    box-shadow: 0 0 0 2px #7c3aed, 0 8px 18px rgba(124, 58, 237, 0.18);
+    transform: translateY(-1px);
+  }
+}
+@keyframes hero-focus-6 {
+  0%,
+  82%,
+  96%,
+  100% {
+    box-shadow: 0 10px 18px rgba(109, 40, 217, 0.28);
+    transform: none;
+  }
+  84%,
+  94% {
+    box-shadow: 0 0 0 2px #fff, 0 12px 24px rgba(76, 29, 149, 0.35);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tour-card {
+    transform: none;
+  }
+  .hero-tour-bar,
+  .hero-tour-ring,
+  .hero-tour-ring-lg,
+  .hero-hotspot,
+  .hero-tour-cursor {
+    animation: none !important;
+  }
+  .hero-tour-bar {
+    transform: scaleY(1);
+  }
+  .hero-tour-ring {
+    stroke-dashoffset: 24;
+  }
+  .hero-tour-ring-lg {
+    animation: none !important;
+    stroke-dashoffset: 32;
+  }
+  .hero-tour-cursor {
+    display: none;
+  }
+}
