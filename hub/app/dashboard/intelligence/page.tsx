@@ -22,10 +22,12 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
+import { SpendDonut } from "@/components/charts/spend-donut";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
-import { api, type ChatResponse, type OverviewResponse } from "@/lib/api";
+import { api, type ChatResponse, type ForecastResponse, type OverviewResponse } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/money";
 import { INTELLIGENCE_TABS } from "@/lib/nav";
@@ -648,6 +650,7 @@ function InsightGlyph({ kind }: { kind: string }) {
 function AnalyticsPanel({ data }: { data: OverviewResponse }) {
   const categories = [...data.spending_by_category].sort((a, b) => Number(b.amount) - Number(a.amount));
   const top = categories[0];
+  const budgetLines = data.budgets[0]?.categories ?? [];
   const trend = data.cashflow_trend.map((point) => ({
     month: point.month,
     expenses: Number(point.expenses),
@@ -657,7 +660,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Total expenses" value={formatINR(data.kpis.expenses)} />
+        <Metric label="Total expenses" value={formatINR(data.kpis.expenses)} hint={data.period.label} />
         <Metric
           label="vs previous period"
           value={
@@ -667,11 +670,11 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
           }
           tone={data.kpis.expense_change_pct !== null && data.kpis.expense_change_pct > 0 ? "rose" : "emerald"}
         />
-        <Metric label="Top category" value={top ? formatINR(top.amount) : "—"} hint={top?.name} />
-        <Metric label="Categories tracked" value={String(categories.length)} />
+        <Metric label="Top category" value={top ? formatINR(top.amount) : "—"} hint={top ? `${top.name} · ${top.share}%` : undefined} />
+        <Metric label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={Number(data.kpis.net_cash_flow) >= 0 ? "emerald" : "rose"} />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <section className="ft-card p-5">
           <h2 className="font-bold">Spend trend</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Income vs expenses across {data.period.label}.</p>
@@ -718,6 +721,79 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
             ))}
           </ul>
         </section>
+
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Category mix</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Same shares as Overview.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Budget pressure</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Twin budget lines vs analytics categories.</p>
+          <ul className="mt-3 space-y-2">
+            {budgetLines.length === 0 ? (
+              <li className="text-sm text-slate-500 dark:text-zinc-400">No budget lines on this twin.</li>
+            ) : (
+              budgetLines.map((item) => (
+                <li key={item.name} className="rounded-2xl bg-violet-50 p-3 dark:bg-white/5">
+                  <div className="flex justify-between text-sm">
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="font-bold">{Math.round(item.progress)}%</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-black/30">
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, item.progress)}%`, background: item.color || "#7c3aed" }} />
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                    {formatINR(item.spent)} / {formatINR(item.limit)}
+                  </p>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Recent ledger sample</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {data.recent_transactions.slice(0, 5).map((txn) => (
+              <li key={txn.id} className="flex justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{txn.merchant ?? txn.description}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{txn.category}</p>
+                </div>
+                <span className={`shrink-0 font-bold tabular-nums ${Number(txn.amount) < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatINR(txn.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Health & goals</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <HealthRing score={data.health.score} label={data.health.label} />
+            <ul className="min-w-[140px] space-y-1.5 text-xs text-slate-600 dark:text-zinc-300">
+              {data.health.flags.slice(0, 3).map((flag) => (
+                <li key={flag.label} className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
+                  {flag.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="mt-4 space-y-2 text-sm">
+            {data.goals.slice(0, 3).map((goal) => (
+              <li key={goal.id} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <div className="flex justify-between">
+                  <span className="font-semibold">{goal.name}</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-300">{Math.round(goal.progress)}%</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <section className="ft-card p-5">
@@ -739,41 +815,120 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
 }
 
 function AnomaliesPanel({ data }: { data: OverviewResponse }) {
+  const high = data.anomalies.filter((item) => item.severity.toLowerCase() === "high").length;
+  const topSpend = [...data.spending_by_category].sort((a, b) => Number(b.amount) - Number(a.amount))[0];
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Metric label="Flagged this period" value={String(data.anomalies.length)} />
-        <Metric label="Expense change" value={data.kpis.expense_change_pct === null ? "—" : `${data.kpis.expense_change_pct.toFixed(1)}%`} />
+        <Metric label="High severity" value={String(high)} tone={high ? "rose" : "emerald"} />
+        <Metric
+          label="Expense change"
+          value={data.kpis.expense_change_pct === null || data.kpis.expense_change_pct === undefined ? "—" : `${data.kpis.expense_change_pct.toFixed(1)}%`}
+          tone={data.kpis.expense_change_pct !== null && data.kpis.expense_change_pct > 0 ? "rose" : "emerald"}
+        />
         <Metric label="Period" value={data.period.label} />
       </div>
+
       <section className="ft-card p-5">
-        <h2 className="font-bold">Detected anomalies</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Unusual amounts or merchants compared with your recent pattern.</p>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-bold">Detected anomalies</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Unusual amounts or merchants compared with your recent pattern — amounts stay twin-authored.</p>
+          </div>
+          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
+        </div>
         {data.anomalies.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">
             No anomalies in this range. Spending looks consistent with your recent twin.
           </p>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {data.anomalies.map((item) => (
               <li key={item.id} className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10 dark:ring-1 dark:ring-amber-500/20">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-2">
+                <div className="flex h-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                    <div>
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300">{item.explanation}</p>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 dark:text-zinc-50">{item.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-zinc-300">{item.explanation}</p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    {item.actual_amount ? <p className="text-sm font-bold">{formatINR(item.actual_amount)}</p> : null}
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">{item.severity}</p>
+                  <div className="shrink-0 text-left sm:text-right">
+                    {item.actual_amount ? <p className="text-sm font-bold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(item.actual_amount)}</p> : null}
+                    <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">{item.severity}</p>
                   </div>
                 </div>
               </li>
             ))}
           </ul>
         )}
+      </section>
+
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <section className="ft-card flex h-full flex-col p-5">
+          <h2 className="font-bold">Context from the twin</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Period totals that frame the flags above.</p>
+          <dl className="mt-4 flex flex-1 flex-col gap-2 text-sm">
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Period expenses</dt>
+              <dd className="font-bold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(data.kpis.expenses)}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Top category</dt>
+              <dd className="truncate font-bold text-slate-900 dark:text-zinc-50">{topSpend ? topSpend.name : "—"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Recent rows</dt>
+              <dd className="font-bold text-slate-900 dark:text-zinc-50">{data.recent_transactions.length}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Net cash flow</dt>
+              <dd className="font-bold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(data.kpis.net_cash_flow)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="ft-card flex h-full flex-col p-5">
+          <h2 className="font-bold">Related transactions</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Recent twin rows for cross-checking merchants and categories.</p>
+          <ul className="mt-4 flex flex-1 flex-col gap-2 text-sm">
+            {data.recent_transactions.slice(0, 4).map((txn) => (
+              <li key={txn.id} className="flex items-start justify-between gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900 dark:text-zinc-50">{txn.description}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-zinc-400">
+                    {txn.merchant ?? "—"} · {txn.category}
+                  </p>
+                </div>
+                <span className={`shrink-0 text-sm font-bold tabular-nums ${Number(txn.amount) < 0 ? "text-rose-600" : "text-emerald-600"}`}>
+                  {formatINR(txn.amount)}
+                </span>
+              </li>
+            ))}
+            {data.recent_transactions.length === 0 ? (
+              <li className="rounded-2xl bg-violet-50 px-3 py-2.5 text-slate-500 dark:bg-white/5 dark:text-zinc-400">No recent transactions available.</li>
+            ) : null}
+          </ul>
+        </section>
+
+        <section className="ft-card flex h-full flex-col p-5 md:col-span-2 xl:col-span-1">
+          <h2 className="font-bold">How to act</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Next steps without inventing balances.</p>
+          <ul className="mt-4 flex flex-1 flex-col gap-2 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">
+            <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Confirm or dismiss after checking the merchant and category.</li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Ask AI Assistant why a charge spiked versus the prior period.</li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Generate an Anomaly Report for a shareable evidence pack.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section className="ft-card p-5">
+        <h2 className="font-bold">Spend backdrop</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Cash-flow bars help show whether flags sit inside a rising expense month.</p>
+        <div className="mt-3">
+          <CashflowBars data={data.cashflow_trend} />
+        </div>
       </section>
     </div>
   );
@@ -781,65 +936,140 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
 
 function RecurringPanel({ data }: { data: OverviewResponse }) {
   const total = data.upcoming_bills.reduce((sum, bill) => sum + Number(bill.expected_amount || 0), 0);
+  const ranked = [...data.upcoming_bills].sort((a, b) => Number(b.expected_amount) - Number(a.expected_amount));
+  const largest = ranked[0];
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Metric label="Upcoming bills" value={String(data.upcoming_bills.length)} />
         <Metric label="Expected outflow" value={formatINR(total)} />
-        <Metric label="Coverage" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "n/a"} />
+        <Metric label="Largest bill" value={largest ? formatINR(largest.expected_amount) : "—"} hint={largest?.name} />
+        <Metric label="Coverage" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "n/a"} hint={`Liquid ${formatINR(data.kpis.liquid_savings)}`} />
       </div>
-      <section className="ft-card p-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-bold">BillGuard calendar</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Recurring obligations FinTwin can see. It does not pay or cancel subscriptions.</p>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_0.9fr]">
+        <section className="ft-card p-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-bold">BillGuard calendar</h2>
+              <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Recurring obligations FinTwin can see. It does not pay or cancel subscriptions.</p>
+            </div>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
           </div>
-          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
-        </div>
-        {data.upcoming_bills.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500 dark:text-zinc-400">No recurring payments scheduled in this window.</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-violet-50 dark:divide-white/5">
-            {data.upcoming_bills.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-white/5 dark:text-violet-300">
-                    <CalendarClock className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-semibold">{item.name}</p>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">
-                      {item.frequency}
-                      {item.next_date ? ` · next ${item.next_date}` : ""}
-                    </p>
+          {data.upcoming_bills.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500 dark:text-zinc-400">No recurring payments scheduled in this window.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-violet-50 dark:divide-white/5">
+              {data.upcoming_bills.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-white/5 dark:text-violet-300">
+                      <CalendarClock className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-semibold">{item.name}</p>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">
+                        {item.frequency}
+                        {item.next_date ? ` · next ${item.next_date}` : ""}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <p className="font-bold">{formatINR(item.expected_amount)}</p>
+                  <p className="font-bold">{formatINR(item.expected_amount)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <aside className="space-y-4">
+          <section className="ft-card p-5">
+            <h2 className="font-bold">Outflow ranking</h2>
+            <ul className="mt-3 space-y-2">
+              {ranked.map((item, index) => (
+                <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 text-sm dark:bg-white/5">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">{index + 1}</span>
+                    <span className="truncate font-semibold">{item.name}</span>
+                  </span>
+                  <span className="shrink-0 font-bold tabular-nums">{formatINR(item.expected_amount)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="ft-card p-5">
+            <h2 className="font-bold">Affordability check</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <dt className="text-slate-500 dark:text-zinc-400">Expected bills</dt>
+                <dd className="font-bold tabular-nums">{formatINR(total)}</dd>
+              </div>
+              <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <dt className="text-slate-500 dark:text-zinc-400">Period income</dt>
+                <dd className="font-bold tabular-nums">{formatINR(data.kpis.income)}</dd>
+              </div>
+              <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <dt className="text-slate-500 dark:text-zinc-400">Period expenses</dt>
+                <dd className="font-bold tabular-nums">{formatINR(data.kpis.expenses)}</dd>
+              </div>
+              <div className="flex justify-between rounded-2xl bg-sky-50 px-3 py-2 dark:bg-sky-500/10">
+                <dt className="text-slate-500 dark:text-zinc-400">Liquid savings</dt>
+                <dd className="font-bold tabular-nums text-sky-700 dark:text-sky-300">{formatINR(data.kpis.liquid_savings)}</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Cash-flow backdrop</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Whether recurring drag sits inside a surplus or deficit month.</p>
+          <div className="mt-3">
+            <CashflowBars data={data.cashflow_trend} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Twin notes</h2>
+          <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-zinc-300">
+            {data.insights.slice(0, 3).map((insight) => (
+              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
               </li>
             ))}
+            {data.anomalies.slice(0, 1).map((item) => (
+              <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                <span className="font-semibold">{item.title}.</span> {item.explanation}
+              </li>
+            ))}
+            {!data.insights.length && !data.anomalies.length ? (
+              <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">Ask AI Assistant which recurring payment to review first.</li>
+            ) : null}
           </ul>
-        )}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
 
 function ForecastPanel({ data }: { data: OverviewResponse }) {
+  const forecast = useQuery({ queryKey: ["intelligence-forecast"], queryFn: () => api.forecasts() });
+  const forecastData = forecast.data as ForecastResponse | undefined;
   const trend = data.cashflow_trend.map((point) => ({
     month: point.month,
     net: Number(point.income) - Number(point.expenses),
+  }));
+  const projection = (forecastData?.projection ?? []).map((point) => ({
+    month: point.month,
+    balance: Number(point.balance),
   }));
   const surplus = Number(data.kpis.net_cash_flow);
 
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Liquid savings" value={formatINR(data.kpis.liquid_savings)} />
-        <Metric label="Runway" value={data.kpis.runway_months ? `${data.kpis.runway_months} months` : "n/a"} />
+        <Metric label="Liquid savings" value={formatINR(forecastData?.available_cash ?? data.kpis.liquid_savings)} />
+        <Metric label="Runway" value={(forecastData?.runway_months ?? data.kpis.runway_months) ? `${forecastData?.runway_months ?? data.kpis.runway_months} months` : "n/a"} />
         <Metric label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={surplus >= 0 ? "emerald" : "rose"} />
-        <Metric label="Savings rate" value={data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a"} />
+        <Metric label="Monthly burn" value={forecastData ? formatINR(forecastData.total_monthly) : formatINR(data.kpis.expenses)} hint={forecastData ? "forecast total" : data.period.label} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <section className="ft-card p-5">
           <h2 className="font-bold">Cash-flow momentum</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Recent net flow used as the baseline for near-term outlook.</p>
@@ -861,12 +1091,38 @@ function ForecastPanel({ data }: { data: OverviewResponse }) {
           </div>
         </section>
         <section className="ft-card p-5">
+          <h2 className="font-bold">Forward balances</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            {forecast.isPending ? "Loading LiquidityOS projection…" : "Deterministic projection from forecasts API — labeled as simulation, not live balances."}
+          </p>
+          <div className="mt-2 h-52">
+            {projection.length ? (
+              <ResponsiveContainer>
+                <AreaChart data={projection}>
+                  <defs>
+                    <linearGradient id="forecast-balance-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                  <YAxis hide />
+                  <Tooltip formatter={(value) => [formatINR(Number(value)), "Balance"]} />
+                  <Area type="monotone" dataKey="balance" stroke="#7c3aed" strokeWidth={2.5} fill="url(#forecast-balance-fill)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="grid h-full place-items-center text-sm text-slate-500 dark:text-zinc-400">Projection unavailable.</p>
+            )}
+          </div>
+        </section>
+        <section className="ft-card p-5">
           <h2 className="font-bold">Outlook notes</h2>
           <ul className="mt-3 space-y-3 text-sm">
             <li className="rounded-2xl bg-violet-50 p-3 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
               <p className="font-semibold">Runway buffer</p>
               <p className="mt-1 text-slate-600 dark:text-zinc-300">
-                Liquid savings cover about {data.kpis.runway_months ?? "n/a"} months of essential spend at the current burn.
+                Liquid savings cover about {forecastData?.runway_months ?? data.kpis.runway_months ?? "n/a"} months of essential spend at the current burn.
               </p>
             </li>
             <li className="rounded-2xl bg-violet-50 p-3 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
@@ -879,6 +1135,51 @@ function ForecastPanel({ data }: { data: OverviewResponse }) {
               <p className="font-semibold">Stress tests</p>
               <p className="mt-1 text-slate-600 dark:text-zinc-300">Open Simulations → LiquidityOS for salary-delay and job-loss scenarios on this twin.</p>
             </li>
+          </ul>
+        </section>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Burn breakdown</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt>Essential</dt>
+              <dd className="font-bold tabular-nums">{forecastData ? formatINR(forecastData.essential_monthly) : "—"}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt>Discretionary</dt>
+              <dd className="font-bold tabular-nums">{forecastData ? formatINR(forecastData.discretionary_monthly) : "—"}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt>Total monthly</dt>
+              <dd className="font-bold tabular-nums">{forecastData ? formatINR(forecastData.total_monthly) : formatINR(data.kpis.expenses)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt>Monthly inflow</dt>
+              <dd className="font-bold tabular-nums">{forecastData ? formatINR(forecastData.monthly_inflow) : formatINR(data.kpis.income)}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Assumptions in force</h2>
+          <ul className="mt-3 space-y-2 text-[12px] text-slate-600 dark:text-zinc-300">
+            {(forecastData?.assumptions ?? ["Projection uses last complete month income and expenses as a repeating baseline."]).map((item) => (
+              <li key={item} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Upcoming obligations</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {data.upcoming_bills.slice(0, 4).map((bill) => (
+              <li key={bill.id} className="flex justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="truncate font-semibold">{bill.name}</span>
+                <span className="shrink-0 font-bold tabular-nums">{formatINR(bill.expected_amount)}</span>
+              </li>
+            ))}
+            {data.upcoming_bills.length === 0 ? <li className="text-slate-500 dark:text-zinc-400">No upcoming bills on the twin.</li> : null}
           </ul>
         </section>
       </div>
@@ -898,46 +1199,118 @@ function ReportsPanel({ data }: { data: OverviewResponse }) {
 
   return (
     <div className="space-y-4">
-      <section className="ft-card p-5">
-        <div className="flex items-center gap-2">
-          <FileText className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-          <h2 className="font-bold">Report Studio</h2>
-        </div>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-          Generate evidence-backed reports from the same Python totals the dashboard uses. AI writes narrative, not the numbers.
-        </p>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {reports.map((item) => {
-            const active = kind === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setKind(item.id)}
-                className={cn(
-                  "rounded-2xl p-4 text-left ring-1 transition",
-                  active
-                    ? "bg-violet-600 text-white ring-violet-600"
-                    : "bg-violet-50 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/8",
-                )}
-              >
-                <item.icon className={cn("h-4 w-4", active ? "text-white" : "text-violet-600 dark:text-violet-400")} />
-                <p className="mt-2 text-sm font-bold">{item.label}</p>
-                <p className={cn("mt-1 text-xs", active ? "text-violet-100" : "text-slate-500 dark:text-zinc-400")}>{item.body}</p>
-              </button>
-            );
-          })}
-        </div>
-        <button
-          type="button"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate()}
-        >
-          <Download className="h-4 w-4" />
-          {mutation.isPending ? "Generating…" : `Generate ${reports.find((item) => item.id === kind)?.label}`}
-        </button>
-      </section>
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Period" value={data.period.label} />
+        <Metric label="Expenses" value={formatINR(data.kpis.expenses)} />
+        <Metric label="Anomalies" value={String(data.anomalies.length)} />
+        <Metric label="Health" value={`${data.health.score}`} hint={data.health.label} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_0.95fr]">
+        <section className="ft-card p-5">
+          <div className="flex items-center gap-2">
+            <FileText className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <h2 className="font-bold">Report Studio</h2>
+          </div>
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            Generate evidence-backed reports from the same Python totals the dashboard uses. AI writes narrative, not the numbers.
+          </p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {reports.map((item) => {
+              const active = kind === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setKind(item.id)}
+                  className={cn(
+                    "rounded-2xl p-4 text-left ring-1 transition",
+                    active
+                      ? "bg-violet-600 text-white ring-violet-600"
+                      : "bg-violet-50 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/8",
+                  )}
+                >
+                  <item.icon className={cn("h-4 w-4", active ? "text-white" : "text-violet-600 dark:text-violet-400")} />
+                  <p className="mt-2 text-sm font-bold">{item.label}</p>
+                  <p className={cn("mt-1 text-xs", active ? "text-violet-100" : "text-slate-500 dark:text-zinc-400")}>{item.body}</p>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate()}
+          >
+            <Download className="h-4 w-4" />
+            {mutation.isPending ? "Generating…" : `Generate ${reports.find((item) => item.id === kind)?.label}`}
+          </button>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Snapshot included in reports</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Live twin figures that ground every generated narrative.</p>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Income</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.income)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Expenses</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.expenses)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Net cash flow</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.net_cash_flow)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Liquid savings</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.liquid_savings)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Runway</dt>
+              <dd className="font-bold">{data.kpis.runway_months ? `${data.kpis.runway_months} mo` : "n/a"}</dd>
+            </div>
+          </dl>
+          <ul className="mt-3 space-y-1 text-[11px] text-slate-500 dark:text-zinc-400">
+            {data.data_limitations.slice(0, 2).map((item) => (
+              <li key={item}>• {item}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Category preview</h2>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Anomaly preview</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {data.anomalies.length === 0 ? (
+              <li className="rounded-2xl bg-emerald-50 px-3 py-2 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">No anomalies to pack into the report.</li>
+            ) : (
+              data.anomalies.slice(0, 3).map((item) => (
+                <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                  <p className="font-semibold">{item.title}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600 dark:text-zinc-300">{item.severity}</p>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold">Insights preview</h2>
+          <ul className="mt-3 space-y-2 text-[12px] text-slate-600 dark:text-zinc-300">
+            {data.insights.slice(0, 3).map((insight) => (
+              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
       {mutation.data ? (
         <section className="ft-card overflow-hidden p-5">
           <h3 className="font-bold">Report payload</h3>
