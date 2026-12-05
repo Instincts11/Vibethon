@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.api.v1.auth import router as auth_router
 from app.core.dependencies import get_current_user
 from app.database.session import get_db
 from app.ingestion.csv_parser import parse_csv_text
@@ -22,6 +23,7 @@ from app.services.seed import seed_demo
 from app.services.simulations import liquidity_payload, run_scenario
 
 router = APIRouter()
+router.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 
 class ChatRequest(BaseModel):

@@ -2,17 +2,35 @@ from fastapi import Depends, Header, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
+from app.core.security import TokenError, decode_access_token
 from app.database.session import get_db
 from app.models.user import User
 
 
 def get_current_user(
     db: Session = Depends(get_db),
+    authorization: str | None = Header(default=None),
     x_demo_user: str | None = Header(default=None, alias="X-Demo-User"),
 ) -> User:
     settings = get_settings()
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+        try:
+            user_id = decode_access_token(token)
+        except TokenError as exc:
+            raise HTTPException(status_code=401, detail=exc.message) from exc
+        user = (
+            db.query(User)
+            .options(joinedload(User.preferences))
+            .filter(User.id == user_id)
+            .one_or_none()
+        )
+        if user is None:
+            raise HTTPException(status_code=401, detail="Sign in required.")
+        return user
+
     if settings.auth_mode != "demo":
-        raise HTTPException(status_code=401, detail="Clerk verification is not configured yet.")
+        raise HTTPException(status_code=401, detail="Sign in required.")
 
     external_id = x_demo_user or settings.demo_user_external_id
     user = (

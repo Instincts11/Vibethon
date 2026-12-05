@@ -13,7 +13,7 @@ export function WorkspaceTabs({
   onChange: (tab: string) => void;
 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-violet-100">
+    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-white dark:bg-[#111113] p-1.5 shadow-sm ring-1 ring-violet-100 dark:ring-white/10">
       {tabs.map((tab) => {
         const label = typeof tab === "string" ? tab : tab.label;
         const Icon = typeof tab === "string" ? undefined : tab.icon;

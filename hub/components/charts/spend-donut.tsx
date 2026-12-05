@@ -25,19 +25,19 @@ export function SpendDonut({
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="text-center">
-            <p className="text-sm font-extrabold text-slate-900">{formatINR(total)}</p>
-            <p className="text-[11px] text-slate-400">Total Expense</p>
+            <p className="text-sm font-extrabold text-slate-900 dark:text-zinc-50">{formatINR(total)}</p>
+            <p className="text-[11px] text-slate-400 dark:text-zinc-500">Total Expense</p>
           </div>
         </div>
       </div>
       <ul className="space-y-2 text-sm">
         {data.slice(0, 6).map((item) => (
           <li key={item.name} className="flex items-center justify-between gap-6">
-            <span className="flex items-center gap-2 text-slate-600">
+            <span className="flex items-center gap-2 text-slate-600 dark:text-zinc-300">
               <i className="h-2.5 w-2.5 rounded-full" style={{ background: item.color }} />
               {item.name}
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-slate-800 dark:text-zinc-100">
               {item.share}% · {formatINR(item.amount)}
             </span>
           </li>
