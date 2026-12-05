@@ -25,9 +25,11 @@ def household_overview(
     members = db.scalars(select(HouseholdMember).where(HouseholdMember.household_id == household.id)).all()
     personal = compute_overview(db, user, "last_month", range_start, range_end)
 
-    combined_income = Decimal(personal["kpis"]["income"] or "0") + Decimal("20000")
-    combined_expenses = Decimal(personal["kpis"]["expenses"] or "0") + Decimal("25570")
-    combined_net_worth = Decimal("1875000.00")
+    # Only the signed-in member has shared a private ledger in this demo.
+    # Do not invent spouse/child balances — combined KPIs equal authorized twin figures.
+    combined_income = Decimal(personal["kpis"]["income"] or "0")
+    combined_expenses = Decimal(personal["kpis"]["expenses"] or "0")
+    combined_net_worth = Decimal(personal["kpis"]["net_worth"] or "0")
 
     return {
         "household": {"id": household.id, "name": household.name},
@@ -42,21 +44,26 @@ def household_overview(
             for member in members
         ],
         "kpis": {
-            "net_worth": dec(combined_net_worth),
+            "net_worth": dec(money(combined_net_worth)),
             "combined_income": dec(money(combined_income)),
             "total_expenses": dec(money(combined_expenses)),
             "savings_rate": dec(savings_rate(combined_income, combined_expenses)),
         },
         "personal": personal,
         "goals": [
-            {"name": "Family Vacation", "current": "100000", "target": "150000", "progress": 67},
-            {"name": "New Car", "current": "200000", "target": "500000", "progress": 40},
-            {"name": "Dream Home", "current": "500000", "target": "5000000", "progress": 10},
+            {
+                "name": goal["name"],
+                "current": goal["current_amount"],
+                "target": goal["target_amount"],
+                "progress": goal["progress"],
+            }
+            for goal in personal["goals"]
         ],
         "upcoming_bills": personal["upcoming_bills"],
         "data_limitations": [
-            "Combined household totals currently include only authorized shared figures plus labeled estimates for members who have not shared private ledgers.",
-            "Amal and Arjun do not grant this demo user access to their private transactions.",
+            "Combined household totals currently equal the signed-in member's authorized twin — other members have not shared private ledgers.",
+            "Amal and Arjun do not grant this demo user access to their private transactions, so no estimated spouse/child figures are added.",
+            "Shared goals and bills shown here are from the owner's twin until dedicated household objects exist.",
         ],
-        "provenance": "mixed",
+        "provenance": personal.get("provenance", "mixed"),
     }

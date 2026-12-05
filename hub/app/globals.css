@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f4efff;
   --foreground: #1e1533;
@@ -9,9 +11,50 @@
   --ft-ink: #1e1533;
   --ft-muted: #6b6280;
   --ft-card: #ffffff;
+  --ft-card-soft: #ffffff;
   --ft-line: #ece6ff;
   --ft-income: #059669;
   --ft-expense: #e11d48;
+  --ft-section: #f4efff;
+  --ft-section-soft: #ebe4ff;
+  --ft-section-muted: #f3edff;
+  --ft-section-deep: #efe6ff;
+  --ft-auth: #ffffff;
+  --ft-auth-alt: #f7f4ff;
+  --ft-auth-panel: #ebe4ff;
+  --ft-auth-panel-alt: #ffe8f3;
+  --ft-header: rgba(255, 255, 255, 0.9);
+  --ft-input: rgba(245, 243, 255, 0.8);
+  --ft-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
+  --ft-overlay: rgba(15, 23, 42, 0.4);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #08090a;
+  --foreground: #f4f4f5;
+  --ft-primary: #8b5cf6;
+  --ft-primary-strong: #a78bfa;
+  --ft-accent: #a78bfa;
+  --ft-ink: #fafafa;
+  --ft-muted: #a1a1aa;
+  --ft-card: #111113;
+  --ft-card-soft: #161618;
+  --ft-line: #27272a;
+  --ft-income: #34d399;
+  --ft-expense: #fb7185;
+  --ft-section: #08090a;
+  --ft-section-soft: #090a0c;
+  --ft-section-muted: #0a0b0d;
+  --ft-section-deep: #111113;
+  --ft-auth: #08090a;
+  --ft-auth-alt: #08090a;
+  --ft-auth-panel: #111113;
+  --ft-auth-panel-alt: #161018;
+  --ft-header: rgba(8, 9, 10, 0.82);
+  --ft-input: rgba(255, 255, 255, 0.05);
+  --ft-shadow: 0 0 0 transparent;
+  --ft-overlay: rgba(0, 0, 0, 0.65);
 }
 
 @theme inline {
@@ -36,6 +79,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-plus-jakarta), "Segoe UI", sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 @layer base {
@@ -48,14 +92,96 @@ body {
   background:
     radial-gradient(1200px 420px at 80% -10%, rgba(167, 139, 250, 0.28), transparent 55%),
     radial-gradient(900px 360px at 0% 0%, rgba(196, 181, 253, 0.35), transparent 50%),
-    #f4efff;
+    var(--ft-section);
+}
+
+.dark .ft-page {
+  background:
+    radial-gradient(1100px 520px at 70% -5%, rgba(124, 58, 237, 0.18), transparent 58%),
+    radial-gradient(800px 420px at 10% 18%, rgba(34, 211, 238, 0.06), transparent 50%),
+    radial-gradient(900px 480px at 90% 55%, rgba(139, 92, 246, 0.08), transparent 55%),
+    var(--ft-section);
+}
+
+.ft-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+  background: var(--ft-section);
+}
+
+.ft-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.ft-hero-media img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.ft-hero-media .ft-hero-light {
+  display: block;
+  object-position: center 72%;
+}
+
+.ft-hero-media .ft-hero-dark {
+  display: none;
+  object-position: center 35%;
+}
+
+.dark .ft-hero-media .ft-hero-light {
+  display: none;
+}
+
+.dark .ft-hero-media .ft-hero-dark {
+  display: block;
+}
+
+.ft-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ft-section) 78%, transparent) 0%, color-mix(in srgb, var(--ft-section) 18%, transparent) 36%, transparent 68%),
+    linear-gradient(90deg, color-mix(in srgb, var(--ft-section) 55%, transparent) 0%, transparent 52%);
+}
+
+.dark .ft-hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 10, 0.72) 0%, rgba(8, 9, 10, 0.28) 34%, rgba(8, 9, 10, 0.12) 58%, rgba(8, 9, 10, 0.94) 100%),
+    linear-gradient(90deg, rgba(8, 9, 10, 0.42) 0%, transparent 58%);
+}
+
+.ft-band {
+  border-color: var(--ft-line);
+  background: color-mix(in srgb, var(--ft-card) 72%, transparent);
+}
+
+.dark .ft-band {
+  background: color-mix(in srgb, var(--ft-section) 88%, #111113);
 }
 
 .ft-card {
-  background: #fff;
-  border: 1px solid #ece6ff;
+  background: var(--ft-card);
+  border: 1px solid var(--ft-line);
   border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
+  box-shadow: var(--ft-shadow);
+}
+
+.ft-scroll-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ft-scroll-hide::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .ft-chip {
@@ -65,6 +191,36 @@ body {
   font-size: 12px;
   font-weight: 600;
   padding: 6px 12px;
+}
+
+.dark .ft-chip {
+  background: rgba(139, 92, 246, 0.16);
+  color: #c4b5fd;
+}
+
+.ft-section {
+  background: var(--ft-section);
+}
+
+.ft-section-soft {
+  background: var(--ft-section-soft);
+}
+
+.ft-section-muted {
+  background: var(--ft-section-muted);
+}
+
+.ft-section-deep {
+  background: var(--ft-section-deep);
+}
+
+.ft-header {
+  background: var(--ft-header);
+  border-color: var(--ft-line);
+}
+
+.ft-input {
+  background: var(--ft-input);
 }
 
 .hero-tour {

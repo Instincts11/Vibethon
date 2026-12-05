@@ -112,8 +112,9 @@ export function InActionSection() {
 
   return (
     <>
-      <section id="how" className="mx-auto w-full max-w-screen-2xl px-6 pb-16">
-        <h2 className="text-center text-4xl font-extrabold text-slate-900">See FinTwin AI in Action</h2>
+      <section id="how" className="ft-section-soft py-4 pb-16">
+        <div className="mx-auto w-full max-w-screen-2xl px-6">
+        <h2 className="text-center text-4xl font-extrabold text-slate-900 dark:text-zinc-50">See FinTwin AI in Action</h2>
         <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-[200px_minmax(0,1fr)]">
           <div className="space-y-2">
             {TABS.map((item) => {
@@ -126,7 +127,9 @@ export function InActionSection() {
                   onClick={() => setTabId(item.id)}
                   className={cn(
                     "flex w-full items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-[13px] font-semibold transition",
-                    active ? "bg-violet-100 text-violet-700 shadow-sm" : "bg-white/80 text-slate-500 hover:bg-white",
+                    active
+                      ? "bg-violet-100 text-violet-700 shadow-sm dark:bg-violet-500/15 dark:text-violet-300"
+                      : "bg-white/80 text-slate-500 hover:bg-white dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/10",
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -151,17 +154,19 @@ export function InActionSection() {
             )}
           </div>
         </div>
+        </div>
       </section>
 
-      <section className="mx-auto w-full max-w-screen-2xl px-6 pb-20">
-        <div className="relative isolate overflow-hidden rounded-[32px] text-white shadow-[0_24px_60px_rgba(76,29,149,0.28)]">
+      <section className="ft-section-soft pb-20">
+        <div className="mx-auto w-full max-w-screen-2xl px-6">
+        <div className="relative isolate overflow-hidden rounded-[32px] text-white shadow-[0_24px_60px_rgba(76,29,149,0.28)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/partner-banner.jpg"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[12%_center]"
+            className="absolute inset-0 h-full w-full object-cover object-[12%_center] dark:brightness-90 dark:contrast-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-violet-950/20 via-violet-900/35 to-violet-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-violet-950/20 via-violet-900/35 to-violet-950/70 dark:from-[#08090a]/40 dark:via-violet-950/45 dark:to-[#08090a]/75" />
           <div className="relative grid min-h-[280px] items-center gap-8 px-7 py-10 md:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.9fr)] lg:py-11 lg:pl-[26%] lg:pr-10">
             <div className="max-w-xl">
               <h2 className="text-[1.85rem] font-extrabold leading-[1.15] tracking-tight drop-shadow-sm md:text-[2.15rem]">
@@ -196,6 +201,7 @@ export function InActionSection() {
             </div>
           </div>
         </div>
+        </div>
       </section>
     </>
   );
@@ -204,12 +210,12 @@ export function InActionSection() {
 function CopyBlock({ tab }: { tab: (typeof TABS)[number] }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-[1.35rem] font-extrabold leading-tight text-slate-900 md:text-[1.45rem]">{tab.title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-500">{tab.body}</p>
-      <ul className="mt-4 space-y-2 text-sm font-medium text-slate-600">
+      <h3 className="text-[1.35rem] font-extrabold leading-tight text-slate-900 dark:text-zinc-50 md:text-[1.45rem]">{tab.title}</h3>
+      <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{tab.body}</p>
+      <ul className="mt-4 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
         {tab.points.map((point) => (
           <li key={point} className="flex gap-2">
-            <span className="font-bold text-violet-600">✓</span>
+            <span className="font-bold text-violet-600 dark:text-violet-400">✓</span>
             {point}
           </li>
         ))}
@@ -233,19 +239,19 @@ function DonutLegend() {
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="text-center">
-            <p className="text-[15px] font-extrabold leading-none text-slate-900">₹1,32,000</p>
-            <p className="mt-1 text-[10px] text-slate-400">Total Expenses</p>
+            <p className="text-[15px] font-extrabold leading-none text-slate-900 dark:text-zinc-50">₹1,32,000</p>
+            <p className="mt-1 text-[10px] text-slate-400 dark:text-zinc-500">Total Expenses</p>
           </div>
         </div>
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5 text-[12px]">
         {SPEND.map((item) => (
-          <li key={item.name} className="flex items-center justify-between gap-3 whitespace-nowrap text-slate-600">
+          <li key={item.name} className="flex items-center justify-between gap-3 whitespace-nowrap text-slate-600 dark:text-zinc-300">
             <span className="flex items-center gap-2">
               <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color }} />
               {item.name}
             </span>
-            <span className="font-semibold text-slate-700">{item.share}%</span>
+            <span className="font-semibold text-slate-700 dark:text-zinc-200">{item.share}%</span>
           </li>
         ))}
       </ul>
@@ -256,7 +262,7 @@ function DonutLegend() {
 function TrendInsight() {
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-sm font-bold text-slate-800">Monthly Spending Trend</p>
+      <p className="mb-1 text-sm font-bold text-slate-800 dark:text-zinc-100">Monthly Spending Trend</p>
       <div className="h-[108px] w-full">
         <ResponsiveContainer>
           <AreaChart data={TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -271,13 +277,13 @@ function TrendInsight() {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-2 flex items-start gap-3 rounded-2xl bg-violet-50 px-4 py-3">
+      <div className="mt-2 flex items-start gap-3 rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-600 text-white">
           <Sparkles className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-xs font-bold text-violet-700">Insight</p>
-          <p className="text-sm leading-5 text-slate-600">
+          <p className="text-xs font-bold text-violet-700 dark:text-violet-300">Insight</p>
+          <p className="text-sm leading-5 text-slate-600 dark:text-zinc-300">
             Food expenses are up by 18% compared to last month. Mostly from dining out.
           </p>
         </div>
@@ -291,11 +297,11 @@ function PreviewPane({ tabId }: { tabId: (typeof TABS)[number]["id"] }) {
     return (
       <div className="grid gap-3">
         {["Salary delayed 30 days", "Job loss (3 months)", "Medical emergency ₹50,000"].map((item) => (
-          <div key={item} className="rounded-2xl bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-800">
+          <div key={item} className="rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3 text-sm font-semibold text-violet-800 dark:text-violet-200">
             {item}
           </div>
         ))}
-        <p className="text-xs text-slate-500">Open Simulations to run these against your twin.</p>
+        <p className="text-xs text-slate-500 dark:text-zinc-400">Open Simulations to run these against your twin.</p>
       </div>
     );
   }
@@ -303,7 +309,7 @@ function PreviewPane({ tabId }: { tabId: (typeof TABS)[number]["id"] }) {
     return (
       <div className="grid gap-3">
         {["Priya Sharma · Owner", "Amal V R · Member · private", "Arjun V R · Member · private"].map((item) => (
-          <div key={item} className="rounded-2xl bg-violet-50 px-4 py-3 text-sm font-semibold text-slate-700">
+          <div key={item} className="rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3 text-sm font-semibold text-slate-700 dark:text-zinc-200">
             {item}
           </div>
         ))}
@@ -313,7 +319,7 @@ function PreviewPane({ tabId }: { tabId: (typeof TABS)[number]["id"] }) {
   return (
     <div className="grid gap-3">
       {["Monthly financial report", "Spending analysis", "Anomaly report", "Forecast report"].map((item) => (
-        <div key={item} className="rounded-2xl bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-800">
+        <div key={item} className="rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3 text-sm font-semibold text-violet-800 dark:text-violet-200">
           {item}
         </div>
       ))}

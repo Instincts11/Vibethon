@@ -49,10 +49,10 @@ export function ThreadBoard() {
   return (
     <div className="relative mb-12">
       <div className="mb-8 text-center">
-        <h2 className="text-4xl font-extrabold text-slate-900">
-          Understand, forecast, and <span className="text-violet-600">simulate</span>
+        <h2 className="text-4xl font-extrabold text-slate-900 dark:text-zinc-50">
+          Understand, forecast, and <span className="text-violet-600 dark:text-violet-400">simulate</span>
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-slate-500">
+        <p className="mx-auto mt-3 max-w-2xl text-slate-500 dark:text-zinc-400">
           The spending chart, cash flow, health score, forecast, and household goals — the same visuals as those pages.
         </p>
       </div>
@@ -150,9 +150,9 @@ function buildColumns(
           title: "Financial Runway",
           visual: (
             <div className="mt-1">
-              <p className="text-2xl font-extrabold leading-none text-violet-700">{forecast?.runway_months ?? "—"}</p>
-              <p className="mt-1 text-[11px] text-slate-500">months of essential expenses</p>
-              <p className="text-[11px] text-slate-500">Essential {formatINR(forecast?.essential_monthly)} / month</p>
+              <p className="text-2xl font-extrabold leading-none text-violet-700 dark:text-violet-300">{forecast?.runway_months ?? "—"}</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">months of essential expenses</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">Essential {formatINR(forecast?.essential_monthly)} / month</p>
             </div>
           ),
         },
@@ -181,11 +181,11 @@ function buildColumns(
           title: goal?.name ?? "Shared goal",
           visual: (
             <div className="mt-1.5">
-              <div className="flex justify-between text-[11px] text-slate-500">
+              <div className="flex justify-between text-[11px] text-slate-500 dark:text-zinc-400">
                 <span>{goal ? formatINR("current" in goal ? goal.current : goal.current_amount) : "—"}</span>
                 <span>{goal ? `${goal.progress}%` : ""}</span>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-violet-100">
+              <div className="mt-1 h-2 rounded-full bg-violet-100 dark:bg-violet-500/15">
                 <div className="h-2 rounded-full bg-violet-600" style={{ width: `${Math.min(goal?.progress ?? 0, 100)}%` }} />
               </div>
             </div>
@@ -202,8 +202,8 @@ function buildColumns(
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={avatarFor(member.name)} alt="" className="h-6 w-6 rounded-full object-cover" />
                   <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-slate-800">{member.name}</span>
-                    <span className="block truncate text-[10px] text-slate-400">{member.relationship}</span>
+                    <span className="block truncate text-[12px] font-semibold text-slate-800 dark:text-zinc-100">{member.name}</span>
+                    <span className="block truncate text-[10px] text-slate-400 dark:text-zinc-500">{member.relationship}</span>
                   </span>
                 </li>
               ))}
@@ -214,7 +214,7 @@ function buildColumns(
           key: "insight",
           label: "Intelligence",
           title: data?.insights[0]?.title ?? "AI Insight",
-          visual: <p className="mt-1 text-[12px] leading-5 text-slate-500">{data?.insights[0]?.body ?? "Insights load from your twin."}</p>,
+          visual: <p className="mt-1 text-[12px] leading-5 text-slate-500 dark:text-zinc-400">{data?.insights[0]?.body ?? "Insights load from your twin."}</p>,
         },
       ],
     },
@@ -224,8 +224,8 @@ function buildColumns(
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-semibold text-slate-800">{value}</dd>
+      <dt className="text-slate-500 dark:text-zinc-400">{label}</dt>
+      <dd className="font-semibold text-slate-800 dark:text-zinc-100">{value}</dd>
     </div>
   );
 }
@@ -245,8 +245,8 @@ function Board({ columns }: { columns: Column[] }) {
 function ColumnView({ column }: { column: Column }) {
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold text-slate-700">
-        <Plus className="h-3.5 w-3.5 text-slate-400" />
+      <div className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold text-slate-700 dark:text-zinc-200">
+        <Plus className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
         <StatusMark status={column.status} count={column.cards.length} />
         <span>{column.title}</span>
         <MoreHorizontal className="ml-auto h-4 w-4 text-slate-300" />
@@ -255,10 +255,10 @@ function ColumnView({ column }: { column: Column }) {
         {column.cards.map((card) => (
           <div
             key={card.key}
-            className="rounded-xl border border-violet-100 bg-white px-3 py-2 shadow-[0_8px_22px_rgba(109,40,217,0.06)]"
+            className="rounded-xl border border-violet-100 dark:border-white/10 bg-white dark:bg-[#111113] px-3 py-2 shadow-[0_8px_22px_rgba(109,40,217,0.06)]"
           >
-            <p className="text-[11px] font-medium text-slate-400">{card.label}</p>
-            <p className="mt-0.5 text-[13px] font-semibold leading-snug text-slate-800">{card.title}</p>
+            <p className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">{card.label}</p>
+            <p className="mt-0.5 text-[13px] font-semibold leading-snug text-slate-800 dark:text-zinc-100">{card.title}</p>
             {card.visual}
           </div>
         ))}
@@ -290,18 +290,18 @@ function SpendImage({ slices, total }: { slices: OverviewResponse["spending_by_c
     <div className="mt-1.5 flex items-center gap-2.5">
       <div className="relative h-14 w-14 shrink-0">
         <div className="h-full w-full rounded-full" style={{ background: stops ? `conic-gradient(${stops})` : "#ede9fe" }} />
-        <div className="absolute inset-[14px] grid place-items-center rounded-full bg-white">
-          <span className="text-[8px] font-bold text-slate-700">{formatINR(total)}</span>
+        <div className="absolute inset-[14px] grid place-items-center rounded-full bg-white dark:bg-[#111113]">
+          <span className="text-[8px] font-bold text-slate-700 dark:text-zinc-200">{formatINR(total)}</span>
         </div>
       </div>
       <ul className="min-w-0 flex-1 space-y-1">
         {slices.slice(0, 4).map((slice) => (
-          <li key={slice.name} className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+          <li key={slice.name} className="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-zinc-400">
             <span className="flex min-w-0 items-center gap-1">
               <i className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: slice.color }} />
               <span className="truncate">{slice.name}</span>
             </span>
-            <span className="font-semibold text-slate-700">{slice.share}%</span>
+            <span className="font-semibold text-slate-700 dark:text-zinc-200">{slice.share}%</span>
           </li>
         ))}
       </ul>
@@ -320,7 +320,7 @@ function BarsImage({ points }: { points: OverviewResponse["cashflow_trend"] }) {
             <span className="w-1.5 rounded-sm bg-emerald-400" style={{ height: `${Math.max(3, (Number(point.income) / max) * 32)}px` }} />
             <span className="w-1.5 rounded-sm bg-violet-300" style={{ height: `${Math.max(3, (Number(point.expenses) / max) * 32)}px` }} />
           </div>
-          <span className="text-[9px] text-slate-400">{point.month.slice(0, 3)}</span>
+          <span className="text-[9px] text-slate-400 dark:text-zinc-500">{point.month.slice(0, 3)}</span>
         </div>
       ))}
     </div>
@@ -344,7 +344,7 @@ function RingImage({ score, label, flags }: { score?: number; label?: string; fl
       </svg>
       <ul className="min-w-0 space-y-1">
         {flags.slice(0, 3).map((flag) => (
-          <li key={flag.label} className="truncate text-[10px] text-slate-500">
+          <li key={flag.label} className="truncate text-[10px] text-slate-500 dark:text-zinc-400">
             <span className={flag.ok ? "text-emerald-600" : "text-rose-500"}>{flag.ok ? "●" : "!"}</span> {flag.label}
           </li>
         ))}
@@ -355,7 +355,7 @@ function RingImage({ score, label, flags }: { score?: number; label?: string; fl
 
 function LineImage({ points }: { points: ForecastResponse["projection"] }) {
   const values = points.map((point) => Number(point.balance));
-  if (values.length < 2) return <p className="mt-3 text-[11px] text-slate-400">Projection loads with Simulations.</p>;
+  if (values.length < 2) return <p className="mt-3 text-[11px] text-slate-400 dark:text-zinc-500">Projection loads with Simulations.</p>;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
@@ -409,36 +409,38 @@ function Thread({ className = "", messages, title }: { className?: string; messa
   }
 
   return (
-    <div className={`flex flex-col overflow-hidden rounded-[22px] border border-violet-100 bg-white shadow-[0_28px_70px_rgba(76,29,149,0.16)] ${className}`}>
-      <div className="flex items-center gap-2 border-b border-violet-50 px-4 py-2.5">
-        <LayoutGrid className="h-4 w-4 text-slate-500" />
-        <p className="text-[14px] font-semibold text-slate-800">
-          {title} <span className="font-medium text-slate-400">#finances</span>
+    <div
+      className={`flex flex-col overflow-hidden rounded-[22px] border border-violet-100 bg-white text-slate-800 shadow-[0_28px_70px_rgba(76,29,149,0.12)] ring-1 ring-violet-100/80 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100 dark:shadow-[0_28px_70px_rgba(0,0,0,0.45)] dark:ring-white/5 ${className}`}
+    >
+      <div className="flex items-center gap-2 border-b border-violet-50 px-4 py-2.5 dark:border-white/8">
+        <LayoutGrid className="h-4 w-4 text-slate-400 dark:text-zinc-400" />
+        <p className="text-[14px] font-semibold text-slate-900 dark:text-zinc-100">
+          {title} <span className="font-medium text-slate-400 dark:text-zinc-500">#finances</span>
         </p>
-        <MoreHorizontal className="ml-auto h-4 w-4 text-slate-400" />
+        <MoreHorizontal className="ml-auto h-4 w-4 text-slate-400 dark:text-zinc-500" />
       </div>
 
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {messages.map((message) => (
           <div key={message.name} className="flex gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={message.avatar} alt="" className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-cover" />
+            <img src={message.avatar} alt="" className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-violet-100 dark:ring-white/10" />
             <div className="min-w-0">
               <p className="text-[13px] leading-none">
-                <span className="font-semibold text-slate-800">{message.name}</span>
-                {message.time ? <span className="ml-2 text-[11px] font-medium text-slate-400">{message.time}</span> : null}
+                <span className="font-semibold text-slate-900 dark:text-zinc-100">{message.name}</span>
+                {message.time ? <span className="ml-2 text-[11px] font-medium text-slate-400 dark:text-zinc-500">{message.time}</span> : null}
               </p>
-              <p className="mt-1.5 text-[13px] leading-5 text-slate-600">{message.body}</p>
+              <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">{message.body}</p>
             </div>
           </div>
         ))}
         {turns.map((turn) => (
           <div key={turn.question} className="space-y-4">
             <div className="flex gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-600">Y</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700 dark:bg-zinc-700 dark:text-zinc-100">Y</span>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold leading-none text-slate-800">You</p>
-                <p className="mt-1.5 text-[13px] leading-5 text-slate-600">{turn.question}</p>
+                <p className="text-[13px] font-semibold leading-none text-slate-900 dark:text-zinc-100">You</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">{turn.question}</p>
               </div>
             </div>
             <div className="flex gap-2.5">
@@ -446,8 +448,8 @@ function Thread({ className = "", messages, title }: { className?: string; messa
                 <Sparkles className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold leading-none text-violet-700">FinTwin</p>
-                <p className="mt-1.5 text-[13px] leading-5 text-slate-600">{turn.body || "Checking your twin…"}</p>
+                <p className="text-[13px] font-semibold leading-none text-violet-700 dark:text-violet-300">FinTwin</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">{turn.body || "Checking your twin…"}</p>
               </div>
             </div>
           </div>
@@ -455,18 +457,18 @@ function Thread({ className = "", messages, title }: { className?: string; messa
       </div>
 
       <form className="px-3 pb-2.5" onSubmit={ask}>
-        <div className="rounded-2xl border border-violet-100 bg-[#f6f3ff] px-3.5 py-2.5">
+        <div className="rounded-2xl border border-violet-100 bg-violet-50/60 px-3.5 py-2.5 dark:border-white/10 dark:bg-[#0c0c0e]">
           <label className="flex items-center gap-1.5 text-[13px]">
-            <span className="shrink-0 font-semibold text-violet-600">@FinTwin</span>
+            <span className="shrink-0 font-semibold text-violet-600 dark:text-violet-400">@FinTwin</span>
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Ask about this month"
               aria-label="Ask FinTwin in the household thread"
-              className="min-w-0 flex-1 bg-transparent text-slate-700 outline-none placeholder:text-slate-400"
+              className="min-w-0 flex-1 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-200 dark:placeholder:text-zinc-500"
             />
           </label>
-          <div className="mt-2 flex items-center gap-3 text-slate-400">
+          <div className="mt-2 flex items-center gap-3 text-slate-400 dark:text-zinc-500">
             <Plus className="h-4 w-4" />
             <span className="text-[13px] font-semibold tracking-tight">Aa</span>
             <Smile className="h-4 w-4" />

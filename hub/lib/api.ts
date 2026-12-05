@@ -1,24 +1,74 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8081/api/v1";
+const TOKEN_KEY = "fintwin.access_token";
+
+let memoryToken: string | null = null;
+
+export function getAuthToken() {
+  if (memoryToken) return memoryToken;
+  if (typeof window === "undefined") return null;
+  memoryToken = window.localStorage.getItem(TOKEN_KEY);
+  return memoryToken;
+}
+
+export function setAuthToken(token: string | null) {
+  memoryToken = token;
+  if (typeof window === "undefined") return;
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+function readError(detail: string, status: number) {
+  try {
+    const parsed = JSON.parse(detail) as { detail?: unknown };
+    if (typeof parsed.detail === "string") return parsed.detail;
+    if (Array.isArray(parsed.detail)) {
+      const first = parsed.detail[0] as { msg?: string } | undefined;
+      if (first?.msg) return first.msg;
+    }
+  } catch {
+    /* Response body was not JSON. */
+  }
+  return detail || `Request failed: ${status}`;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAuthToken();
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
     cache: "no-store",
   });
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(detail || `Request failed: ${response.status}`);
+    throw new Error(readError(detail, response.status));
   }
   return response.json() as Promise<T>;
 }
 
+export type SessionUser = {
+  id: string;
+  email: string;
+  full_name: string;
+  is_demo: boolean;
+};
+
+export type AuthSession = {
+  access_token: string;
+  token_type: string;
+  user: SessionUser;
+};
+
 export const api = {
   seed: () => request<{ user_id: string; email: string; name: string }>("/demo/seed", { method: "POST" }),
-  me: () => request("/users/me"),
+  register: (body: { full_name: string; email: string; password: string }) =>
+    request<AuthSession>("/auth/register", { method: "POST", body: JSON.stringify(body) }),
+  login: (body: { email: string; password: string }) =>
+    request<AuthSession>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
+  me: () => request<SessionUser & { preferences?: { currency: string; timezone: string; financial_year_start_month: number } }>("/users/me"),
   overview: (period = "auto", range?: { start: string; end: string }) => {
     const params = new URLSearchParams({ period });
     if (range) {

@@ -5,13 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import router as v1_router
 from app.core.config import get_settings
-from app.database.session import Base, SessionLocal, engine
+from app.database.session import Base, SessionLocal, engine, ensure_user_columns
 from app.services.seed import seed_demo
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_user_columns()
     db = SessionLocal()
     try:
         seed_demo(db)

@@ -73,14 +73,14 @@ export function DateRangePicker({
       <button
         type="button"
         onClick={openPicker}
-        className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-800 ring-1 ring-violet-100 transition hover:ring-violet-300"
+        className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#111113] px-4 py-2 text-sm font-semibold text-slate-800 dark:text-zinc-100 ring-1 ring-violet-100 dark:ring-white/10 transition hover:ring-violet-300"
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <CalendarRange className="h-4 w-4 text-violet-600" />
+        <CalendarRange className="h-4 w-4 text-violet-600 dark:text-violet-400" />
         {label}
         {busy ? <span className="text-xs font-medium text-violet-500">Updating</span> : null}
-        {chevron ? <ChevronDown className="h-4 w-4 text-slate-400" /> : null}
+        {chevron ? <ChevronDown className="h-4 w-4 text-slate-400 dark:text-zinc-500" /> : null}
       </button>
       {open ? (
         <>
@@ -89,7 +89,7 @@ export function DateRangePicker({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(18.5rem,calc(100vw-2rem))] rounded-3xl bg-white p-3.5 shadow-[0_18px_40px_rgba(76,29,149,0.16)] ring-1 ring-violet-100"
+            className="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(18.5rem,calc(100vw-2rem))] rounded-3xl bg-white dark:bg-[#111113] p-3.5 shadow-[0_18px_40px_rgba(76,29,149,0.16)] ring-1 ring-violet-100 dark:ring-white/10"
           >
             <svg
               aria-hidden
@@ -103,25 +103,25 @@ export function DateRangePicker({
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 ring-1 ring-violet-100 hover:bg-violet-50 hover:text-violet-700"
+                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 dark:text-zinc-400 ring-1 ring-violet-100 dark:ring-white/10 hover:bg-violet-50 dark:hover:bg-white/5 hover:text-violet-700 dark:hover:text-violet-300"
                   aria-label="Previous month"
                   onClick={() => setView(addMonths(view, -1))}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <p id={titleId} className="text-xs font-extrabold tracking-[0.14em] text-slate-800">
+                <p id={titleId} className="text-xs font-extrabold tracking-[0.14em] text-slate-800 dark:text-zinc-100">
                   {view.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase()}
                 </p>
                 <button
                   type="button"
-                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 ring-1 ring-violet-100 hover:bg-violet-50 hover:text-violet-700"
+                  className="grid h-7 w-7 place-items-center rounded-full text-slate-500 dark:text-zinc-400 ring-1 ring-violet-100 dark:ring-white/10 hover:bg-violet-50 dark:hover:bg-white/5 hover:text-violet-700 dark:hover:text-violet-300"
                   aria-label="Next month"
                   onClick={() => setView(addMonths(view, 1))}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <div className="mt-3 grid grid-cols-7 text-center text-[10px] font-bold tracking-wide text-slate-400">
+              <div className="mt-3 grid grid-cols-7 text-center text-[10px] font-bold tracking-wide text-slate-400 dark:text-zinc-500">
                 {WEEKDAYS.map((day) => (
                   <span key={day} className={cn("py-1", day === "Sun" && "text-rose-400")}>
                     {day.toUpperCase()}
@@ -149,7 +149,7 @@ export function DateRangePicker({
                       {inRange && !(isStart && isEnd) ? (
                         <span
                           className={cn(
-                            "absolute inset-y-1 bg-violet-100",
+                            "absolute inset-y-1 bg-violet-100 dark:bg-violet-500/15",
                             roundLeft ? "left-1 rounded-l-full" : "left-0",
                             roundRight ? "right-1 rounded-r-full" : "right-0",
                           )}
@@ -177,7 +177,7 @@ export function DateRangePicker({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-200"
+                  className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-200 dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/10"
                 >
                   Cancel
                 </button>
@@ -222,8 +222,8 @@ function DateField({
         active ? "bg-violet-50 ring-violet-300" : "bg-slate-50 ring-transparent hover:ring-violet-100",
       )}
     >
-      <span className="block text-[11px] font-semibold text-slate-400">{label}</span>
-      <span className="mt-0.5 block text-xs font-bold text-slate-800">{value ? formatPretty(value) : "Select"}</span>
+      <span className="block text-[11px] font-semibold text-slate-400 dark:text-zinc-500">{label}</span>
+      <span className="mt-0.5 block text-xs font-bold text-slate-800 dark:text-zinc-100">{value ? formatPretty(value) : "Select"}</span>
     </button>
   );
 }

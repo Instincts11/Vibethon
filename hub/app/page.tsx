@@ -59,26 +59,29 @@ const SOCIALS = [
 
 export default function HomePage() {
   return (
-    <div className="ft-page text-slate-800">
+    <div className="ft-page text-slate-800 dark:text-zinc-100">
       <AppHeader />
 
-      <section className="relative bg-[#f4efff]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%]">
-          <img src="/hero-mountains.jpg" alt="" className="h-full w-full object-cover object-[center_72%]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#f4efff] via-[#f4efff]/25 to-transparent" />
+      <section className="ft-hero min-h-[min(92vh,980px)]">
+        <div aria-hidden className="ft-hero-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero-mountains.jpg" alt="" className="ft-hero-light" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero-dark-aurora.svg?v=3" alt="" className="ft-hero-dark" />
+          <div className="ft-hero-scrim" />
         </div>
-        <div className="relative mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-visible px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-2 lg:pt-3">
+        <div className="relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-visible px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-2 lg:pt-3">
         <div className="min-w-0 lg:pl-6 xl:pl-10">
           <span className="ft-chip inline-flex items-center gap-2">✦ AI-Powered Financial Intelligence</span>
-          <h1 className="mt-5 max-w-3xl text-[2.65rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-5xl xl:text-6xl">
+          <h1 className="mt-5 max-w-3xl text-[2.65rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-zinc-50 sm:text-5xl xl:text-6xl">
             <span className="block whitespace-nowrap">Your AI Financial Twin</span>
             <span className="block">for a Smarter</span>
-            <span className="block text-violet-600">Financial Life</span>
+            <span className="block text-violet-600 dark:text-violet-400">Financial Life</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-500">
+          <p className="mt-5 max-w-xl text-lg text-slate-500 dark:text-zinc-400">
             Understand your money, analyze your spending, predict your future, and explore “what-if” scenarios — all in natural language with AI.
           </p>
-          <ul className="mt-6 space-y-2 text-sm font-medium text-slate-600">
+          <ul className="mt-6 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
             {[
               "Track and analyze all your finances",
               "Get AI-powered insights and alerts",
@@ -87,16 +90,16 @@ export default function HomePage() {
               "Manage personal and household finances",
             ].map((point) => (
               <li key={point} className="flex items-center gap-2">
-                <span className="font-bold text-violet-600">✓</span>
+                <span className="font-bold text-violet-600 dark:text-violet-400">✓</span>
                 {point}
               </li>
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="rounded-full bg-violet-600 px-6 py-3 font-semibold !text-white">
+            <Link href="/register" className="rounded-full bg-violet-600 px-6 py-3 font-semibold !text-white dark:bg-white dark:!text-black dark:hover:bg-zinc-200">
               Get Started Free →
             </Link>
-            <Link href="/dashboard" className="rounded-full bg-white px-6 py-3 font-semibold text-violet-700 ring-1 ring-violet-200">
+            <Link href="/dashboard" className="rounded-full bg-white dark:bg-[#111113] px-6 py-3 font-semibold text-violet-700 dark:text-violet-300 ring-1 ring-violet-200 dark:ring-white/10">
               Watch Demo
             </Link>
           </div>
@@ -105,7 +108,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-violet-100 bg-white/70 py-8">
+      <section className="ft-band border-y py-8">
         <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-2 gap-6 px-6 text-center md:grid-cols-4">
           {[
             ["10,000+", "Users"],
@@ -114,27 +117,27 @@ export default function HomePage() {
             ["4.8/5", "User Rating"],
           ].map(([value, label]) => (
             <div key={label}>
-              <p className="text-2xl font-extrabold text-violet-700">{value}</p>
-              <p className="text-sm text-slate-500">{label}</p>
+              <p className="text-2xl font-extrabold text-violet-700 dark:text-violet-300">{value}</p>
+              <p className="text-sm text-slate-500 dark:text-zinc-400">{label}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="features" className="bg-[#ebe4ff] py-20">
+      <section id="features" className="ft-section-soft py-20">
         <div className="mx-auto w-full max-w-screen-2xl px-6 text-center">
-        <h2 className="text-4xl font-extrabold text-slate-900">
-          A Complete <span className="text-violet-600">Financial Operating System</span>
+        <h2 className="text-4xl font-extrabold text-slate-900 dark:text-zinc-50">
+          A Complete <span className="text-violet-600 dark:text-violet-400">Financial Operating System</span>
         </h2>
-        <p className="mx-auto mt-3 max-w-3xl text-slate-500">
+        <p className="mx-auto mt-3 max-w-3xl text-slate-500 dark:text-zinc-400">
           More than a finance tracker. FinTwin AI brings together your financial data, intelligent analysis, predictive insights, and real-world simulations in one unified platform.
         </p>
         <div className="mt-12 grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {features.map((feature) => (
             <div key={feature.title} className="ft-card h-full p-5 text-left">
-              <feature.icon className="h-8 w-8 text-violet-600" />
+              <feature.icon className="h-8 w-8 text-violet-600 dark:text-violet-400" />
               <h3 className="mt-4 text-lg font-bold">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{feature.body}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{feature.body}</p>
             </div>
           ))}
         </div>
@@ -143,12 +146,12 @@ export default function HomePage() {
 
       <InActionSection />
 
-      <section id="use-cases" className="bg-[#f3edff] py-20">
+      <section id="use-cases" className="ft-section-muted py-20">
         <div className="mx-auto w-full max-w-screen-2xl px-6">
-        <h2 className="text-center text-4xl font-extrabold text-slate-900">
-          Built for <span className="text-violet-600">Real People, Real Goals</span>
+        <h2 className="text-center text-4xl font-extrabold text-slate-900 dark:text-zinc-50">
+          Built for <span className="text-violet-600 dark:text-violet-400">Real People, Real Goals</span>
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-500">
+        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-500 dark:text-zinc-400">
           Whether you&apos;re an individual, a family, or a young professional, FinTwin AI adapts to your financial life.
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -167,11 +170,11 @@ export default function HomePage() {
                   className="pointer-events-none absolute left-1/2 top-1/2 h-[138%] w-[138%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.72)_0%,rgba(196,181,253,0.38)_42%,transparent_70%)]"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="relative h-full w-full rounded-full object-cover object-[center_22%] ring-[3px] ring-white" />
+                <img src={src} alt="" className="relative h-full w-full rounded-full object-cover object-[center_22%] ring-[3px] ring-white dark:ring-white/20" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-violet-700">{title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-500">{body}</p>
+                <h3 className="text-lg font-bold text-violet-700 dark:text-violet-300">{title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-500 dark:text-zinc-400">{body}</p>
               </div>
             </div>
           ))}
@@ -179,20 +182,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="get-started" className="bg-[#f3edff] pb-16">
+      <section id="get-started" className="ft-section-muted pb-16">
         <div className="mx-auto w-full max-w-screen-2xl px-6">
         <ThreadBoard />
-        <div className="rounded-[28px] border border-violet-200/80 bg-[#efe6ff] px-6 py-7 shadow-sm md:px-10 lg:px-12 lg:py-9">
+        <div className="ft-section-deep rounded-[28px] border border-violet-200/80 px-6 py-7 shadow-sm dark:border-white/10 md:px-10 lg:px-12 lg:py-9">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white dark:bg-[#111113] text-violet-600 dark:text-violet-400 shadow-sm">
                 <Sprout className="h-6 w-6" />
               </span>
               <div>
-                <h2 className="text-3xl font-extrabold text-slate-900">
-                  Get started in <span className="text-violet-600">three steps</span>
+                <h2 className="text-3xl font-extrabold text-slate-900 dark:text-zinc-50">
+                  Get started in <span className="text-violet-600 dark:text-violet-400">three steps</span>
                 </h2>
-                <p className="mt-1 text-slate-500">Connect your twin, ask real questions, and test decisions before you spend.</p>
+                <p className="mt-1 text-slate-500 dark:text-zinc-400">Connect your twin, ask real questions, and test decisions before you spend.</p>
               </div>
             </div>
             <Link href="/register" className="rounded-full bg-violet-600 px-5 py-3 font-semibold !text-white">
@@ -208,15 +211,15 @@ export default function HomePage() {
                 [FlaskConical, "03", "Test a decision first", "Salary delay, a new EMI, or a big purchase — see runway impact before you commit."],
               ] as [LucideIcon, string, string, string][]
             ).map(([Icon, step, title, body]) => (
-              <div key={step} className="rounded-[24px] bg-white p-5">
+              <div key={step} className="rounded-[24px] bg-white dark:bg-[#111113] p-5">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-100 text-violet-600">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-100 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-sm font-bold text-violet-300">{step}</span>
+                  <span className="text-sm font-bold text-violet-300 dark:text-violet-400">{step}</span>
                 </div>
-                <h3 className="mt-4 font-bold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-500">{body}</p>
+                <h3 className="mt-4 font-bold text-slate-900 dark:text-zinc-50">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{body}</p>
               </div>
             ))}
           </div>
@@ -230,12 +233,12 @@ export default function HomePage() {
                 ["What if I just want to try it?", "Create a free twin, seed the demo, and ask the assistant. You can upgrade later."],
               ] as const
             ).map(([question, answer]) => (
-              <div key={question} className="rounded-[20px] bg-white/80 px-5 py-4">
-                <p className="flex items-start gap-2 text-sm font-semibold text-slate-800">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" strokeWidth={2.5} />
+              <div key={question} className="rounded-[20px] bg-white/80 dark:bg-white/5 px-5 py-4">
+                <p className="flex items-start gap-2 text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" strokeWidth={2.5} />
                   {question}
                 </p>
-                <p className="mt-1.5 pl-6 text-sm text-slate-500">{answer}</p>
+                <p className="mt-1.5 pl-6 text-sm text-slate-500 dark:text-zinc-400">{answer}</p>
               </div>
             ))}
           </div>
@@ -243,11 +246,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-violet-100 bg-white">
+      <footer className="border-t border-violet-100 bg-[var(--ft-card)] dark:border-white/10">
         <div className="mx-auto grid w-full max-w-screen-2xl gap-10 px-6 py-14 lg:grid-cols-[1.2fr_2fr_1.1fr]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-500">
+            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-500 dark:text-zinc-400">
               Your AI Financial Twin — understand spending, forecast cash flow, and plan with confidence.
             </p>
             <div className="mt-5 flex gap-2">
@@ -258,7 +261,7 @@ export default function HomePage() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={item.label}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-violet-50 text-violet-700 hover:bg-violet-100"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-violet-50 dark:bg-white/5 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-white/10"
                 >
                   {item.icon}
                 </Link>
@@ -295,11 +298,11 @@ export default function HomePage() {
               ] as const
             ).map(([heading, links]) => (
               <div key={heading}>
-                <p className="font-bold text-slate-900">{heading}</p>
-                <ul className="mt-3 space-y-2 text-slate-500">
+                <p className="font-bold text-slate-900 dark:text-zinc-50">{heading}</p>
+                <ul className="mt-3 space-y-2 text-slate-500 dark:text-zinc-400">
                   {links.map(([label, href]) => (
                     <li key={label}>
-                      <Link href={href} className="hover:text-violet-700">
+                      <Link href={href} className="hover:text-violet-700 dark:hover:text-violet-300">
                         {label}
                       </Link>
                     </li>
@@ -310,8 +313,8 @@ export default function HomePage() {
           </div>
 
           <div>
-            <p className="font-bold text-slate-900">Stay in the loop</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Product updates, money tips, and new FinTwin features — no spam.</p>
+            <p className="font-bold text-slate-900 dark:text-zinc-50">Stay in the loop</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">Product updates, money tips, and new FinTwin features — no spam.</p>
             <form className="mt-4 flex gap-2" action="/register">
               <label className="sr-only" htmlFor="footer-email">Email</label>
               <input
@@ -320,7 +323,7 @@ export default function HomePage() {
                 name="email"
                 required
                 placeholder="Enter your email"
-                className="min-w-0 flex-1 rounded-full bg-violet-50 px-4 py-2.5 text-sm outline-none ring-1 ring-violet-100 placeholder:text-slate-400"
+                className="min-w-0 flex-1 rounded-full bg-violet-50 dark:bg-white/5 px-4 py-2.5 text-sm outline-none ring-1 ring-violet-100 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
               <button type="submit" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-600 text-white" aria-label="Subscribe">
                 <ArrowRight className="h-4 w-4" />
@@ -329,8 +332,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="border-t border-violet-100">
-          <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-2 px-6 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-t border-violet-100 dark:border-white/10">
+          <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-2 px-6 py-5 text-xs text-slate-400 dark:text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 FinTwin AI. All rights reserved.</p>
             <p>Made for India · INR · Bank-grade security</p>
           </div>

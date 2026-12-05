@@ -1,0 +1,159 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/cn";
+
+type Mode = "signin" | "signup";
+
+export function AuthForms({
+  initialMode = "signin",
+  onSuccess,
+  variant = "popup",
+}: {
+  initialMode?: Mode;
+  onSuccess?: () => void;
+  variant?: "popup" | "page";
+}) {
+  const { signIn, signUp } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const page = variant === "page";
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    if (mode === "signup") {
+      if (fullName.trim().length < 2) {
+        setError("Enter your name.");
+        return;
+      }
+      if (password.length < 8) {
+        setError("Use at least 8 characters.");
+        return;
+      }
+      if (password !== confirm) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+    setPending(true);
+    try {
+      if (mode === "signup") await signUp(fullName.trim(), email.trim(), password);
+      else await signIn(email.trim(), password);
+      onSuccess?.();
+      if (pathname === "/" || pathname === "/login" || pathname === "/register") router.push("/dashboard");
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "Something went wrong. Try again.";
+      setError(message.toLowerCase().includes("failed to fetch") ? "Can't reach the FinTwin API. Start the backend and try again." : message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div>
+      {page ? null : (
+        <div className="grid grid-cols-2 rounded-full bg-violet-50 p-1 text-sm font-semibold dark:bg-white/5">
+          <button
+            type="button"
+            className={cn(
+              "rounded-full px-3 py-2",
+              mode === "signin"
+                ? "bg-white text-violet-700 shadow-sm dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-slate-500 dark:text-zinc-400",
+            )}
+            onClick={() => {
+              setMode("signin");
+              setError(null);
+            }}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "rounded-full px-3 py-2",
+              mode === "signup"
+                ? "bg-white text-violet-700 shadow-sm dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-slate-500 dark:text-zinc-400",
+            )}
+            onClick={() => {
+              setMode("signup");
+              setError(null);
+            }}
+          >
+            Sign up
+          </button>
+        </div>
+      )}
+      <form className={page ? "space-y-4" : "mt-4 space-y-3"} onSubmit={onSubmit}>
+        {mode === "signup" ? (
+          <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" placeholder="Priya Sharma" />
+        ) : null}
+        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@email.com" />
+        <Field
+          label="Password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+        />
+        {mode === "signup" ? (
+          <Field label="Confirm password" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" placeholder="Repeat password" />
+        ) : null}
+        {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-11 w-full items-center justify-center rounded-full bg-violet-600 font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+        >
+          {pending ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
+        </button>
+      </form>
+      <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-zinc-400">
+        This password is only for your FinTwin account. Bank passwords, UPI PINs, OTPs, and CVVs are never collected.
+      </p>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  autoComplete: string;
+  placeholder: string;
+}) {
+  return (
+    <label className="block text-sm font-semibold text-slate-700 dark:text-zinc-200">
+      {label}
+      <input
+        required
+        type={type}
+        value={value}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-1 w-full rounded-2xl bg-violet-50/80 px-3 py-2.5 font-medium text-slate-900 outline-none ring-1 ring-violet-100 placeholder:font-normal placeholder:text-slate-400 focus:ring-violet-400 dark:bg-white/5 dark:text-zinc-50 dark:ring-white/10 dark:placeholder:text-zinc-500 dark:focus:ring-violet-400"
+      />
+    </label>
+  );
+}

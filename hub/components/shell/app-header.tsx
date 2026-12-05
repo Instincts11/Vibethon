@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Menu, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { ProfileMenu } from "@/components/shell/profile-menu";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { cn } from "@/lib/cn";
 import { PRIMARY_NAV } from "@/lib/nav";
 import { answerFor, type TwinAnswer } from "@/lib/twin-answers";
@@ -33,7 +35,7 @@ export function AppHeader() {
   }, [answer]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-violet-100 bg-white/90 backdrop-blur-xl">
+    <header className="ft-header sticky top-0 z-30 border-b backdrop-blur-xl">
       <div className="mx-auto flex max-w-screen-2xl items-center px-4 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8">
         <Link href="/" className="shrink-0 justify-self-start">
           <Logo />
@@ -47,7 +49,9 @@ export function AppHeader() {
                 href={item.href}
                 className={cn(
                   "px-3.5 py-2 text-center text-sm font-semibold",
-                  active ? "text-violet-700 underline decoration-violet-600 decoration-2 underline-offset-[18px]" : "text-slate-500 hover:text-violet-700",
+                  active
+                    ? "text-violet-700 underline decoration-violet-600 decoration-2 underline-offset-[18px] dark:text-violet-300 dark:decoration-violet-400"
+                    : "text-slate-500 hover:text-violet-700 dark:text-zinc-400 dark:hover:text-zinc-100",
                 )}
               >
                 {item.label}
@@ -55,10 +59,10 @@ export function AppHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto hidden items-center gap-3 md:flex lg:ml-0 lg:justify-self-end">
+        <div className="ml-auto flex items-center gap-3 lg:ml-0 lg:justify-self-end">
           <form
             ref={searchRef}
-            className="relative"
+            className="relative hidden md:block"
             onSubmit={(event) => {
               event.preventDefault();
               const question = query.trim();
@@ -66,7 +70,7 @@ export function AppHeader() {
               setAnswer({ question, ...answerFor(question) });
             }}
           >
-            <label className="flex items-center gap-2 rounded-full bg-violet-50/80 px-3 py-2 text-sm text-slate-400 ring-1 ring-violet-100">
+            <label className="ft-input flex items-center gap-2 rounded-full px-3 py-2 text-sm text-slate-400 ring-1 ring-violet-100 dark:text-zinc-500 dark:ring-white/10">
               <Search className="h-4 w-4 shrink-0" />
               <input
                 value={query}
@@ -78,52 +82,61 @@ export function AppHeader() {
                   if (!question) return;
                   setAnswer({ question, ...answerFor(question) });
                 }}
-                className="w-52 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 xl:w-64"
+                className="w-52 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 xl:w-64"
                 placeholder="Search anything..."
                 aria-label="Ask a question"
               />
             </label>
             {answer ? (
-              <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-[340px] rounded-2xl bg-white p-4 text-left shadow-[0_18px_50px_rgba(76,29,149,0.18)] ring-1 ring-violet-100">
-                <p className="flex items-center gap-2 text-xs font-bold text-violet-700">
+              <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-[340px] rounded-2xl bg-white p-4 text-left shadow-[0_18px_50px_rgba(76,29,149,0.18)] ring-1 ring-violet-100 dark:bg-[#111113] dark:shadow-none dark:ring-white/10">
+                <p className="flex items-center gap-2 text-xs font-bold text-violet-700 dark:text-violet-300">
                   <Sparkles className="h-3.5 w-3.5" />
                   {answer.title}
                 </p>
-                <p className="mt-2 text-xs text-slate-400">{answer.question}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-700">{answer.body}</p>
+                <p className="mt-2 text-xs text-slate-400 dark:text-zinc-500">{answer.question}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-zinc-300">{answer.body}</p>
               </div>
             ) : null}
           </form>
-          <Link
-            href="/dashboard/settings"
-            className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-violet-600 text-xs font-bold text-white"
-            aria-label="Profile"
+          <ThemeToggle />
+          <ProfileMenu />
+          <button
+            type="button"
+            className="rounded-full p-2 text-slate-700 dark:text-zinc-200 lg:hidden"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
           >
-            PS
-          </Link>
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
-        <button type="button" className="ml-auto rounded-full p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
-          <Menu className="h-5 w-5" />
-        </button>
       </div>
       {open ? (
-        <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden">
-          <div className="absolute right-0 top-0 h-full w-72 bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-40 lg:hidden" style={{ background: "var(--ft-overlay)" }}>
+          <div className="absolute right-0 top-0 h-full w-72 bg-white p-5 shadow-xl dark:bg-[#111113] dark:shadow-none dark:ring-1 dark:ring-white/10">
             <div className="mb-6 flex items-center justify-between">
               <Logo />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="text-slate-700 dark:text-zinc-200">
                 <X />
               </button>
             </div>
             <div className="grid gap-2">
               {PRIMARY_NAV.map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2 font-semibold hover:bg-violet-50">
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-2 font-semibold hover:bg-violet-50 dark:hover:bg-white/5"
+                >
                   {item.label}
                 </Link>
               ))}
-              <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2 text-slate-500">
+              <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2 text-slate-500 dark:text-zinc-400">
                 Settings
               </Link>
+              <div className="mt-2 flex items-center justify-between rounded-xl px-3 py-2">
+                <span className="text-sm font-semibold text-slate-500 dark:text-zinc-400">Appearance</span>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </div>

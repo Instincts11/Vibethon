@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.money import ZERO, financial_runway, money, net_cash_flow
 from app.models.enums import ScenarioType
 from app.models.user import User
-from app.services.finance import compute_overview
+from app.services.finance import _essential_monthly, compute_overview
 from app.services.serialize import dec
 
 
@@ -17,7 +17,8 @@ def liquidity_payload(db: Session, user: User) -> dict:
     liquid = Decimal(kpis["liquid_savings"] or "0")
     income = Decimal(kpis["income"] or "0")
     expenses = Decimal(kpis["expenses"] or "0")
-    essential = Decimal("52000.00")
+    as_of = date.fromisoformat(overview["as_of"])
+    essential = _essential_monthly(db, user, as_of)
     discretionary = money(expenses - essential) if expenses > essential else ZERO
     projection = _project_balance(liquid, income, expenses, months=6)
     return {
@@ -30,6 +31,7 @@ def liquidity_payload(db: Session, user: User) -> dict:
         "total_monthly": kpis["expenses"],
         "assumptions": [
             "Projection uses last complete month income and expenses as a repeating baseline.",
+            "Essential monthly burn uses essential-tagged categories for the same month (falls back only when none are tagged).",
             "Salary is assumed to arrive at month end unless a scenario shifts it.",
             "This is a deterministic model, not a guarantee.",
         ],
