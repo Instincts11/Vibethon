@@ -225,7 +225,7 @@ function AssistantView({
 
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.35fr)_minmax(240px,0.72fr)]">
-      <section className="ft-card flex h-[34rem] max-h-[34rem] min-h-0 flex-col overflow-hidden p-4">
+      <section className="ft-card flex h-[34rem] max-h-[34rem] min-h-0 flex-col overflow-hidden p-4 xl:row-start-1">
         <div className="flex shrink-0 items-center gap-3">
           <RobotIcon />
           <div>
@@ -356,7 +356,7 @@ function AssistantView({
         </form>
       </section>
 
-      <section className="ft-card p-5">
+      <section className="ft-card p-5 xl:row-start-1">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-violet-50 dark:bg-white/5 text-violet-600 dark:text-violet-400">
@@ -493,7 +493,7 @@ function AssistantView({
         </div>
       </section>
 
-      <div className="space-y-4">
+      <div className="space-y-4 xl:row-span-2 xl:row-start-1 xl:col-start-3">
         <section className="ft-card p-5">
           <h2 className="font-bold">Financial Health</h2>
           {data ? <HealthRing score={data.health.score} label={data.health.label} /> : null}
@@ -555,6 +555,85 @@ function AssistantView({
           </div>
         </section>
       </div>
+
+      <section className="ft-card space-y-4 p-5 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-bold">Cash flow pulse</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+              Income vs expenses for {data?.period.label ?? "this period"} — the same twin series that grounds assistant answers.
+            </p>
+          </div>
+          {data ? (
+            <div className="flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                Income {formatINR(data.kpis.income)}
+              </span>
+              <span className="rounded-full bg-rose-50 px-3 py-1 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+                Expenses {formatINR(data.kpis.expenses)}
+              </span>
+              <span className="rounded-full bg-violet-50 px-3 py-1 text-violet-700 dark:bg-white/5 dark:text-violet-300">
+                Net {formatINR(data.kpis.net_cash_flow)}
+              </span>
+            </div>
+          ) : null}
+        </div>
+        {data ? <CashflowBars data={data.cashflow_trend} /> : <p className="text-sm text-slate-500 dark:text-zinc-400">Loading twin cash flow…</p>}
+
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Watch flags</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(data?.anomalies ?? []).slice(0, 2).map((item) => (
+                <li key={item.id} className="rounded-xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                  <p className="font-semibold text-amber-900 dark:text-amber-200">{item.title}</p>
+                  <p className="mt-0.5 text-[11px] text-amber-800/80 dark:text-amber-200/80 line-clamp-2">{item.explanation}</p>
+                </li>
+              ))}
+              {!data?.anomalies.length ? (
+                <li className="rounded-xl bg-emerald-50 px-3 py-2 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">
+                  No open anomalies in this window.
+                </li>
+              ) : null}
+            </ul>
+          </div>
+          <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Upcoming bills</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(data?.upcoming_bills ?? []).slice(0, 3).map((bill) => (
+                <li key={bill.id} className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 dark:bg-[#0c0c0e]">
+                  <span className="truncate font-semibold text-slate-800 dark:text-zinc-100">{bill.name}</span>
+                  <span className="shrink-0 font-bold tabular-nums">{formatINR(bill.expected_amount)}</span>
+                </li>
+              ))}
+              {!data?.upcoming_bills.length ? (
+                <li className="text-slate-500 dark:text-zinc-400">No recurring bills on the twin calendar.</li>
+              ) : null}
+            </ul>
+          </div>
+          <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5 md:col-span-2 xl:col-span-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Ask next</p>
+            <ul className="mt-3 space-y-2">
+              {[
+                "Why did expenses rise versus the prior period?",
+                "Which merchants drove dining spend?",
+                "How much runway do my liquid assets cover?",
+              ].map((q) => (
+                <li key={q}>
+                  <button
+                    type="button"
+                    onClick={() => onAsk(q)}
+                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-[#0c0c0e] dark:text-zinc-100 dark:ring-white/8"
+                  >
+                    <span className="min-w-0 truncate">{q}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-violet-500" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
