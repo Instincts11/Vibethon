@@ -19,8 +19,22 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   seed: () => request<{ user_id: string; email: string; name: string }>("/demo/seed", { method: "POST" }),
   me: () => request("/users/me"),
-  overview: (period = "auto") => request<OverviewResponse>(`/financial-data/overview?period=${period}`),
-  transactions: (period = "last_3_months") => request<TransactionListResponse>(`/transactions?period=${period}`),
+  overview: (period = "auto", range?: { start: string; end: string }) => {
+    const params = new URLSearchParams({ period });
+    if (range) {
+      params.set("start", range.start);
+      params.set("end", range.end);
+    }
+    return request<OverviewResponse>(`/financial-data/overview?${params.toString()}`);
+  },
+  transactions: (period = "last_3_months", range?: { start: string; end: string }) => {
+    const params = new URLSearchParams({ period });
+    if (range) {
+      params.set("start", range.start);
+      params.set("end", range.end);
+    }
+    return request<TransactionListResponse>(`/transactions?${params.toString()}`);
+  },
   accounts: () => request<{ items: Account[] }>("/accounts"),
   catalog: () => request("/finances/catalog"),
   spending: (period = "last_month") => request(`/analytics/spending?period=${period}`),
@@ -38,7 +52,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ scenario_type: scenarioType, delay_days: delayDays, expense_amount: expenseAmount }),
     }),
-  household: () => request<HouseholdResponse>("/household"),
+  household: (range?: { start: string; end: string }) => {
+    const params = new URLSearchParams();
+    if (range) {
+      params.set("start", range.start);
+      params.set("end", range.end);
+    }
+    const query = params.toString();
+    return request<HouseholdResponse>(`/household${query ? `?${query}` : ""}`);
+  },
   report: (reportType = "monthly") =>
     request("/reports/generate", { method: "POST", body: JSON.stringify({ report_type: reportType }) }),
 };

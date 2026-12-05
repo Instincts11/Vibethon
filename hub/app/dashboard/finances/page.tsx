@@ -5,8 +5,6 @@ import {
   ArrowLeftRight,
   Bell,
   type LucideIcon,
-  CalendarRange,
-  ChevronDown,
   Filter,
   Landmark,
   Lightbulb,
@@ -29,6 +27,7 @@ import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
 import { Sparkline } from "@/components/charts/sparkline";
 import { SpendDonut } from "@/components/charts/spend-donut";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type OverviewResponse, type Txn } from "@/lib/api";
@@ -58,8 +57,12 @@ export default function FinancesPage() {
   const [query, setQuery] = useState("");
   const [ask, setAsk] = useState("");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const overview = useOverview("last_month");
-  const txns = useQuery({ queryKey: ["txns", "last_3_months"], queryFn: () => api.transactions("last_3_months") });
+  const [range, setRange] = useState<{ start: string; end: string } | null>(null);
+  const overview = useOverview("last_month", range);
+  const txns = useQuery({
+    queryKey: ["txns", range ? "custom" : "last_month", range?.start ?? null, range?.end ?? null],
+    queryFn: () => api.transactions(range ? "custom" : "last_month", range ?? undefined),
+  });
   const data = overview.data;
 
   const incomeSeries = (data?.cashflow_trend ?? []).map((point) => Number(point.income));
@@ -84,11 +87,19 @@ export default function FinancesPage() {
           <p className="mt-1 text-sm text-slate-500">Manage your financial data, transactions, accounts, budgets, and goals in one place.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-violet-100">
-            <CalendarRange className="h-4 w-4 text-violet-500" />
-            Last 3 Months
-            <ChevronDown className="h-4 w-4 text-slate-400" />
-          </span>
+          {data ? (
+            <DateRangePicker
+              label={data.period.label}
+              applied={{ start: data.period.start, end: data.period.end }}
+              busy={overview.isFetching && Boolean(range)}
+              chevron
+              onSubmit={setRange}
+            />
+          ) : (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-violet-100">
+              Last month
+            </span>
+          )}
           <button type="button" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-violet-100" onClick={() => setTab("Import")}>
             <Upload className="h-4 w-4 text-violet-500" />
             Import Statement
@@ -100,7 +111,9 @@ export default function FinancesPage() {
         </div>
       </div>
 
-      <WorkspaceTabs tabs={TAB_ITEMS} value={tab} onChange={(value) => setTab(value as (typeof FINANCE_TABS)[number])} />
+      <div id="finance-workspace">
+        <WorkspaceTabs tabs={TAB_ITEMS} value={tab} onChange={(value) => setTab(value as (typeof FINANCE_TABS)[number])} />
+      </div>
 
       {overview.isPending || !data ? (
         <p className="text-slate-500">Loading finances…</p>
@@ -127,7 +140,13 @@ export default function FinancesPage() {
                 if (!ask.trim()) return;
                 router.push(`/dashboard/intelligence?q=${encodeURIComponent(ask.trim())}`);
               }}
-              onJump={setTab}
+              onViewInsights={() => router.push("/dashboard/intelligence")}
+              onJump={(next) => {
+                setTab(next);
+                window.setTimeout(() => {
+                  document.getElementById("finance-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 0);
+              }}
             />
           ) : null}
           {tab === "Accounts" ? <SimpleList title="Accounts" rows={data.accounts.map((item) => [item.name, formatINR(item.current_balance), item.provenance])} /> : null}
@@ -165,6 +184,7 @@ function TransactionsView({
   onToggle,
   onAsk,
   onSubmitAsk,
+  onViewInsights,
   onJump,
 }: {
   data: OverviewResponse;
@@ -182,6 +202,7 @@ function TransactionsView({
   onToggle: (id: string) => void;
   onAsk: (value: string) => void;
   onSubmitAsk: () => void;
+  onViewInsights: () => void;
   onJump: (tab: (typeof FINANCE_TABS)[number]) => void;
 }) {
   const kpis = [
@@ -211,14 +232,14 @@ function TransactionsView({
         <div className="ft-card p-5">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Income vs Expenses</h2>
-            <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">Last 6 Months</span>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">{data.period.label}</span>
           </div>
           <CashflowBars data={data.cashflow_trend} />
         </div>
         <div className="ft-card p-5">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Spending by Category</h2>
-            <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">This Month</span>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">{data.period.label}</span>
           </div>
           <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
         </div>
@@ -411,7 +432,7 @@ function TransactionsView({
         <div className="ft-card p-5">
           <div className="flex items-center justify-between">
             <h3 className="font-bold">AI Insights</h3>
-            <button type="button" className="text-xs font-semibold text-violet-600" onClick={() => onSubmitAsk()}>View All →</button>
+            <button type="button" className="text-xs font-semibold text-violet-600" onClick={onViewInsights}>View All →</button>
           </div>
           <ul className="mt-3 space-y-3">
             {data.insights.map((insight) => (
@@ -462,10 +483,10 @@ function SimpleList({ title, rows }: { title: string; rows: Array<[string, strin
       <h2 className="px-5 py-4 font-bold">{title}</h2>
       <table className="w-full text-left text-sm">
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.join("-")} className="border-t border-violet-50">
-              {row.map((cell) => (
-                <td key={cell} className="px-5 py-3">{cell}</td>
+          {rows.map((row, index) => (
+            <tr key={`${title}-${index}`} className="border-t border-violet-50">
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex} className="px-5 py-3">{cell}</td>
               ))}
             </tr>
           ))}

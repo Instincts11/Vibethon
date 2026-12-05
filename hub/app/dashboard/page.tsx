@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Shield, Sparkles, TriangleAlert } from "lucide-react";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
 import { SpendDonut } from "@/components/charts/spend-donut";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api } from "@/lib/api";
@@ -12,11 +14,12 @@ import { formatINR } from "@/lib/money";
 import { useOverview } from "@/hooks/use-overview";
 
 export default function OverviewPage() {
+  const [range, setRange] = useState<{ start: string; end: string } | null>(null);
   useQuery({ queryKey: ["seed"], queryFn: () => api.seed(), staleTime: Infinity });
-  const { data, isPending, error } = useOverview("auto");
+  const { data, isPending, isFetching, error } = useOverview("auto", range);
 
-  if (isPending) return <p className="p-10 text-slate-500">Loading your financial twin…</p>;
-  if (error || !data) {
+  if (isPending && !data) return <p className="p-10 text-slate-500">Loading your financial twin…</p>;
+  if (error && !data) {
     return (
       <div className="ft-card p-10">
         <h1 className="text-2xl font-extrabold">Overview</h1>
@@ -33,9 +36,14 @@ export default function OverviewPage() {
         <div>
           <p className="text-sm font-semibold text-violet-600">Overview</p>
           <h1 className="text-3xl font-extrabold">Good evening, Priya!</h1>
-          <p className="text-slate-500">Here&apos;s your financial snapshot for {data.period.label.toLowerCase()}.</p>
+          <p className="text-slate-500">Here&apos;s your financial snapshot for {data.period.label}.</p>
         </div>
-        <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-violet-100">{data.period.label}</span>
+        <DateRangePicker
+          label={data.period.label}
+          applied={{ start: data.period.start, end: data.period.end }}
+          busy={isFetching && Boolean(range)}
+          onSubmit={setRange}
+        />
       </div>
       <ProvenanceBanner provenance={data.provenance} limitations={data.data_limitations} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -93,16 +101,24 @@ export default function OverviewPage() {
               </tr>
             </thead>
             <tbody>
-              {data.recent_transactions.map((txn) => (
-                <tr key={txn.id} className="border-t border-violet-50">
-                  <td className="px-5 py-3 text-slate-500">{txn.date}</td>
-                  <td className="font-medium">{txn.description}</td>
-                  <td>
-                    <span className="rounded-full bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-700">{txn.category}</span>
+              {data.recent_transactions.length === 0 ? (
+                <tr className="border-t border-violet-50">
+                  <td colSpan={4} className="px-5 py-6 text-slate-500">
+                    No transactions in this date range.
                   </td>
-                  <td className="px-5 text-right font-semibold">{formatINR(txn.amount)}</td>
                 </tr>
-              ))}
+              ) : (
+                data.recent_transactions.map((txn) => (
+                  <tr key={txn.id} className="border-t border-violet-50">
+                    <td className="px-5 py-3 text-slate-500">{txn.date}</td>
+                    <td className="font-medium">{txn.description}</td>
+                    <td>
+                      <span className="rounded-full bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-700">{txn.category}</span>
+                    </td>
+                    <td className="px-5 text-right font-semibold">{formatINR(txn.amount)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
