@@ -1,12 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-export function useOverview(period = "auto") {
+export function useOverview(period = "auto", range?: { start: string; end: string } | null) {
+  const custom = Boolean(range?.start && range?.end);
   return useQuery({
-    queryKey: ["overview", period],
-    queryFn: () => api.overview(period),
+    queryKey: ["overview", custom ? "custom" : period, custom ? range?.start : null, custom ? range?.end : null],
+    queryFn: () => api.overview(custom ? "custom" : period, custom && range ? range : undefined),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { SpendDonut } from "@/components/charts/spend-donut";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
@@ -14,19 +15,34 @@ import { HOUSEHOLD_TABS } from "@/lib/nav";
 export default function HouseholdPage() {
   useQuery({ queryKey: ["seed"], queryFn: () => api.seed(), staleTime: Infinity });
   const [tab, setTab] = useState<(typeof HOUSEHOLD_TABS)[number]>("Overview");
-  const household = useQuery({ queryKey: ["household"], queryFn: () => api.household() });
+  const [range, setRange] = useState<{ start: string; end: string } | null>(null);
+  const household = useQuery({
+    queryKey: ["household", range?.start ?? null, range?.end ?? null],
+    queryFn: () => api.household(range ?? undefined),
+  });
   const data = household.data;
 
   return (
     <div className="space-y-5">
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">HouseholdIQ</h1>
           <p className="text-slate-500">Plan together. Grow together. Build a financially secure future as a family.</p>
         </div>
-        <button type="button" className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white">
-          + Add Member
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {data?.personal ? (
+            <DateRangePicker
+              label={data.personal.period.label}
+              applied={{ start: data.personal.period.start, end: data.personal.period.end }}
+              busy={household.isFetching && Boolean(range)}
+              chevron
+              onSubmit={setRange}
+            />
+          ) : null}
+          <button type="button" className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white">
+            + Add Member
+          </button>
+        </div>
       </div>
       <WorkspaceTabs tabs={HOUSEHOLD_TABS} value={tab} onChange={(value) => setTab(value as (typeof HOUSEHOLD_TABS)[number])} />
       {data?.kpis ? (

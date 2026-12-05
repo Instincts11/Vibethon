@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -10,14 +11,19 @@ from app.services.finance import compute_overview
 from app.services.serialize import dec
 
 
-def household_overview(db: Session, user: User) -> dict:
+def household_overview(
+    db: Session,
+    user: User,
+    range_start: date | None = None,
+    range_end: date | None = None,
+) -> dict:
     membership = db.scalar(select(HouseholdMember).where(HouseholdMember.user_id == user.id))
     if membership is None:
         return {"household": None, "members": [], "data_limitations": ["You are not in a household yet."]}
 
     household = db.get(HouseholdGroup, membership.household_id)
     members = db.scalars(select(HouseholdMember).where(HouseholdMember.household_id == household.id)).all()
-    personal = compute_overview(db, user, "last_month")
+    personal = compute_overview(db, user, "last_month", range_start, range_end)
 
     combined_income = Decimal(personal["kpis"]["income"] or "0") + Decimal("20000")
     combined_expenses = Decimal(personal["kpis"]["expenses"] or "0") + Decimal("25570")

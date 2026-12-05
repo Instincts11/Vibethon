@@ -58,10 +58,21 @@ def owned_accounts(db: Session, user: User) -> list[FinancialAccount]:
     return db.scalars(select(FinancialAccount).where(FinancialAccount.user_id == user.id)).all()
 
 
-def compute_overview(db: Session, user: User, period_key: str = "auto") -> dict:
+def compute_overview(
+    db: Session,
+    user: User,
+    period_key: str = "auto",
+    range_start: date | None = None,
+    range_end: date | None = None,
+) -> dict:
     tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
     fy = user.preferences.financial_year_start_month if user.preferences else 4
-    start, end, label = resolve_period(period_key, tz, fy)
+    if range_start and range_end:
+        start, end = range_start, range_end
+        label = _format_range_label(start, end)
+        period_key = "custom"
+    else:
+        start, end, label = resolve_period(period_key, tz, fy)
     transactions = db.scalars(_txns(db, user.id, start, end)).all()
     income, expenses = period_totals(transactions)
 
@@ -109,7 +120,12 @@ def compute_overview(db: Session, user: User, period_key: str = "auto") -> dict:
         },
         "health": health,
         "accounts": [_account_payload(acct) for acct in accounts],
-        "cashflow_trend": _monthly_cashflow(db, user.id, end),
+        "cashflow_trend": _monthly_cashflow(
+            db,
+            user.id,
+            end,
+            window_start=start if range_start and range_end else None,
+        ),
         "spending_by_category": _category_breakdown(transactions, expenses),
         "recent_transactions": [_txn_payload(txn) for txn in transactions[:8]],
         "upcoming_bills": [_recurring_payload(item) for item in recurring],
@@ -139,9 +155,19 @@ def compute_overview(db: Session, user: User, period_key: str = "auto") -> dict:
     }
 
 
-def list_transactions(db: Session, user: User, period_key: str = "last_3_months") -> dict:
+def list_transactions(
+    db: Session,
+    user: User,
+    period_key: str = "last_3_months",
+    range_start: date | None = None,
+    range_end: date | None = None,
+) -> dict:
     tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
-    start, end, label = resolve_period(period_key, tz)
+    if range_start and range_end:
+        start, end = range_start, range_end
+        label = _format_range_label(start, end)
+    else:
+        start, end, label = resolve_period(period_key, tz)
     transactions = db.scalars(_txns(db, user.id, start, end)).all()
     income, expenses = period_totals(transactions)
     return {
@@ -226,6 +252,22 @@ def workspace_catalog(db: Session, user: User) -> dict:
     }
 
 
+def _format_range_label(start: date, end: date) -> str:
+    if start == end:
+        return _short_date(start)
+    if start.year == end.year and start.month == end.month:
+        return f"{start.day}–{end.day} {end.strftime('%b %Y')}"
+    if start.year == end.year:
+        return f"{_short_date(start, with_year=False)} – {_short_date(end)}"
+    return f"{_short_date(start)} – {_short_date(end)}"
+
+
+def _short_date(value: date, with_year: bool = True) -> str:
+    day = str(value.day)
+    month = value.strftime("%b")
+    return f"{day} {month} {value.year}" if with_year else f"{day} {month}"
+
+
 def _previous_window(start: date, end: date) -> tuple[date, date]:
     length = (end - start).days + 1
     prev_end = start - timedelta(days=1)
@@ -248,14 +290,26 @@ def _essential_monthly(db: Session, user: User, as_of: date) -> Decimal:
     return money("52000")
 
 
-def _monthly_cashflow(db: Session, user_id: str, as_of: date) -> list[dict]:
+def _monthly_cashflow(db: Session, user_id: str, as_of: date, window_start: date | None = None) -> list[dict]:
     from dateutil.relativedelta import relativedelta
 
-    cursor = date(as_of.year, as_of.month, 1) - relativedelta(months=5)
+    last = date(as_of.year, as_of.month, 1)
+    if window_start is None:
+        cursor = last - relativedelta(months=5)
+        clip_start = None
+    else:
+        cursor = date(window_start.year, window_start.month, 1)
+        span = (last.year - cursor.year) * 12 + (last.month - cursor.month)
+        if span > 5:
+            cursor = last - relativedelta(months=5)
+        clip_start = window_start
+
     points = []
-    for _ in range(6):
+    while cursor <= last:
         month_start, month_end = month_bounds(cursor)
-        txns = db.scalars(_txns(db, user_id, month_start, min(month_end, as_of))).all()
+        slice_start = max(month_start, clip_start) if clip_start else month_start
+        slice_end = min(month_end, as_of)
+        txns = db.scalars(_txns(db, user_id, slice_start, slice_end)).all()
         income, expenses = period_totals(txns)
         points.append(
             {

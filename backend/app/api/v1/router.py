@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -66,19 +68,31 @@ def me(user: User = Depends(get_current_user)) -> dict:
 @router.get("/financial-data/overview")
 def overview(
     period: str = Query(default="auto"),
+    start: date | None = Query(default=None),
+    end: date | None = Query(default=None),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> dict:
-    return compute_overview(db, user, period)
+    if (start is None) != (end is None):
+        raise HTTPException(status_code=400, detail="Provide both start and end dates.")
+    if start and end and end < start:
+        raise HTTPException(status_code=400, detail="End date must be on or after the start date.")
+    return compute_overview(db, user, period, start, end)
 
 
 @router.get("/transactions")
 def transactions(
     period: str = Query(default="last_3_months"),
+    start: date | None = Query(default=None),
+    end: date | None = Query(default=None),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> dict:
-    return list_transactions(db, user, period)
+    if (start is None) != (end is None):
+        raise HTTPException(status_code=400, detail="Provide both start and end dates.")
+    if start and end and end < start:
+        raise HTTPException(status_code=400, detail="End date must be on or after the start date.")
+    return list_transactions(db, user, period, start, end)
 
 
 @router.get("/accounts")
@@ -188,8 +202,17 @@ def anomalies(db: Session = Depends(get_db), user: User = Depends(get_current_us
 
 
 @router.get("/household")
-def household(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return household_overview(db, user)
+def household(
+    start: date | None = Query(default=None),
+    end: date | None = Query(default=None),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    if (start is None) != (end is None):
+        raise HTTPException(status_code=400, detail="Provide both start and end dates.")
+    if start and end and end < start:
+        raise HTTPException(status_code=400, detail="End date must be on or after the start date.")
+    return household_overview(db, user, start, end)
 
 
 @router.post("/reports/generate")
