@@ -676,6 +676,43 @@ function AccountsPanel({ data }: { data: OverviewResponse }) {
           ]}
         />
       </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Liquidity snapshot</h3>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between rounded-2xl bg-sky-50 px-3 py-2 dark:bg-sky-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Liquid savings</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.liquid_savings)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Runway</dt>
+              <dd className="font-bold">{data.kpis.runway_months ? `${data.kpis.runway_months} mo` : "n/a"}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Net worth</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.net_worth)}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Cash flow context</h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">How linked accounts are being used this period.</p>
+          <div className="mt-2">
+            <CashflowBars data={data.cashflow_trend} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Health flags</h3>
+          <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-zinc-300">
+            {data.health.flags.map((flag) => (
+              <li key={flag.label} className="flex items-center gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
+                {flag.label}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
       <AskStrip prompt='Ask "Which accounts are liquid enough for a 30-day salary delay?"' />
     </div>
   );
@@ -749,6 +786,71 @@ function IncomeExpensesPanel({ data }: { data: OverviewResponse }) {
           ))}
         </div>
       </section>
+      <div className="grid gap-4 xl:grid-cols-[1.05fr_1fr_0.95fr]">
+        <section className="ft-card p-5">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Category mix</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Same donut shares as Overview for {data.period.label}.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Bills & recurring drag</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Upcoming amounts that keep hitting expenses.</p>
+          <ul className="mt-3 space-y-2">
+            {data.upcoming_bills.slice(0, 5).map((bill) => (
+              <li key={bill.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2.5 text-sm dark:bg-white/5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{bill.name}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+                    {bill.frequency}
+                    {bill.next_date ? ` · ${bill.next_date}` : ""}
+                  </p>
+                </div>
+                <span className="shrink-0 font-extrabold tabular-nums">{formatINR(bill.expected_amount)}</span>
+              </li>
+            ))}
+            {data.upcoming_bills.length === 0 ? <li className="text-sm text-slate-500 dark:text-zinc-400">No upcoming bills on the twin.</li> : null}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Surplus checklist</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between rounded-2xl bg-emerald-50 px-3 py-2 dark:bg-emerald-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Income</dt>
+              <dd className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{formatINR(data.kpis.income)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-rose-50 px-3 py-2 dark:bg-rose-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Expenses</dt>
+              <dd className="font-bold tabular-nums text-rose-700 dark:text-rose-300">{formatINR(data.kpis.expenses)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Net cash flow</dt>
+              <dd className="font-bold tabular-nums">{formatINR(data.kpis.net_cash_flow)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Savings rate</dt>
+              <dd className="font-bold">{data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a"}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-sky-50 px-3 py-2 dark:bg-sky-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Liquid savings</dt>
+              <dd className="font-bold tabular-nums text-sky-700 dark:text-sky-300">{formatINR(data.kpis.liquid_savings)}</dd>
+            </div>
+          </dl>
+          <ul className="mt-3 space-y-2 text-[12px] text-slate-600 dark:text-zinc-300">
+            {data.insights.slice(0, 2).map((insight) => (
+              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
+              </li>
+            ))}
+            {data.anomalies.slice(0, 1).map((item) => (
+              <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                <span className="font-semibold">{item.title}.</span> {item.explanation}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
       <AskStrip prompt='Ask "Why did expenses rise versus the prior period?"' />
     </div>
   );
@@ -771,6 +873,10 @@ function MerchantsPanel({
   const series = merchants.slice(0, 8).map((item) => Number(item.amount));
   const expenseSeries = data.cashflow_trend.map((p) => Number(p.expenses));
   const periodLabel = merchantsPeriod ?? "Last month";
+  const topShare = merchants.slice(0, 3).reduce((sum, item) => sum + item.share, 0);
+  const merchantTxnHits = data.recent_transactions.filter((txn) =>
+    merchants.some((merchant) => (txn.merchant ?? txn.description).toLowerCase() === merchant.name.toLowerCase()),
+  );
   return (
     <div className="space-y-4">
       <KpiStrip
@@ -778,10 +884,10 @@ function MerchantsPanel({
           { label: "Merchants", value: loading ? "…" : String(merchants.length), hint: periodLabel, series, color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
           { label: "Top merchant", value: top ? formatINR(top.amount) : "—", hint: top?.name ?? "n/a", series, color: "#f97316", wash: "from-orange-50 to-white dark:from-orange-500/10 dark:to-[#111113]" },
           { label: "Merchant spend", value: merchantsTotal ? formatINR(merchantsTotal) : "—", hint: "debit rollup", series, color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
-          { label: "Period expenses", value: formatINR(data.kpis.expenses), hint: data.period.label, series: expenseSeries, color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
+          { label: "Top-3 share", value: merchants.length ? `${topShare.toFixed(1)}%` : "—", hint: "of merchant spend", series, color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
         ]}
       />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">
         <section className="ft-card overflow-hidden">
           <div className="border-b border-violet-50 px-5 py-4 dark:border-white/5">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Merchant concentration</h2>
@@ -818,15 +924,86 @@ function MerchantsPanel({
             </ul>
           )}
         </section>
+        <section className="ft-card overflow-hidden">
+          <div className="border-b border-violet-50 px-5 py-4 dark:border-white/5">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Recent ledger hits</h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+              Recent twin rows whose merchant matches the analytics list ({merchantTxnHits.length} hits in the recent sample).
+            </p>
+          </div>
+          <ul className="divide-y divide-violet-50 dark:divide-white/5">
+            {(merchantTxnHits.length ? merchantTxnHits : data.recent_transactions).slice(0, 7).map((txn) => (
+              <li key={txn.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    {prettyDate(txn.date)} · {txn.category} · {txn.account ?? "—"}
+                  </p>
+                </div>
+                <span className={`shrink-0 font-bold tabular-nums ${Number(txn.amount) < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatINR(txn.amount)}</span>
+              </li>
+            ))}
+            {data.recent_transactions.length === 0 ? (
+              <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No recent transactions to cross-check.</li>
+            ) : null}
+          </ul>
+        </section>
         <SectionAside
           title="Merchant habits"
           body="Concentration shows which merchants drive debit spend — useful before you set a food or shopping threshold."
           points={[
             "Ranks and shares come from the merchants analytics API.",
+            merchants.length ? `Top 3 merchants are ${topShare.toFixed(1)}% of merchant spend.` : "No merchant concentration yet.",
             "Period expenses KPI stays on the Overview window for comparison.",
             "Ask Intelligence for a dining merchant breakup.",
           ]}
         />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.95fr_0.9fr]">
+        <section className="ft-card p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Expense backdrop</h2>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
+          </div>
+          <p className="mb-3 text-xs text-slate-500 dark:text-zinc-400">Cash-flow trend for the Overview window — compare against merchant concentration above.</p>
+          <CashflowBars data={data.cashflow_trend} />
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Category home for spend</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Where merchant debits usually land in the taxonomy.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Watch & act</h2>
+          <ul className="mt-3 space-y-2 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">
+            {top ? (
+              <li className="rounded-2xl bg-orange-50 px-3 py-2 dark:bg-orange-500/10">
+                {top.name} leads at {formatINR(top.amount)} ({top.share.toFixed(1)}% of merchant spend).
+              </li>
+            ) : null}
+            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              Period expenses {formatINR(data.kpis.expenses)}
+              {merchantsTotal ? ` · merchant debit total ${formatINR(merchantsTotal)}` : ""}.
+            </li>
+            {(data.budgets[0]?.categories ?? []).slice(0, 2).map((item) => (
+              <li key={item.name} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                Budget {item.name}: {Math.round(item.progress)}% used ({formatINR(item.spent)} / {formatINR(item.limit)}).
+              </li>
+            ))}
+            {data.anomalies.slice(0, 1).map((item) => (
+              <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                <span className="font-semibold">{item.title}.</span> {item.explanation}
+              </li>
+            ))}
+            {data.insights.slice(0, 1).map((insight) => (
+              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
       <AskStrip prompt='Ask "Which merchants drove dining spend?"' />
     </div>
@@ -885,6 +1062,48 @@ function CategoriesPanel({ data }: { data: OverviewResponse }) {
             "Ask FinTwin which category rose the most.",
           ]}
         />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Expense trend</h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Cash-flow backdrop for category pressure.</p>
+          <div className="mt-2">
+            <CashflowBars data={data.cashflow_trend} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Budget attachment</h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Which categories already have a twin limit.</p>
+          <ul className="mt-3 space-y-2 text-[12px]">
+            {data.spending_by_category.slice(0, 6).map((item) => {
+              const budget = (data.budgets[0]?.categories ?? []).find((line) => line.name.toLowerCase() === item.name.toLowerCase());
+              return (
+                <li key={item.name} className="flex justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                  <span className="font-semibold text-slate-800 dark:text-zinc-100">{item.name}</span>
+                  <span className="text-slate-500 dark:text-zinc-400">{budget ? `${Math.round(budget.progress)}% of limit` : "no budget line"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-50">Merchants & anomalies</h3>
+          <ul className="mt-3 space-y-2 text-[12px] text-slate-600 dark:text-zinc-300">
+            {data.recent_transactions.slice(0, 3).map((txn) => (
+              <li key={txn.id} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</span>
+                <span className="mt-0.5 block text-slate-500 dark:text-zinc-400">
+                  {txn.category} · {formatINR(txn.amount)}
+                </span>
+              </li>
+            ))}
+            {data.anomalies.slice(0, 1).map((item) => (
+              <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                <span className="font-semibold">{item.title}.</span> {item.explanation}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
       <AskStrip prompt='Ask "Which category increased the most?"' />
     </div>
@@ -1043,6 +1262,48 @@ function BudgetsPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.95fr_0.9fr]">
+        <section className="ft-card p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Expense trend while budgeting</h2>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
+          </div>
+          <p className="mb-3 text-xs text-slate-500 dark:text-zinc-400">Same cash-flow series as Overview — use it to see whether limits are fighting a rising spend month.</p>
+          <CashflowBars data={data.cashflow_trend} />
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Budgeted category mix</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Donut of period spend; budget lines attach to matching category names.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Bills that hit the plan</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Upcoming recurring amounts from the twin calendar.</p>
+          <ul className="mt-3 space-y-2">
+            {data.upcoming_bills.slice(0, 5).map((bill) => (
+              <li key={bill.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2.5 text-sm dark:bg-white/5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{bill.name}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+                    {bill.frequency}
+                    {bill.next_date ? ` · ${bill.next_date}` : ""}
+                  </p>
+                </div>
+                <span className="shrink-0 font-extrabold tabular-nums">{formatINR(bill.expected_amount)}</span>
+              </li>
+            ))}
+            {data.upcoming_bills.length === 0 ? <li className="text-sm text-slate-500 dark:text-zinc-400">No upcoming bills on the twin.</li> : null}
+          </ul>
+          {data.anomalies.length ? (
+            <div className="mt-4 rounded-2xl bg-amber-50 px-3 py-2.5 text-[12px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+              <p className="font-bold">{data.anomalies.length} anomal{data.anomalies.length === 1 ? "y" : "ies"}</p>
+              <p className="mt-1">{data.anomalies[0]?.title}. {data.anomalies[0]?.explanation}</p>
+            </div>
+          ) : null}
+        </section>
+      </div>
       <AskStrip prompt='Ask "Suggest a food budget based on this period."' />
     </div>
   );
@@ -1199,6 +1460,63 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
           </dl>
         </section>
       </div>
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.95fr_0.9fr]">
+        <section className="ft-card p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Cash flow vs balance sheet</h2>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
+          </div>
+          <p className="mb-3 text-xs text-slate-500 dark:text-zinc-400">Period income and expenses — separate from asset marks, but they decide how fast liquid savings rebuild.</p>
+          <CashflowBars data={data.cashflow_trend} />
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Goals drawing on liquidity</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Targets on the twin that compete with emergency liquid savings.</p>
+          <ul className="mt-3 space-y-2">
+            {data.goals.map((goal) => (
+              <li key={goal.id} className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="font-semibold text-slate-800 dark:text-zinc-100">{goal.name}</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-300">{Math.round(goal.progress)}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-black/30">
+                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, goal.progress)}%` }} />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                  {formatINR(goal.current_amount)} / {formatINR(goal.target_amount)}
+                </p>
+              </li>
+            ))}
+            {data.goals.length === 0 ? <li className="text-sm text-slate-500 dark:text-zinc-400">No goals linked yet.</li> : null}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Obligations calendar</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Recurring bills plus liability EMI context.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {data.upcoming_bills.slice(0, 4).map((bill) => (
+              <li key={bill.id} className="flex justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="truncate font-semibold">{bill.name}</span>
+                <span className="shrink-0 font-bold tabular-nums">{formatINR(bill.expected_amount)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between rounded-2xl bg-rose-50 px-3 py-2 dark:bg-rose-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">EMI total</dt>
+              <dd className="font-bold tabular-nums text-rose-700 dark:text-rose-300">{formatINR(emiTotal)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-sky-50 px-3 py-2 dark:bg-sky-500/10">
+              <dt className="text-slate-500 dark:text-zinc-400">Liquid savings</dt>
+              <dd className="font-bold tabular-nums text-sky-700 dark:text-sky-300">{formatINR(data.kpis.liquid_savings)}</dd>
+            </div>
+            <div className="flex justify-between rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <dt className="text-slate-500 dark:text-zinc-400">Runway</dt>
+              <dd className="font-bold">{data.kpis.runway_months ? `${data.kpis.runway_months} mo` : "n/a"}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
       <AskStrip prompt='Ask "How much runway do my liquid assets cover?"' />
     </div>
   );
@@ -1339,6 +1657,63 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
+      <div className="grid gap-4 xl:grid-cols-[1fr_1fr_1fr]">
+        <section className="ft-card p-5">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Spend mix while saving</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Where period expenses went — competition for goal transfers.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Budget headroom nearby</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Active budget lines — freeing a line can unlock goal funding.</p>
+          <ul className="mt-3 space-y-2">
+            {(data.budgets[0]?.categories ?? []).map((item) => (
+              <li key={item.name} className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
+                <div className="flex justify-between text-sm">
+                  <span className="font-semibold">{item.name}</span>
+                  <span className="font-bold">{Math.round(item.progress)}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-black/30">
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, item.progress)}%`, background: item.color || "#7c3aed" }} />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                  {formatINR(item.spent)} / {formatINR(item.limit)}
+                </p>
+              </li>
+            ))}
+            {(data.budgets[0]?.categories ?? []).length === 0 ? (
+              <li className="text-sm text-slate-500 dark:text-zinc-400">No budget lines to compare against.</li>
+            ) : null}
+          </ul>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Health & anomalies</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <HealthRing score={data.health.score} label={data.health.label} />
+            <ul className="min-w-[140px] space-y-1.5 text-[12px] text-slate-600 dark:text-zinc-300">
+              {data.health.flags.slice(0, 3).map((flag) => (
+                <li key={flag.label} className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
+                  {flag.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="mt-4 space-y-2 text-[12px]">
+            {data.anomalies.slice(0, 2).map((item) => (
+              <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
+                <p className="font-semibold text-amber-900 dark:text-amber-200">{item.title}</p>
+                <p className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">{item.explanation}</p>
+              </li>
+            ))}
+            {data.anomalies.length === 0 ? (
+              <li className="rounded-2xl bg-emerald-50 px-3 py-2 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">No open anomalies competing with goal funding.</li>
+            ) : null}
+          </ul>
+        </section>
+      </div>
       <AskStrip prompt='Ask "Which goal should I prioritize this month?"' />
     </div>
   );
@@ -1466,6 +1841,45 @@ function ImportPanel({ data }: { data: OverviewResponse }) {
               ))}
             </ul>
           ) : null}
+        </section>
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.95fr_0.9fr]">
+        <section className="ft-card p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Twin cash flow before import</h2>
+            <span className="rounded-full bg-violet-50 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
+          </div>
+          <p className="mb-3 text-xs text-slate-500 dark:text-zinc-400">Baseline income/expense trend you should re-check after accepted rows land.</p>
+          <CashflowBars data={data.cashflow_trend} />
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Category baseline</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Current spend mix — imports may add merchants into these slices after commit.</p>
+          <div className="mt-3">
+            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
+          </div>
+        </section>
+        <section className="ft-card p-5">
+          <h2 className="font-bold text-slate-900 dark:text-zinc-50">What import will refresh</h2>
+          <ul className="mt-3 space-y-2 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">
+            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              Overview KPIs — income {formatINR(data.kpis.income)}, expenses {formatINR(data.kpis.expenses)}.
+            </li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              Net worth {formatINR(data.kpis.net_worth)} and liquid savings {formatINR(data.kpis.liquid_savings)}.
+            </li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              {data.budgets[0]?.categories.length ?? 0} budget lines and {data.goals.length} goals stay limit/target-authored.
+            </li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              {data.anomalies.length} open anomal{data.anomalies.length === 1 ? "y" : "ies"} may shift after new ledger rows.
+            </li>
+            {data.insights.slice(0, 1).map((insight) => (
+              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
       <AskStrip prompt='Ask "How should I prepare a bank CSV for import?"' />
