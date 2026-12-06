@@ -10,7 +10,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api } from "@/lib/api";
-import { formatINR } from "@/lib/money";
+import { formatINR, moneyToneClass } from "@/lib/money";
 import { useOverview } from "@/hooks/use-overview";
 import { useAuth } from "@/lib/auth";
 
@@ -22,7 +22,7 @@ export default function OverviewPage() {
   const { data, isPending, isFetching, error } = useOverview("auto", range); 
  
   if (isPending && !data) return <p className="p-10 text-slate-500 dark:text-zinc-400">Loading your financial twin…</p>;
-  if (error && !data) {
+  if (error && !data) { 
     return (
       <div className="ft-card p-10">
         <h1 className="text-2xl font-extrabold">Overview</h1>
@@ -118,7 +118,7 @@ export default function OverviewPage() {
                     <td>
                       <span className="rounded-full bg-violet-50 dark:bg-white/5 px-2 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">{txn.category}</span>
                     </td>
-                    <td className="px-5 text-right font-semibold">{formatINR(txn.amount)}</td>
+                    <td className={`px-5 text-right font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</td>
                   </tr>
                 ))
               )}
@@ -199,25 +199,17 @@ export default function OverviewPage() {
           <h2 className="text-lg font-extrabold tracking-tight text-violet-700 dark:text-violet-300">Linked accounts</h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">Balances shown exactly as the twin stored them.</p>
           <ul className="mt-4 space-y-2">
-            {data.accounts.slice(0, 6).map((account) => {
-              const balance = Number(account.current_balance);
-              const negative = balance < 0;
-              return (
-                <li key={account.id} className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50/90 px-3 py-2.5 dark:bg-white/5">
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{account.name}</p>
-                    <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">{account.provenance}</p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-[15px] font-extrabold tabular-nums ${
-                      negative ? "text-rose-600 dark:text-rose-300" : "text-emerald-600 dark:text-emerald-300"
-                    }`}
-                  >
-                    {formatINR(account.current_balance)}
-                  </span>
-                </li>
-              );
-            })}
+            {data.accounts.slice(0, 6).map((account) => (
+              <li key={account.id} className="flex items-center justify-between gap-3 rounded-2xl bg-violet-50/90 px-3 py-2.5 dark:bg-white/5">
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{account.name}</p>
+                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">{account.provenance}</p>
+                </div>
+                <span className={`shrink-0 text-[15px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>
+                  {formatINR(account.current_balance)}
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
 
@@ -255,10 +247,15 @@ export default function OverviewPage() {
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const display = value.startsWith("₹") || Number.isNaN(Number(value)) ? value : formatINR(value);
+  const tone =
+    /liabilit/i.test(label) ? "text-rose-600 dark:text-rose-300"
+    : /asset|liquid|runway/i.test(label) ? "text-emerald-600 dark:text-emerald-300"
+    : moneyToneClass(value);
   return (
     <div className="rounded-2xl bg-violet-50 dark:bg-white/5 p-3">
       <dt className="text-xs text-slate-500 dark:text-zinc-400">{label}</dt>
-      <dd className="font-bold">{value.startsWith("₹") || Number.isNaN(Number(value)) ? value : formatINR(value)}</dd>
+      <dd className={`font-extrabold tabular-nums ${tone}`}>{display}</dd>
     </div>
   );
 }

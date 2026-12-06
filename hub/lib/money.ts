@@ -34,3 +34,12 @@ export function signedINR(value: string | number | null | undefined) {
   if (amount < 0) return `-${formatted}`;
   return formatted;
 }
+
+/** Positive → mint green, negative → soft rose (matches Linked accounts). */
+export function moneyToneClass(value: string | number | null | undefined) {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount)) return "text-slate-500 dark:text-zinc-400";
+  if (amount < 0) return "text-rose-600 dark:text-rose-300";
+  if (amount > 0) return "text-emerald-600 dark:text-emerald-300";
+  return "text-slate-700 dark:text-zinc-200";
+}

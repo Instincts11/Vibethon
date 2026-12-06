@@ -17,7 +17,7 @@ export function CashflowBars({ data }: { data: { month: string; income: string |
           <YAxis tickLine={false} axisLine={false} tickFormatter={(value: number) => `₹${Math.round(value / 1000)}k`} />
           <Tooltip formatter={(value) => [`₹${Number(value).toLocaleString("en-IN")}`, ""]} />
           <Bar dataKey="income" fill="#34d399" radius={[8, 8, 0, 0]} />
-          <Bar dataKey="expenses" fill="#c4b5fd" radius={[8, 8, 0, 0]} />
+          <Bar dataKey="expenses" fill="#fb7185" radius={[8, 8, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

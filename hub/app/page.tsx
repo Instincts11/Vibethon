@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight,
   BarChart3,
   Building2,
   FlaskConical,
@@ -11,11 +10,11 @@ import {
   Sprout,
   Wallet,
 } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
 import { HeroWalkthrough } from "@/components/landing/hero-walkthrough";
 import { InActionSection } from "@/components/landing/in-action";
 import { ThreadBoard } from "@/components/landing/thread-board";
 import { AppHeader } from "@/components/shell/app-header";
+import { SiteFooter } from "@/components/shell/site-footer";
 
 const features = [
   { icon: Wallet, title: "Financial Twin", body: "A digital twin of your financial life — income, expenses, assets, liabilities, and more." },
@@ -24,37 +23,6 @@ const features = [
   { icon: FlaskConical, title: "What-If Lab", body: "Simulate life scenarios like salary delay, job loss, new EMI, or big purchases." },
   { icon: Building2, title: "HouseholdIQ", body: "Manage shared finances, budgets, goals, and cash flow with your household." },
   { icon: ShieldCheck, title: "Report Studio", body: "Generate detailed financial reports with insights, trends, and recommendations." },
-];
-
-const iconClass = "h-4 w-4 fill-current";
-const SOCIALS = [
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com",
-    icon: (
-      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden>
-        <path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5M3 9h4v12H3zm7 0h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.85V21h-4z" />
-      </svg>
-    ),
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com",
-    icon: (
-      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden>
-        <path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4m10 1.8H7A2.2 2.2 0 0 0 4.8 7v10A2.2 2.2 0 0 0 7 19.2h10A2.2 2.2 0 0 0 19.2 17V7A2.2 2.2 0 0 0 17 4.8M12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2m0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8M17.35 6.4a.95.95 0 1 1-.95.95.95.95 0 0 1 .95-.95" />
-      </svg>
-    ),
-  },
-  {
-    label: "YouTube",
-    href: "https://www.youtube.com",
-    icon: (
-      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden>
-        <path d="M23 12.2s0-3.2-.4-4.6c-.22-.82-.88-1.47-1.7-1.7C19.4 5.5 12 5.5 12 5.5s-7.4 0-8.9.4c-.82.23-1.48.88-1.7 1.7C1 9 1 12.2 1 12.2s0 3.2.4 4.6c.22.82.88 1.47 1.7 1.7 1.5.4 8.9.4 8.9.4s7.4 0 8.9-.4c.82-.23 1.48-.88 1.7-1.7.4-1.4.4-4.6.4-4.6M9.8 15.5v-6.6l6.2 3.3z" />
-      </svg>
-    ),
-  },
 ];
 
 export default function HomePage() {
@@ -67,7 +35,7 @@ export default function HomePage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero-mountains.jpg" alt="" className="ft-hero-light" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero-dark-aurora.svg?v=3" alt="" className="ft-hero-dark" />
+          <img src="/hero-dark-aurora.svg?v=5" alt="" className="ft-hero-dark" />
           <div className="ft-hero-scrim" />
         </div>
         <div className="relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-visible px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-2 lg:pt-3">
@@ -246,99 +214,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-violet-100 bg-[var(--ft-card)] dark:border-white/10">
-        <div className="mx-auto grid w-full max-w-screen-2xl gap-10 px-6 py-14 lg:grid-cols-[1.2fr_2fr_1.1fr]">
-          <div>
-            <Logo />
-            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-500 dark:text-zinc-400">
-              Your AI Financial Twin — understand spending, forecast cash flow, and plan with confidence.
-            </p>
-            <div className="mt-5 flex gap-2">
-              {SOCIALS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={item.label}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-violet-50 dark:bg-white/5 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-white/10"
-                >
-                  {item.icon}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-4">
-            {(
-              [
-                ["Product", [
-                  ["Overview", "/dashboard"],
-                  ["Finances", "/dashboard/finances"],
-                  ["Intelligence", "/dashboard/intelligence"],
-                  ["Simulations", "/dashboard/simulations"],
-                  ["Household", "/dashboard/household"],
-                ]],
-                ["Company", [
-                  ["About", "/#features"],
-                  ["How it works", "/#how"],
-                  ["Use cases", "/#use-cases"],
-                  ["Contact", "/register"],
-                ]],
-                ["Resources", [
-                  ["Help Center", "/dashboard/intelligence"],
-                  ["Guides", "/#how"],
-                  ["Security", "/dashboard/settings"],
-                ]],
-                ["Legal", [
-                  ["Privacy Policy", "/dashboard/settings"],
-                  ["Terms of use", "/dashboard/settings"],
-                  ["Data security", "/dashboard/settings"],
-                ]],
-              ] as const
-            ).map(([heading, links]) => (
-              <div key={heading}>
-                <p className="font-bold text-slate-900 dark:text-zinc-50">{heading}</p>
-                <ul className="mt-3 space-y-2 text-slate-500 dark:text-zinc-400">
-                  {links.map(([label, href]) => (
-                    <li key={label}>
-                      <Link href={href} className="hover:text-violet-700 dark:hover:text-violet-300">
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            <p className="font-bold text-slate-900 dark:text-zinc-50">Stay in the loop</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">Product updates, money tips, and new FinTwin features — no spam.</p>
-            <form className="mt-4 flex gap-2" action="/register">
-              <label className="sr-only" htmlFor="footer-email">Email</label>
-              <input
-                id="footer-email"
-                type="email"
-                name="email"
-                required
-                placeholder="Enter your email"
-                className="min-w-0 flex-1 rounded-full bg-violet-50 dark:bg-white/5 px-4 py-2.5 text-sm outline-none ring-1 ring-violet-100 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
-              />
-              <button type="submit" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-600 text-white" aria-label="Subscribe">
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <div className="border-t border-violet-100 dark:border-white/10">
-          <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-2 px-6 py-5 text-xs text-slate-400 dark:text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 FinTwin AI. All rights reserved.</p>
-            <p>Made for India · INR · Bank-grade security</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

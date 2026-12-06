@@ -21,7 +21,7 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type HouseholdResponse } from "@/lib/api";
-import { formatINR } from "@/lib/money";
+import { formatINR, moneyToneClass } from "@/lib/money";
 import { HOUSEHOLD_TABS } from "@/lib/nav";
 
 export default function HouseholdPage() {
@@ -232,7 +232,7 @@ function SharedAccountsPanel({ data }: { data: HouseholdResponse }) {
                   </p>
                   <p className="mt-1 text-[11px] text-slate-400 dark:text-zinc-500">{account.provenance}</p>
                 </div>
-                <p className="text-sm font-bold">{formatINR(account.current_balance)}</p>
+                <p className={`text-[15px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>{formatINR(account.current_balance)}</p>
               </li>
             ))}
           </ul>

@@ -31,7 +31,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type OverviewResponse, type Txn } from "@/lib/api";
-import { formatINR } from "@/lib/money";
+import { formatINR, moneyToneClass } from "@/lib/money";
 import { FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
 
@@ -351,7 +351,7 @@ function TransactionsView({
                           </span>
                         </td>
                         <td className="text-slate-600 dark:text-zinc-300">{txn.account}</td>
-                        <td className={`text-right font-semibold ${amount < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatINR(txn.amount)}</td>
+                        <td className={`text-right font-extrabold tabular-nums ${moneyToneClass(amount)}`}>{formatINR(txn.amount)}</td>
                         <td>
                           <span
                             className={`rounded-full px-2 py-1 text-xs font-semibold ${
@@ -642,25 +642,22 @@ function AccountsPanel({ data }: { data: OverviewResponse }) {
                 </tr>
               </thead>
               <tbody>
-                {data.accounts.map((item) => {
-                  const negative = Number(item.current_balance) < 0;
-                  return (
-                    <tr key={item.id} className="border-t border-violet-50 dark:border-white/5">
-                      <td className="px-5 py-3">
-                        <p className="font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
-                        <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">{item.provenance}</p>
-                      </td>
-                      <td className="text-slate-600 dark:text-zinc-300">{item.institution ?? "—"}</td>
-                      <td>
-                        <span className="rounded-full bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{item.account_type}</span>
-                      </td>
-                      <td className="text-xs font-semibold text-slate-500 dark:text-zinc-400">{item.is_liquid ? "Liquid" : "Illiquid"}</td>
-                      <td className={`pr-5 text-right text-[15px] font-extrabold tabular-nums ${negative ? "text-rose-600 dark:text-rose-300" : "text-emerald-600 dark:text-emerald-300"}`}>
-                        {formatINR(item.current_balance)}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {data.accounts.map((item) => (
+                  <tr key={item.id} className="border-t border-violet-50 dark:border-white/5">
+                    <td className="px-5 py-3">
+                      <p className="font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">{item.provenance}</p>
+                    </td>
+                    <td className="text-slate-600 dark:text-zinc-300">{item.institution ?? "—"}</td>
+                    <td>
+                      <span className="rounded-full bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{item.account_type}</span>
+                    </td>
+                    <td className="text-xs font-semibold text-slate-500 dark:text-zinc-400">{item.is_liquid ? "Liquid" : "Illiquid"}</td>
+                    <td className={`pr-5 text-right text-[15px] font-extrabold tabular-nums ${moneyToneClass(item.current_balance)}`}>
+                      {formatINR(item.current_balance)}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -766,7 +763,7 @@ function IncomeExpensesPanel({ data }: { data: OverviewResponse }) {
         />
       </div>
       <section className="ft-card p-5">
-        <h2 className="text-lg font-extrabold text-rose-700 dark:text-rose-300">Expense pressure by category</h2>
+        <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Expense pressure by category</h2>
         <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Top shares of total spend for {data.period.label}.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {data.spending_by_category.map((item) => (
@@ -940,7 +937,7 @@ function MerchantsPanel({
                     {prettyDate(txn.date)} · {txn.category} · {txn.account ?? "—"}
                   </p>
                 </div>
-                <span className={`shrink-0 font-bold tabular-nums ${Number(txn.amount) < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatINR(txn.amount)}</span>
+                <span className={`shrink-0 font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</span>
               </li>
             ))}
             {data.recent_transactions.length === 0 ? (
@@ -1334,20 +1331,20 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
               const value = Number(item.current_value);
               const share = assetsTotal ? (value / assetsTotal) * 100 : 0;
               return (
-                <li key={item.id} className="rounded-2xl bg-emerald-50 px-4 py-3 dark:bg-emerald-500/10">
+                <li key={item.id} className="rounded-2xl bg-violet-50/90 px-4 py-3 dark:bg-white/5">
                   <div className="flex justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-emerald-700/70 dark:text-emerald-300/70">
+                      <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                         {item.asset_type} · {item.provenance}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-[15px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{formatINR(item.current_value)}</p>
-                      <p className="text-[10px] font-semibold text-emerald-700/70 dark:text-emerald-300/70">{share.toFixed(1)}% of assets</p>
+                      <p className="text-[15px] font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300">{formatINR(item.current_value)}</p>
+                      <p className="text-[10px] font-semibold text-emerald-600/80 dark:text-emerald-300/80">{share.toFixed(1)}% of assets</p>
                     </div>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white dark:bg-black/30">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10">
                     <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.max(4, Math.min(100, share))}%` }} />
                   </div>
                 </li>
@@ -1364,21 +1361,21 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
               const value = Number(item.outstanding_amount);
               const share = liabilitiesTotal ? (value / liabilitiesTotal) * 100 : 0;
               return (
-                <li key={item.id} className="rounded-2xl bg-rose-50 px-4 py-3 dark:bg-rose-500/10">
+                <li key={item.id} className="rounded-2xl bg-violet-50/90 px-4 py-3 dark:bg-white/5">
                   <div className="flex justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-rose-700/70 dark:text-rose-300/70">
+                      <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                         {item.liability_type}
                         {item.emi_amount ? ` · EMI ${formatINR(item.emi_amount)}` : ""} · {item.provenance}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-[15px] font-extrabold tabular-nums text-rose-700 dark:text-rose-300">{formatINR(item.outstanding_amount)}</p>
-                      <p className="text-[10px] font-semibold text-rose-700/70 dark:text-rose-300/70">{share.toFixed(1)}% of liabilities</p>
+                      <p className="text-[15px] font-extrabold tabular-nums text-rose-600 dark:text-rose-300">{formatINR(item.outstanding_amount)}</p>
+                      <p className="text-[10px] font-semibold text-rose-600/80 dark:text-rose-300/80">{share.toFixed(1)}% of liabilities</p>
                     </div>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white dark:bg-black/30">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10">
                     <div className="h-full rounded-full bg-rose-500" style={{ width: `${Math.max(4, Math.min(100, share))}%` }} />
                   </div>
                 </li>
@@ -1387,7 +1384,7 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
             {data.liabilities.length === 0 ? <li className="text-sm text-slate-500 dark:text-zinc-400">No liabilities on this twin.</li> : null}
           </ul>
           {emiTotal > 0 ? (
-            <p className="mt-4 rounded-2xl bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+            <p className="mt-4 rounded-2xl bg-violet-50/90 px-3 py-2 text-[12px] font-semibold text-rose-600 dark:bg-white/5 dark:text-rose-300">
               Scheduled EMI total {formatINR(emiTotal)} / month across liability rows with EMI set.
             </p>
           ) : null}
@@ -1433,7 +1430,7 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
                     {account.institution ?? account.account_type} · {account.provenance}
                   </p>
                 </div>
-                <span className="shrink-0 text-[14px] font-extrabold tabular-nums text-sky-700 dark:text-sky-300">{formatINR(account.current_balance)}</span>
+                <span className={`shrink-0 text-[14px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>{formatINR(account.current_balance)}</span>
               </li>
             ))}
           </ul>
@@ -1781,7 +1778,7 @@ function ImportPanel({ data }: { data: OverviewResponse }) {
                     {account.is_liquid ? " · liquid" : ""} · {account.provenance}
                   </p>
                 </div>
-                <span className="shrink-0 text-[13px] font-extrabold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(account.current_balance)}</span>
+                <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>{formatINR(account.current_balance)}</span>
               </li>
             ))}
           </ul>
@@ -1812,7 +1809,7 @@ function ImportPanel({ data }: { data: OverviewResponse }) {
                     {prettyDate(txn.date)} · {txn.merchant ?? "—"} · {txn.category}
                   </p>
                 </div>
-                <span className={`shrink-0 font-bold tabular-nums ${Number(txn.amount) < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatINR(txn.amount)}</span>
+                <span className={`shrink-0 font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</span>
               </li>
             ))}
             {recent.length === 0 ? <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No recent transactions to compare against.</li> : null}

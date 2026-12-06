@@ -36,7 +36,7 @@ export function KpiCard({
         <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">{label}</p>
         {icon}
       </div>
-      <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">{display}</p>
+      <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums">{display}</p>
       {hint ? <p className="mt-2 text-xs font-medium">{hint}</p> : null}
     </div>
   );

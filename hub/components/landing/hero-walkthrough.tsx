@@ -75,8 +75,8 @@ export function HeroWalkthrough() {
               <div className="flex items-center justify-between">
                 <p className="text-[12px] font-bold text-slate-800 dark:text-zinc-100">Cash Flow Trend</p>
                 <div className="flex items-center gap-3 text-[9px] text-slate-500 dark:text-zinc-400">
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-violet-500" /> Income</span>
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-violet-200" /> Expenses</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-400" /> Income</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-300" /> Expenses</span>
                 </div>
               </div>
               <div className="mt-3 flex h-[140px] gap-3 sm:h-[156px]">
@@ -90,7 +90,7 @@ export function HeroWalkthrough() {
                 <div className="flex flex-1 items-end justify-between gap-2">
                   {BARS.map((bar) => (
                     <div key={bar.month} className="flex h-full flex-1 flex-col items-center justify-end">
-                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-violet-500" style={{ height: `${bar.height}%` }} />
+                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-emerald-400" style={{ height: `${bar.height}%` }} />
                       <span className="mt-1.5 text-[9px] text-slate-400 dark:text-zinc-500">{bar.month}</span>
                     </div>
                   ))}
