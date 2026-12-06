@@ -32,6 +32,7 @@ from app.models.intelligence import (
     ImportBatch,
     ScenarioResult,
 )
+from app.models.platform import AuditEvent, IdempotencyRecord
 from app.models.user import User, UserFinancialPreference
 
 __all__ = [
@@ -58,6 +59,8 @@ __all__ = [
     "MerchantAlias",
     "RecurringPayment",
     "AnomalyEvent",
+    "AuditEvent",
+    "IdempotencyRecord",
     "ScenarioResult",
     "ScenarioType",
     "Transaction",

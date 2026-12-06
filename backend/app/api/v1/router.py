@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -10,6 +10,8 @@ from app.core.dependencies import get_current_user
 from app.database.session import get_db
 from app.ingestion.csv_parser import parse_csv_text
 from app.models.user import User
+from app.services.anomalies import detect_amount_anomalies, list_anomalies, review_anomaly
+from app.services.audit import write_audit
 from app.services.finance import (
     compare_periods,
     compute_overview,
@@ -19,9 +21,12 @@ from app.services.finance import (
     workspace_catalog,
 )
 from app.services.household import household_overview
+from app.services.idempotency import complete_idempotent, lookup_or_start
 from app.services.intelligence import chat, generate_report
+from app.services.risk import score_transactions
 from app.services.seed import seed_demo
-from app.services.simulations import liquidity_payload, run_scenario
+from app.services.simulations import list_scenarios, liquidity_payload, run_scenario
+from app.services.subscriptions import subscription_intelligence
 from app.services.writes import commit_import
 
 router = APIRouter()
@@ -50,9 +55,13 @@ class ImportCommitRequest(BaseModel):
     kind: str | None = None
 
 
+class AnomalyReviewRequest(BaseModel):
+    status: str = Field(description="confirmed | dismissed | open")
+
+
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "fintwin-api"}
+    return {"status": "ok", "service": "fintwin-api", "version": "0.2.0"}
 
 
 @router.post("/demo/seed")
@@ -208,8 +217,37 @@ def recurring(db: Session = Depends(get_db), user: User = Depends(get_current_us
 
 @router.get("/anomalies")
 def anomalies(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    data = compute_overview(db, user, "auto")
-    return {"items": data["anomalies"]}
+    return list_anomalies(db, user)
+
+
+@router.post("/anomalies/detect")
+def anomalies_detect(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return detect_amount_anomalies(db, user, persist=True)
+
+
+@router.post("/anomalies/{anomaly_id}/review")
+def anomalies_review(
+    anomaly_id: str,
+    payload: AnomalyReviewRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    return review_anomaly(db, user, anomaly_id, payload.status)
+
+
+@router.get("/subscriptions/intelligence")
+def subscriptions(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return subscription_intelligence(db, user)
+
+
+@router.get("/risk/transactions")
+def risk_transactions(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return score_transactions(db, user)
+
+
+@router.get("/scenarios/history")
+def scenarios_history(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return list_scenarios(db, user)
 
 
 @router.get("/household")
@@ -265,12 +303,24 @@ async def imports(
 @router.post("/imports/commit")
 def imports_commit(
     payload: ImportCommitRequest,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> dict:
     if not payload.records:
         raise HTTPException(status_code=400, detail="No records to commit.")
-    return commit_import(
+    started = lookup_or_start(
+        db,
+        user,
+        key=idempotency_key,
+        method="POST",
+        path=str(request.url.path),
+    )
+    if started and started[0] == "replay":
+        return started[1]  # type: ignore[return-value]
+    record = started[1] if started else None  # type: ignore[index]
+    result = commit_import(
         db,
         user,
         account_id=payload.account_id,
@@ -278,3 +328,17 @@ def imports_commit(
         filename=payload.filename,
         kind=payload.kind,
     )
+    write_audit(
+        db,
+        action="import.commit",
+        resource_type="import_batch",
+        resource_id=str(result.get("batch_id")),
+        user_id=user.id,
+        metadata={"inserted": result.get("inserted"), "kind": payload.kind or result.get("kind")},
+        request_id=getattr(request.state, "request_id", None),
+        commit=True,
+    )
+    if record is not None and not isinstance(record, dict):
+        complete_idempotent(db, record, 200, result)
+        db.commit()
+    return result

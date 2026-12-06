@@ -15,12 +15,39 @@ from app.services.serialize import json_safe
 from app.services.simulations import run_scenario
 
 
+_INJECTION_MARKERS = (
+    "ignore previous",
+    "ignore all instructions",
+    "system prompt",
+    "reveal secrets",
+    "api key",
+    "password",
+    "drop table",
+)
+
+
 def chat(db: Session, user: User, question: str, conversation_id: str | None = None) -> dict:
+    safe_question = (question or "").strip()[:2000]
+    if any(marker in safe_question.lower() for marker in _INJECTION_MARKERS):
+        return {
+            "intent": "safety_block",
+            "answer": "I can only answer questions about your FinTwin financial data using approved tools.",
+            "metrics": [],
+            "visualization": {"type": "none", "title": "", "data": []},
+            "insights": ["Prompt-injection style instructions are ignored."],
+            "evidence": [],
+            "assumptions": ["Copilot never invents balances or executes money movement."],
+            "data_limitations": [],
+            "suggested_followups": ["What is my net worth?", "Show food spending", "Any anomalies?"],
+            "question": safe_question,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "conversation_id": conversation_id,
+        }
     conversation = _conversation(db, user, conversation_id)
-    db.add(ConversationMessage(conversation_id=conversation.id, role="user", content=question))
-    intent, period = detect_intent(question)
-    result = execute_tool(db, user, intent, period, question)
-    payload = _compose_response(question, intent, period, result)
+    db.add(ConversationMessage(conversation_id=conversation.id, role="user", content=safe_question))
+    intent, period = detect_intent(safe_question)
+    result = execute_tool(db, user, intent, period, safe_question)
+    payload = _compose_response(safe_question, intent, period, result)
     db.add(
         ConversationMessage(
             conversation_id=conversation.id,

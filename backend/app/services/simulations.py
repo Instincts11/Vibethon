@@ -1,12 +1,16 @@
+import json
 from datetime import date
 from decimal import Decimal
 
 from dateutil.relativedelta import relativedelta
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.money import ZERO, financial_runway, money, net_cash_flow
 from app.models.enums import ScenarioType
+from app.models.intelligence import FinancialScenario, ScenarioResult
 from app.models.user import User
+from app.services.audit import write_audit
 from app.services.finance import _essential_monthly, compute_overview
 from app.services.serialize import dec
 
@@ -21,6 +25,7 @@ def liquidity_payload(db: Session, user: User) -> dict:
     essential = _essential_monthly(db, user, as_of)
     discretionary = money(expenses - essential) if expenses > essential else ZERO
     projection = _project_balance(liquid, income, expenses, months=6)
+    shortage_months = [point for point in projection if Decimal(point["balance"]) < Decimal("50000")]
     return {
         "available_cash": kpis["liquid_savings"],
         "monthly_inflow": kpis["income"],
@@ -35,6 +40,17 @@ def liquidity_payload(db: Session, user: User) -> dict:
             "Salary is assumed to arrive at month end unless a scenario shifts it.",
             "This is a deterministic model, not a guarantee.",
         ],
+        "explanations": [
+            f"Starting liquid cash ₹{liquid} + repeating net ₹{income - expenses}/mo.",
+            f"Essential burn ₹{essential}/mo drives runway {kpis['runway_months']} months.",
+            (
+                f"Potential cash pressure in: {', '.join(p['month'] for p in shortage_months)}."
+                if shortage_months
+                else "No sub-₹50k projected trough in the next 6 months under baseline."
+            ),
+        ],
+        "cash_shortage_alerts": shortage_months,
+        "upcoming_recurring": overview.get("upcoming_bills", [])[:5],
         "projection": projection,
         "overview": overview,
     }
@@ -101,7 +117,7 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
     elif lowest < Decimal("100000"):
         risk = "Moderate"
 
-    return {
+    payload = {
         "scenario_type": kind.value,
         "delay_days": delay_days,
         "net_impact": dec(end_balance - Decimal(base["projection"][-1]["balance"])),
@@ -111,6 +127,11 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
         "projection": projection,
         "baseline": base["projection"],
         "assumptions": assumptions,
+        "explanations": [
+            f"Baseline ending balance ₹{base['projection'][-1]['balance']} vs scenario ₹{end_balance}.",
+            f"Lowest trough ₹{lowest} → risk band {risk}.",
+            "Engine is deterministic Decimal math over the twin snapshot — not market advice.",
+        ],
         "data_limitations": [
             "Results are simulated from the current FinTwin snapshot.",
             "They are not a prediction of actual bank balances.",
@@ -118,6 +139,48 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
         "cashflow": dec(net_cash_flow(income, expenses)),
         "income_gap_months": income_gap_months,
     }
+    scenario = FinancialScenario(
+        user_id=user.id,
+        name=f"{kind.value} simulation",
+        scenario_type=kind,
+        assumptions_json=json.dumps(assumptions),
+    )
+    db.add(scenario)
+    db.flush()
+    db.add(ScenarioResult(scenario_id=scenario.id, payload_json=json.dumps(payload)))
+    write_audit(
+        db,
+        action="scenario.run",
+        resource_type="scenario",
+        resource_id=scenario.id,
+        user_id=user.id,
+        metadata={"scenario_type": kind.value, "delay_days": delay_days},
+    )
+    db.commit()
+    payload["scenario_id"] = scenario.id
+    return payload
+
+
+def list_scenarios(db: Session, user: User) -> dict:
+    rows = db.scalars(
+        select(FinancialScenario)
+        .where(FinancialScenario.user_id == user.id)
+        .order_by(FinancialScenario.created_at.desc())
+        .limit(20)
+    ).all()
+    items = []
+    for row in rows:
+        latest = row.results[-1] if row.results else None
+        items.append(
+            {
+                "id": row.id,
+                "name": row.name,
+                "scenario_type": row.scenario_type.value,
+                "created_at": row.created_at.isoformat() if row.created_at else None,
+                "result": json.loads(latest.payload_json) if latest else None,
+            }
+        )
+    return {"items": items}
 
 
 def _project_balance(start_balance: Decimal, income: Decimal, expenses: Decimal, months: int) -> list[dict]:

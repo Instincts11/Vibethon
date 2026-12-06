@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     gemini_api_key: str = ""
     openai_api_key: str = ""
+    rate_limit_window_seconds: int = 60
+    rate_limit_auth: int = 30
+    rate_limit_financial: int = 60
+    rate_limit_ai: int = 40
+    rate_limit_general: int = 120
+    redis_url: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -170,6 +170,12 @@ export const api = {
   },
   report: (reportType = "monthly") =>
     request("/reports/generate", { method: "POST", body: JSON.stringify({ report_type: reportType }) }),
+  detectAnomalies: () => request("/anomalies/detect", { method: "POST" }),
+  reviewAnomaly: (id: string, status: "confirmed" | "dismissed" | "open") =>
+    request(`/anomalies/${id}/review`, { method: "POST", body: JSON.stringify({ status }) }),
+  subscriptions: () => request("/subscriptions/intelligence"),
+  riskTransactions: () => request("/risk/transactions"),
+  scenarioHistory: () => request("/scenarios/history"),
 };
 
 export type Account = {
