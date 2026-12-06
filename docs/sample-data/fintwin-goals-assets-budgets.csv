@@ -1,0 +1,15 @@
+﻿RecordType,Name,Value,Extra,CategoryOrType,Icon
+goal,Emergency Fund,30000,60000,,shield
+goal,Laptop Upgrade,12000,20000,,laptop
+goal,Goa Trip,15000,50000,,palm
+asset,Equity mutual funds,521350,,investments,
+asset,Gold,150000,,precious_metal,
+asset,EPFO,150000,,retirement,
+liability,Credit card outstanding,18420,,credit_card,
+liability,Personal loan,231580,12500,loan,
+budget,November essentials,,,,
+budget_line,Food & Dining,20000,,,
+budget_line,Groceries,15000,,,
+budget_line,Transport,10000,,,
+budget_line,Subscriptions,6000,,,
+income,Monthly salary,125000,,,
