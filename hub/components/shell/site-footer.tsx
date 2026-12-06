@@ -1,8 +1,33 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
 const iconClass = "h-4 w-4 fill-current";
+
+const MAIN_NAV = [
+  ["Overview", "/dashboard"],
+  ["Finances", "/dashboard/finances"],
+  ["Intelligence", "/dashboard/intelligence"],
+  ["Simulations", "/dashboard/simulations"],
+  ["Household", "/dashboard/household"],
+] as const;
+
+const INFO_FOR = [
+  ["How it works", "/#how"],
+  ["Use cases", "/#use-cases"],
+  ["Features", "/#features"],
+  ["Ask FinTwin", "/dashboard/intelligence"],
+  ["Open dashboard", "/dashboard"],
+] as const;
+
+const QUICK_LINKS = [
+  ["Get started", "/register"],
+  ["Sign in", "/login"],
+  ["Settings", "/dashboard/settings"],
+  ["About", "/#features"],
+] as const;
 
 const SOCIALS = [
   {
@@ -34,118 +59,85 @@ const SOCIALS = [
   },
 ] as const;
 
-const PRODUCT_LINKS = [
-  ["Overview", "/dashboard"],
-  ["Finances", "/dashboard/finances"],
-  ["Intelligence", "/dashboard/intelligence"],
-  ["Simulations", "/dashboard/simulations"],
-  ["Household", "/dashboard/household"],
-] as const;
-
-const COMPANY_LINKS = [
-  ["About", "/#features"],
-  ["How it works", "/#how"],
-  ["Use cases", "/#use-cases"],
-  ["Contact", "/register"],
-] as const;
+function NavColumn({ title, links }: { title: string; links: readonly (readonly [string, string])[] }) {
+  return (
+    <div>
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-900 dark:text-white">{title}</p>
+      <ul className="mt-5 space-y-2.5 text-sm text-slate-500 dark:text-zinc-400">
+        {links.map(([label, href], index) => (
+          <li key={label}>
+            <Link
+              href={href}
+              className={`transition hover:text-violet-700 dark:hover:text-violet-300 ${
+                index === 0 ? "text-violet-600 dark:text-violet-300" : ""
+              }`}
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-violet-100 bg-[var(--ft-card)] dark:border-white/10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_320px_at_12%_-10%,rgba(139,92,246,0.14),transparent_55%),radial-gradient(700px_280px_at_92%_110%,rgba(167,139,250,0.1),transparent_50%)] dark:bg-[radial-gradient(900px_320px_at_12%_-10%,rgba(139,92,246,0.12),transparent_55%),radial-gradient(700px_280px_at_92%_110%,rgba(124,58,237,0.08),transparent_50%)]"
-      />
-
-      <div className="relative mx-auto w-full max-w-screen-2xl px-6 py-12 lg:py-14">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-md">
+    <footer>
+      <div className="border-t border-violet-100 bg-violet-50 text-slate-800 dark:border-white/10 dark:bg-[#111113] dark:text-white">
+        <div className="mx-auto grid w-full max-w-screen-2xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <div>
             <Logo />
-            <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-zinc-400">
+            <p className="mt-5 max-w-xs text-sm leading-6 text-slate-500 dark:text-zinc-400">
               Your AI Financial Twin — understand spending, forecast cash flow, and plan with confidence.
             </p>
+            <p className="mt-4 text-sm text-slate-500 dark:text-zinc-400">Made for India · INR</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Bank-grade security</p>
           </div>
 
-          <div className="w-full max-w-md rounded-[28px] bg-violet-50/80 p-5 ring-1 ring-violet-100 dark:bg-white/5 dark:ring-white/10">
-            <p className="text-sm font-bold text-slate-900 dark:text-zinc-50">Stay in the loop</p>
-            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-zinc-400">
-              Product updates and money tips — no spam.
-            </p>
-            <form className="mt-4 flex gap-2" action="/register">
-              <label className="sr-only" htmlFor="footer-email">
-                Email
-              </label>
-              <input
-                id="footer-email"
-                type="email"
-                name="email"
-                required
-                placeholder="Enter your email"
-                className="min-w-0 flex-1 rounded-full bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-violet-100 placeholder:text-slate-400 dark:bg-[#111113] dark:ring-white/10 dark:placeholder:text-zinc-500"
-              />
-              <button
-                type="submit"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-600 text-white transition hover:bg-violet-500"
-                aria-label="Subscribe"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-          </div>
+          <NavColumn title="Main navigation" links={MAIN_NAV} />
+          <NavColumn title="Information for" links={INFO_FOR} />
+          <NavColumn title="Quick links" links={QUICK_LINKS} />
         </div>
 
-        <div className="mt-10 space-y-4 border-y border-violet-100 py-8 dark:border-white/10">
-          <nav className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <p className="w-24 shrink-0 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-300">
-              Product
-            </p>
-            <ul className="flex flex-wrap gap-x-1 gap-y-2 text-sm text-slate-600 dark:text-zinc-300">
-              {PRODUCT_LINKS.map(([label, href], index) => (
-                <li key={label} className="flex items-center">
-                  {index > 0 ? <span className="mx-2 text-violet-200 dark:text-white/15" aria-hidden>·</span> : null}
-                  <Link href={href} className="transition hover:text-violet-700 dark:hover:text-violet-300">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <p className="w-24 shrink-0 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-300">
-              Company
-            </p>
-            <ul className="flex flex-wrap gap-x-1 gap-y-2 text-sm text-slate-600 dark:text-zinc-300">
-              {COMPANY_LINKS.map(([label, href], index) => (
-                <li key={label} className="flex items-center">
-                  {index > 0 ? <span className="mx-2 text-violet-200 dark:text-white/15" aria-hidden>·</span> : null}
-                  <Link href={href} className="transition hover:text-violet-700 dark:hover:text-violet-300">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="flex justify-center gap-5 pb-10">
+          {SOCIALS.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={item.label}
+              className="grid h-10 w-10 place-items-center rounded-full text-slate-500 transition hover:bg-violet-100 hover:text-violet-700 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-violet-300"
+            >
+              {item.icon}
+            </Link>
+          ))}
         </div>
+      </div>
 
-        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex gap-2">
-              {SOCIALS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={item.label}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-violet-50 text-violet-700 transition hover:bg-violet-100 dark:bg-white/5 dark:text-violet-300 dark:hover:bg-white/10"
-                >
-                  {item.icon}
-                </Link>
-              ))}
-            </div>
-            <p className="text-xs text-slate-400 dark:text-zinc-500">© 2026 FinTwin AI. All rights reserved.</p>
+      <div className="border-t border-violet-100 bg-white text-slate-500 dark:border-white/10 dark:bg-[#0c0c0e] dark:text-zinc-400">
+        <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col gap-3 px-6 py-4 pr-14 text-xs sm:flex-row sm:items-center sm:justify-between sm:pr-6">
+          <p>Copyright © 2026 FinTwin AI. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/dashboard/settings" className="transition hover:text-violet-700 dark:hover:text-violet-300">
+              Security
+            </Link>
+            <Link href="/dashboard/settings" className="transition hover:text-violet-700 dark:hover:text-violet-300">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/dashboard/settings" className="transition hover:text-violet-700 dark:hover:text-violet-300">
+              Privacy Policy
+            </Link>
           </div>
-          <p className="text-xs text-slate-400 dark:text-zinc-500">Made for India · INR · Bank-grade security</p>
+          <button
+            type="button"
+            aria-label="Back to top"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-md bg-violet-600 text-white transition hover:bg-violet-500 dark:bg-zinc-800 sm:static sm:translate-y-0"
+          >
+            <ChevronUp className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </footer>
