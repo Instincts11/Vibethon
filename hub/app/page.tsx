@@ -27,7 +27,7 @@ const features = [
 
 export default function HomePage() {
   return (
-    <div className="ft-page text-slate-800 dark:text-zinc-100">
+    <div className="ft-app ft-page text-slate-800 dark:text-zinc-100">
       <AppHeader />
 
       <section className="ft-hero min-h-[min(92vh,980px)]">

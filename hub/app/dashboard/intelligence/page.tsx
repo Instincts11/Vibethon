@@ -108,8 +108,8 @@ export default function IntelligencePage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-[28px]">
+    <div className="ft-violet-surface space-y-5">
+      <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_45%,#f3edff_100%)] p-5 shadow-[var(--ft-shadow)] ring-1 ring-violet-100/80 dark:bg-none dark:bg-transparent dark:p-0 dark:shadow-none dark:ring-0 sm:p-6 dark:sm:p-0">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(167,139,250,0.34),transparent_58%),radial-gradient(ellipse_at_70%_40%,rgba(124,58,237,0.18),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_35%_10%,rgba(139,92,246,0.42),transparent_52%),radial-gradient(ellipse_at_75%_50%,rgba(76,29,149,0.28),transparent_60%),linear-gradient(90deg,rgba(8,9,10,0.2),transparent_55%)]"
@@ -120,7 +120,7 @@ export default function IntelligencePage() {
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-3xl font-extrabold tracking-tight">Intelligence</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">Intelligence</h1>
               <p className="text-sm text-slate-500 dark:text-zinc-400">AI-powered financial analysis, insights, detections, forecasts, and reports.</p>
             </div>
           </div>
@@ -386,14 +386,15 @@ function AssistantView({
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Metric label="This period" value={food ? formatINR(food.amount) : "—"} hint={food ? food.name : "Food"} />
-          <Metric label="Total spend" value={data ? formatINR(data.kpis.expenses) : "—"} />
+          <Metric accent="violet" label="This period" value={food ? formatINR(food.amount) : "—"} hint={food ? food.name : "Food"} />
+          <Metric accent="sky" label="Total spend" value={data ? formatINR(data.kpis.expenses) : "—"} />
           <Metric
+            accent="amber"
             label="vs previous period"
             value={change === null || change === undefined ? "—" : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`}
             tone={change !== null && change !== undefined && change > 0 ? "rose" : "emerald"}
           />
-          <Metric label="of total spend" value={food ? `${food.share}%` : "—"} />
+          <Metric accent="pink" label="of total spend" value={food ? `${food.share}%` : "—"} />
         </div>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
@@ -680,20 +681,46 @@ function UserBubble({ text, at }: { text: string; at: string }) {
   );
 }
 
-function Metric({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "rose" | "emerald" }) {
+const METRIC_PASTELS = {
+  violet: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20",
+  indigo: "bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20",
+  fuchsia: "bg-fuchsia-50 border border-fuchsia-200 dark:bg-fuchsia-500/10 dark:border-fuchsia-500/20",
+  purple: "bg-purple-50 border border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/20",
+  sky: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20",
+  amber: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20",
+  emerald: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20",
+  pink: "bg-pink-50 border border-pink-200 dark:bg-pink-500/10 dark:border-pink-500/20",
+  rose: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20",
+} as const;
+
+function Metric({
+  label,
+  value,
+  hint,
+  tone,
+  accent = "violet",
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: "rose" | "emerald";
+  accent?: keyof typeof METRIC_PASTELS;
+}) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl p-3 ring-1 ring-transparent dark:ring-white/8",
-        tone === "rose"
-          ? "bg-rose-50 dark:bg-rose-500/10"
-          : tone === "emerald"
-            ? "bg-emerald-50 dark:bg-emerald-500/10"
-            : "bg-violet-50 dark:bg-[#0c0c0e]",
-      )}
-    >
-      <p className="text-lg font-extrabold tracking-tight">{value}</p>
-      <p className="text-[11px] text-slate-500 dark:text-zinc-400">{hint || label}</p>
+    <div className={cn("ft-stat p-3.5", METRIC_PASTELS[accent])}>
+      <p
+        className={cn(
+          "text-lg font-extrabold tracking-tight",
+          tone === "rose"
+            ? "text-rose-700 dark:text-rose-300"
+            : tone === "emerald"
+              ? "text-emerald-700 dark:text-emerald-300"
+              : "text-slate-900 dark:text-zinc-50",
+        )}
+      >
+        {value}
+      </p>
+      <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-zinc-400">{hint || label}</p>
       {hint ? <p className="text-[11px] text-slate-400 dark:text-zinc-500">{label}</p> : null}
     </div>
   );
@@ -739,8 +766,9 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Total expenses" value={formatINR(data.kpis.expenses)} hint={data.period.label} />
+        <Metric accent="rose" label="Total expenses" value={formatINR(data.kpis.expenses)} hint={data.period.label} />
         <Metric
+          accent="amber"
           label="vs previous period"
           value={
             data.kpis.expense_change_pct === null || data.kpis.expense_change_pct === undefined
@@ -749,8 +777,8 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
           }
           tone={data.kpis.expense_change_pct !== null && data.kpis.expense_change_pct > 0 ? "rose" : "emerald"}
         />
-        <Metric label="Top category" value={top ? formatINR(top.amount) : "—"} hint={top ? `${top.name} · ${top.share}%` : undefined} />
-        <Metric label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={Number(data.kpis.net_cash_flow) >= 0 ? "emerald" : "rose"} />
+        <Metric accent="violet" label="Top category" value={top ? formatINR(top.amount) : "—"} hint={top ? `${top.name} · ${top.share}%` : undefined} />
+        <Metric accent="emerald" label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={Number(data.kpis.net_cash_flow) >= 0 ? "emerald" : "rose"} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
@@ -899,14 +927,15 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Flagged this period" value={String(data.anomalies.length)} />
-        <Metric label="High severity" value={String(high)} tone={high ? "rose" : "emerald"} />
+        <Metric accent="amber" label="Flagged this period" value={String(data.anomalies.length)} />
+        <Metric accent="rose" label="High severity" value={String(high)} tone={high ? "rose" : "emerald"} />
         <Metric
+          accent="pink"
           label="Expense change"
           value={data.kpis.expense_change_pct === null || data.kpis.expense_change_pct === undefined ? "—" : `${data.kpis.expense_change_pct.toFixed(1)}%`}
           tone={data.kpis.expense_change_pct !== null && data.kpis.expense_change_pct > 0 ? "rose" : "emerald"}
         />
-        <Metric label="Period" value={data.period.label} />
+        <Metric accent="indigo" label="Period" value={data.period.label} />
       </div>
 
       <section className="ft-card p-5">
@@ -1020,10 +1049,10 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Upcoming bills" value={String(data.upcoming_bills.length)} />
-        <Metric label="Expected outflow" value={formatINR(total)} />
-        <Metric label="Largest bill" value={largest ? formatINR(largest.expected_amount) : "—"} hint={largest?.name} />
-        <Metric label="Coverage" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "n/a"} hint={`Liquid ${formatINR(data.kpis.liquid_savings)}`} />
+        <Metric accent="violet" label="Upcoming bills" value={String(data.upcoming_bills.length)} />
+        <Metric accent="rose" label="Expected outflow" value={formatINR(total)} />
+        <Metric accent="amber" label="Largest bill" value={largest ? formatINR(largest.expected_amount) : "—"} hint={largest?.name} />
+        <Metric accent="sky" label="Coverage" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "n/a"} hint={`Liquid ${formatINR(data.kpis.liquid_savings)}`} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_0.9fr]">
         <section className="ft-card p-5">
@@ -1143,10 +1172,10 @@ function ForecastPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Liquid savings" value={formatINR(forecastData?.available_cash ?? data.kpis.liquid_savings)} />
-        <Metric label="Runway" value={(forecastData?.runway_months ?? data.kpis.runway_months) ? `${forecastData?.runway_months ?? data.kpis.runway_months} months` : "n/a"} />
-        <Metric label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={surplus >= 0 ? "emerald" : "rose"} />
-        <Metric label="Monthly burn" value={forecastData ? formatINR(forecastData.total_monthly) : formatINR(data.kpis.expenses)} hint={forecastData ? "forecast total" : data.period.label} />
+        <Metric accent="emerald" label="Liquid savings" value={formatINR(forecastData?.available_cash ?? data.kpis.liquid_savings)} />
+        <Metric accent="sky" label="Runway" value={(forecastData?.runway_months ?? data.kpis.runway_months) ? `${forecastData?.runway_months ?? data.kpis.runway_months} months` : "n/a"} />
+        <Metric accent="violet" label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={surplus >= 0 ? "emerald" : "rose"} />
+        <Metric accent="amber" label="Monthly burn" value={forecastData ? formatINR(forecastData.total_monthly) : formatINR(data.kpis.expenses)} hint={forecastData ? "forecast total" : data.period.label} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <section className="ft-card p-5">
@@ -1279,10 +1308,10 @@ function ReportsPanel({ data }: { data: OverviewResponse }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Period" value={data.period.label} />
-        <Metric label="Expenses" value={formatINR(data.kpis.expenses)} />
-        <Metric label="Anomalies" value={String(data.anomalies.length)} />
-        <Metric label="Health" value={`${data.health.score}`} hint={data.health.label} />
+        <Metric accent="indigo" label="Period" value={data.period.label} />
+        <Metric accent="rose" label="Expenses" value={formatINR(data.kpis.expenses)} />
+        <Metric accent="amber" label="Anomalies" value={String(data.anomalies.length)} />
+        <Metric accent="emerald" label="Health" value={`${data.health.score}`} hint={data.health.label} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_0.95fr]">
         <section className="ft-card p-5">

@@ -221,24 +221,24 @@ function TransactionsView({
   onJump: (tab: (typeof FINANCE_TABS)[number]) => void;
 }) {
   const kpis = [
-    { label: "Total Income", value: formatINR(data.kpis.income), hint: pct(data.kpis.income_change_pct), series: incomeSeries, color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-    { label: "Total Expenses", value: formatINR(data.kpis.expenses), hint: pct(data.kpis.expense_change_pct), series: expenseSeries, color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
+    { label: "Total Income", value: formatINR(data.kpis.income), hint: pct(data.kpis.income_change_pct), series: incomeSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+    { label: "Total Expenses", value: formatINR(data.kpis.expenses), hint: pct(data.kpis.expense_change_pct), series: expenseSeries, color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
     {
       label: "Net Cash Flow",
       value: formatINR(data.kpis.net_cash_flow),
       hint: Number(data.kpis.net_cash_flow) >= 0 ? "surplus this period" : "deficit this period",
       series: netSeries,
       color: "#7c3aed",
-      wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]",
+      wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20",
     },
-    { label: "Savings Rate", value: data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a", hint: "of income kept", series: rateSeries, color: "#d97706", wash: "from-amber-50 to-white dark:from-amber-500/10 dark:to-[#111113]" },
+    { label: "Savings Rate", value: data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a", hint: "of income kept", series: rateSeries, color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
     {
       label: "Total Accounts",
       value: String(data.accounts.length),
       hint: `${data.accounts.filter((item) => item.is_liquid).length} liquid`,
       series: data.accounts.map((item) => Math.abs(Number(item.current_balance))),
       color: "#6366f1",
-      wash: "from-indigo-50 to-white dark:from-indigo-500/10 dark:to-[#111113]",
+      wash: "bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20",
     },
   ];
 
@@ -246,7 +246,7 @@ function TransactionsView({
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
         {kpis.map((item) => (
-          <div key={item.label} className={`ft-card bg-gradient-to-br p-4 ${item.wash}`}>
+          <div key={item.label} className={`ft-stat p-4 ${item.wash}`}>
             <p className="text-sm text-slate-500 dark:text-zinc-400">{item.label}</p>
             <div className="mt-2 flex items-end justify-between gap-2">
               <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">{item.value}</p>
@@ -566,7 +566,7 @@ function KpiStrip({
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className={`ft-card bg-gradient-to-br p-4 ${item.wash}`}>
+        <div key={item.label} className={`ft-stat p-4 ${item.wash}`}>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-zinc-400">{item.label}</p>
           <div className="mt-2 flex items-end justify-between gap-2">
             <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">{item.value}</p>
@@ -654,10 +654,10 @@ function AccountsPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Linked accounts", value: String(data.accounts.length), hint: "on this twin", series: balanceSeries, color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Liquid accounts", value: String(liquid.length), hint: "cash-ready", series: liquidSeries, color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "runway n/a", series: liquidSeries, color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
-          { label: "Period expenses", value: formatINR(data.kpis.expenses), hint: data.period.label, series: expenseSeries, color: "#6366f1", wash: "from-indigo-50 to-white dark:from-indigo-500/10 dark:to-[#111113]" },
+          { label: "Linked accounts", value: String(data.accounts.length), hint: "on this twin", series: balanceSeries, color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Liquid accounts", value: String(liquid.length), hint: "cash-ready", series: liquidSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "runway n/a", series: liquidSeries, color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
+          { label: "Period expenses", value: formatINR(data.kpis.expenses), hint: data.period.label, series: expenseSeries, color: "#6366f1", wash: "bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -765,10 +765,10 @@ function IncomeExpensesPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Period income", value: formatINR(data.kpis.income), hint: pct(data.kpis.income_change_pct), series: incomeSeries, color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-          { label: "Period expenses", value: formatINR(data.kpis.expenses), hint: pct(data.kpis.expense_change_pct), series: expenseSeries, color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
-          { label: "Net cash flow", value: formatINR(data.kpis.net_cash_flow), hint: "income − expenses", series: netSeries, color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Savings rate", value: data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a", hint: "of income kept", series: incomeSeries.map((v, i) => (v ? ((v - expenseSeries[i]) / v) * 100 : 0)), color: "#d97706", wash: "from-amber-50 to-white dark:from-amber-500/10 dark:to-[#111113]" },
+          { label: "Period income", value: formatINR(data.kpis.income), hint: pct(data.kpis.income_change_pct), series: incomeSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+          { label: "Period expenses", value: formatINR(data.kpis.expenses), hint: pct(data.kpis.expense_change_pct), series: expenseSeries, color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
+          { label: "Net cash flow", value: formatINR(data.kpis.net_cash_flow), hint: "income − expenses", series: netSeries, color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Savings rate", value: data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "n/a", hint: "of income kept", series: incomeSeries.map((v, i) => (v ? ((v - expenseSeries[i]) / v) * 100 : 0)), color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[1.2fr_1fr_0.85fr]">
@@ -1012,10 +1012,10 @@ function MerchantsPanel({
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Merchants", value: loading ? "…" : String(merchants.length), hint: periodLabel, series, color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Top merchant", value: top ? formatINR(top.amount) : "—", hint: top?.name ?? "n/a", series, color: "#f97316", wash: "from-orange-50 to-white dark:from-orange-500/10 dark:to-[#111113]" },
-          { label: "Merchant spend", value: merchantsTotal ? formatINR(merchantsTotal) : "—", hint: "debit rollup", series, color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
-          { label: "Top-3 share", value: merchants.length ? `${topShare.toFixed(1)}%` : "—", hint: "of merchant spend", series, color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
+          { label: "Merchants", value: loading ? "…" : String(merchants.length), hint: periodLabel, series, color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Top merchant", value: top ? formatINR(top.amount) : "—", hint: top?.name ?? "n/a", series, color: "#f97316", wash: "bg-orange-50 border border-orange-200 dark:bg-orange-500/10 dark:border-orange-500/20" },
+          { label: "Merchant spend", value: merchantsTotal ? formatINR(merchantsTotal) : "—", hint: "debit rollup", series, color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
+          { label: "Top-3 share", value: merchants.length ? `${topShare.toFixed(1)}%` : "—", hint: "of merchant spend", series, color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">
@@ -1208,10 +1208,10 @@ function CategoriesPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Categories", value: String(data.spending_by_category.length), hint: "tracked this period", series: data.spending_by_category.map((item) => item.share), color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Top category", value: top ? formatINR(top.amount) : "—", hint: top ? `${top.name} · ${top.share}%` : "n/a", series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
-          { label: "Total expenses", value: formatINR(data.kpis.expenses), hint: data.period.label, series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#f97316", wash: "from-orange-50 to-white dark:from-orange-500/10 dark:to-[#111113]" },
-          { label: "vs prior period", value: data.kpis.expense_change_pct === null || data.kpis.expense_change_pct === undefined ? "—" : `${data.kpis.expense_change_pct > 0 ? "+" : ""}${data.kpis.expense_change_pct.toFixed(1)}%`, hint: "expense change", series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#db2777", wash: "from-pink-50 to-white dark:from-pink-500/10 dark:to-[#111113]" },
+          { label: "Categories", value: String(data.spending_by_category.length), hint: "tracked this period", series: data.spending_by_category.map((item) => item.share), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Top category", value: top ? formatINR(top.amount) : "—", hint: top ? `${top.name} · ${top.share}%` : "n/a", series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
+          { label: "Total expenses", value: formatINR(data.kpis.expenses), hint: data.period.label, series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#f97316", wash: "bg-orange-50 border border-orange-200 dark:bg-orange-500/10 dark:border-orange-500/20" },
+          { label: "vs prior period", value: data.kpis.expense_change_pct === null || data.kpis.expense_change_pct === undefined ? "—" : `${data.kpis.expense_change_pct > 0 ? "+" : ""}${data.kpis.expense_change_pct.toFixed(1)}%`, hint: "expense change", series: data.cashflow_trend.map((p) => Number(p.expenses)), color: "#db2777", wash: "bg-pink-50 border border-pink-200 dark:bg-pink-500/10 dark:border-pink-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[1.05fr_1fr_0.85fr]">
@@ -1326,10 +1326,10 @@ function BudgetsPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Budget lines", value: String(lines.length), hint: data.budgets[0]?.name ?? "active plan", series: lines.map((item) => item.progress), color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Avg used", value: `${avg}%`, hint: "across lines", series: lines.map((item) => item.progress), color: "#d97706", wash: "from-amber-50 to-white dark:from-amber-500/10 dark:to-[#111113]" },
-          { label: "At / over limit", value: String(over.length), hint: over[0]?.name ?? "needs attention", series: lines.map((item) => item.progress), color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
-          { label: "Headroom left", value: formatINR(headroom), hint: limitTotal ? `${Math.round((headroom / limitTotal) * 100)}% of limits` : data.period.label, series: expenseSeries, color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
+          { label: "Budget lines", value: String(lines.length), hint: data.budgets[0]?.name ?? "active plan", series: lines.map((item) => item.progress), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Avg used", value: `${avg}%`, hint: "across lines", series: lines.map((item) => item.progress), color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
+          { label: "At / over limit", value: String(over.length), hint: over[0]?.name ?? "needs attention", series: lines.map((item) => item.progress), color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
+          { label: "Headroom left", value: formatINR(headroom), hint: limitTotal ? `${Math.round((headroom / limitTotal) * 100)}% of limits` : data.period.label, series: expenseSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">
@@ -1612,10 +1612,10 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Total assets", value: formatINR(data.kpis.total_assets), hint: `${data.assets.length} positions`, series: data.assets.map((item) => Number(item.current_value)), color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-          { label: "Total liabilities", value: formatINR(data.kpis.total_liabilities), hint: `${data.liabilities.length} obligations`, series: data.liabilities.map((item) => Number(item.outstanding_amount)), color: "#e11d48", wash: "from-rose-50 to-white dark:from-rose-500/10 dark:to-[#111113]" },
-          { label: "Net worth", value: formatINR(data.kpis.net_worth), hint: "assets − liabilities", series: data.cashflow_trend.map((p) => Number(p.income) - Number(p.expenses)), color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "runway n/a", series: liquidAccounts.map((item) => Number(item.current_balance)), color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
+          { label: "Total assets", value: formatINR(data.kpis.total_assets), hint: `${data.assets.length} positions`, series: data.assets.map((item) => Number(item.current_value)), color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+          { label: "Total liabilities", value: formatINR(data.kpis.total_liabilities), hint: `${data.liabilities.length} obligations`, series: data.liabilities.map((item) => Number(item.outstanding_amount)), color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
+          { label: "Net worth", value: formatINR(data.kpis.net_worth), hint: "assets − liabilities", series: data.cashflow_trend.map((p) => Number(p.income) - Number(p.expenses)), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "runway n/a", series: liquidAccounts.map((item) => Number(item.current_balance)), color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[1fr_1fr_300px]">
@@ -1827,10 +1827,10 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Active goals", value: String(data.goals.length), hint: "on this twin", series: data.goals.map((goal) => goal.progress), color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Avg progress", value: `${avg}%`, hint: closest ? `lead: ${closest.name}` : "across goals", series: data.goals.map((goal) => goal.progress), color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-          { label: "Still to fund", value: formatINR(remainingTotal), hint: "sum of gaps", series: data.goals.map((goal) => Math.max(0, Number(goal.target_amount) - Number(goal.current_amount))), color: "#d97706", wash: "from-amber-50 to-white dark:from-amber-500/10 dark:to-[#111113]" },
-          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.savings_rate ? `${data.kpis.savings_rate}% savings rate` : data.period.label, series: data.cashflow_trend.map((p) => Number(p.income) - Number(p.expenses)), color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
+          { label: "Active goals", value: String(data.goals.length), hint: "on this twin", series: data.goals.map((goal) => goal.progress), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Avg progress", value: `${avg}%`, hint: closest ? `lead: ${closest.name}` : "across goals", series: data.goals.map((goal) => goal.progress), color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+          { label: "Still to fund", value: formatINR(remainingTotal), hint: "sum of gaps", series: data.goals.map((goal) => Math.max(0, Number(goal.target_amount) - Number(goal.current_amount))), color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
+          { label: "Liquid savings", value: formatINR(data.kpis.liquid_savings), hint: data.kpis.savings_rate ? `${data.kpis.savings_rate}% savings rate` : data.period.label, series: data.cashflow_trend.map((p) => Number(p.income) - Number(p.expenses)), color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">
@@ -2020,10 +2020,10 @@ function ImportPanel({ data }: { data: OverviewResponse }) {
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Linked accounts", value: String(data.accounts.length), hint: "ready for statements", series: data.accounts.map((a) => Math.abs(Number(a.current_balance))), color: "#7c3aed", wash: "from-violet-50 to-white dark:from-violet-500/10 dark:to-[#111113]" },
-          { label: "Recent ledger rows", value: String(data.recent_transactions.length), hint: "already on twin", series: expenseSeries, color: "#0ea5e9", wash: "from-sky-50 to-white dark:from-sky-500/10 dark:to-[#111113]" },
-          { label: "Period income", value: formatINR(data.kpis.income), hint: data.period.label, series: incomeSeries, color: "#059669", wash: "from-emerald-50 to-white dark:from-emerald-500/10 dark:to-[#111113]" },
-          { label: "Import status", value: "Preview", hint: "commit not wired yet", series: expenseSeries, color: "#d97706", wash: "from-amber-50 to-white dark:from-amber-500/10 dark:to-[#111113]" },
+          { label: "Linked accounts", value: String(data.accounts.length), hint: "ready for statements", series: data.accounts.map((a) => Math.abs(Number(a.current_balance))), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
+          { label: "Recent ledger rows", value: String(data.recent_transactions.length), hint: "already on twin", series: expenseSeries, color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
+          { label: "Period income", value: formatINR(data.kpis.income), hint: data.period.label, series: incomeSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
+          { label: "Import status", value: "Preview", hint: "commit not wired yet", series: expenseSeries, color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
         ]}
       />
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">

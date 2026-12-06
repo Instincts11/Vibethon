@@ -2,14 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { AuthForms } from "@/components/auth/auth-forms";
 import { Logo } from "@/components/brand/logo";
-import { SiteFooter } from "@/components/shell/site-footer";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 
 export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
   const signup = mode === "signup";
 
   return (
-    <div className={signup ? "bg-[var(--ft-auth-alt)]" : "bg-[var(--ft-auth)]"}>
+    <div className={`ft-app ${signup ? "bg-[var(--ft-auth-alt)]" : "bg-[var(--ft-auth)]"}`}>
       <div className="grid min-h-screen lg:grid-cols-2">
         <section className={`relative flex flex-col px-5 py-8 sm:px-10 lg:px-16 ${signup ? "lg:order-last" : ""}`}>
           <div className="flex items-center justify-between gap-3">
@@ -89,7 +88,6 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
           </div>
         </aside>
       </div>
-      <SiteFooter />
     </div>
   );
 }

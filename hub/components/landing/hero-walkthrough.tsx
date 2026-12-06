@@ -3,10 +3,10 @@ import { Bell, Check, ChevronDown, Percent, Search, Shield, Sparkles, Wallet } f
 const PAGES = ["Overview", "Finances", "Intelligence", "Simulations"] as const;
 
 const KPIS = [
-  { label: "Net Worth", value: "₹12,50,000", delta: "↑ +8.2%", icon: Shield, iconBg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400", deltaClass: "text-emerald-600 dark:text-emerald-400" },
-  { label: "Total Income", value: "₹1,85,000", delta: "↑ +12.5%", icon: Wallet, iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400", deltaClass: "text-emerald-600 dark:text-emerald-400" },
+  { label: "Net Worth", value: "₹12,50,000", delta: "↑ +8.2%", icon: Shield, iconBg: "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400", deltaClass: "text-violet-600 dark:text-violet-400" },
+  { label: "Total Income", value: "₹1,85,000", delta: "↑ +12.5%", icon: Wallet, iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400", deltaClass: "text-violet-600 dark:text-violet-400" },
   { label: "Total Expenses", value: "₹1,32,000", delta: "↑ +6.1%", icon: Wallet, iconBg: "bg-rose-50 text-rose-500 dark:bg-rose-500/10 dark:text-rose-400", deltaClass: "text-rose-500 dark:text-rose-400" },
-  { label: "Savings Rate", value: "28.4%", delta: "↑ +2.7 pp", icon: Percent, iconBg: "bg-orange-50 text-orange-500 dark:bg-orange-500/10 dark:text-orange-400", deltaClass: "text-emerald-600 dark:text-emerald-400" },
+  { label: "Savings Rate", value: "28.4%", delta: "↑ +2.7 pp", icon: Percent, iconBg: "bg-orange-50 text-orange-500 dark:bg-orange-500/10 dark:text-orange-400", deltaClass: "text-violet-600 dark:text-violet-400" },
 ];
 
 const BARS = [
@@ -20,7 +20,7 @@ const BARS = [
 export function HeroWalkthrough() {
   return (
     <div className="hero-tour relative mx-auto w-full max-w-[560px] lg:-ml-6 lg:max-w-[600px] xl:-ml-10 xl:max-w-[640px]">
-      <div className="hero-tour-card relative rounded-[32px] bg-white p-3 shadow-[0_40px_100px_rgba(76,29,149,0.22)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
+      <div className="hero-tour-card relative rounded-[32px] bg-[var(--ft-card)] p-3 shadow-[var(--ft-shadow)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
         <div className="mb-3 flex items-center gap-3 px-1">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">F</span>
           <span className="text-[12px] font-extrabold text-slate-800 dark:text-zinc-100">FinTwin AI</span>
@@ -41,10 +41,10 @@ export function HeroWalkthrough() {
           </div>
         </div>
 
-        <div className="relative min-h-[380px] rounded-[24px] bg-[#f6f2ff] p-4 dark:bg-[#161618] sm:min-h-[420px] sm:p-5">
+        <div className="relative min-h-[380px] rounded-[24px] bg-[var(--ft-card-soft)] p-4 dark:bg-[#161618] sm:min-h-[420px] sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-2xl">Good evening, Priya! 👋</p>
+              <p className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-2xl">Good evening, Bhanu Priya! 👋</p>
               <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">Here&apos;s your financial snapshot for November.</p>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-violet-700 ring-1 ring-violet-100 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10">
@@ -56,7 +56,7 @@ export function HeroWalkthrough() {
             {KPIS.map((kpi, index) => {
               const Icon = kpi.icon;
               return (
-                <div key={kpi.label} className={`hero-hotspot hero-hotspot-${index} flex items-center gap-2.5 rounded-2xl bg-white px-3 py-3 shadow-sm dark:bg-[#111113]`}>
+                <div key={kpi.label} className={`hero-hotspot hero-hotspot-${index} flex items-center gap-2.5 rounded-2xl bg-violet-50/70 px-3 py-3 shadow-sm ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10`}>
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${kpi.iconBg}`}>
                     <Icon className="h-4 w-4" />
                   </span>
@@ -75,7 +75,7 @@ export function HeroWalkthrough() {
               <div className="flex items-center justify-between">
                 <p className="text-[12px] font-bold text-slate-800 dark:text-zinc-100">Cash Flow Trend</p>
                 <div className="flex items-center gap-3 text-[9px] text-slate-500 dark:text-zinc-400">
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-400" /> Income</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-violet-400" /> Income</span>
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-300" /> Expenses</span>
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function HeroWalkthrough() {
                 <div className="flex flex-1 items-end justify-between gap-2">
                   {BARS.map((bar) => (
                     <div key={bar.month} className="flex h-full flex-1 flex-col items-center justify-end">
-                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-emerald-400" style={{ height: `${bar.height}%` }} />
+                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-violet-400" style={{ height: `${bar.height}%` }} />
                       <span className="mt-1.5 text-[9px] text-slate-400 dark:text-zinc-500">{bar.month}</span>
                     </div>
                   ))}
@@ -102,19 +102,19 @@ export function HeroWalkthrough() {
               <p className="text-[12px] font-bold text-slate-800 dark:text-zinc-100">Financial Health</p>
               <div className="mt-2 flex items-center gap-3">
                 <svg viewBox="0 0 96 96" className="h-[116px] w-[116px] shrink-0">
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#e8f9ee" strokeWidth="9" />
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#22c55e" strokeWidth="9" strokeLinecap="round" className="hero-tour-ring-lg" />
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#ede9fe" strokeWidth="9" />
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#8b5cf6" strokeWidth="9" strokeLinecap="round" className="hero-tour-ring-lg" />
                   <text x="48" y="46" textAnchor="middle" className="fill-slate-900 dark:fill-zinc-50" style={{ fontSize: "18px", fontWeight: 800 }}>
                     85
                   </text>
-                  <text x="48" y="62" textAnchor="middle" className="fill-emerald-600" style={{ fontSize: "9px", fontWeight: 700 }}>
+                  <text x="48" y="62" textAnchor="middle" className="fill-violet-600" style={{ fontSize: "9px", fontWeight: 700 }}>
                     Excellent
                   </text>
                 </svg>
                 <ul className="space-y-2 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                   {["Positive Cash Flow", "Emergency Fund", "On Track Goals"].map((item) => (
                     <li key={item} className="flex items-center gap-2">
-                      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-50 text-emerald-500 dark:bg-emerald-500/10">
+                      <span className="grid h-4 w-4 place-items-center rounded-full bg-violet-50 text-violet-500 dark:bg-violet-500/10">
                         <Check className="h-3 w-3" strokeWidth={3} />
                       </span>
                       {item}

@@ -89,9 +89,9 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-3">
-      <section className="relative overflow-hidden rounded-[28px] border border-violet-100/80 bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_42%,#f3f7ff_100%)] p-5 shadow-[var(--ft-shadow)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#16141f_0%,#111113_45%,#121820_100%)] sm:p-6">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-400/15 blur-3xl dark:bg-violet-500/20" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-sky-300/10 blur-3xl dark:bg-sky-500/10" />
+      <section className="ft-app-panel relative overflow-hidden rounded-[28px] border border-violet-100/80 bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_42%,#f3f7ff_100%)] p-5 shadow-[var(--ft-shadow)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#16141f_0%,#111113_45%,#121820_100%)] sm:p-6">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-500/20" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-fuchsia-300/15 blur-3xl dark:bg-sky-500/10" />
 
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl">
@@ -569,10 +569,10 @@ export default function OverviewPage() {
       <ProvenanceBanner provenance={data.provenance} limitations={data.data_limitations} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryTile icon={Wallet} label="Period income" value={formatINR(data.kpis.income)} hint={`${data.income_sources.length} sources`} href="/dashboard/finances" />
-        <SummaryTile icon={CalendarClock} label="Upcoming bills" value={formatINR(billTotal)} hint={`${data.upcoming_bills.length} on calendar`} href="/dashboard/finances" />
-        <SummaryTile icon={Target} label="Goals in progress" value={String(data.goals.length)} hint={data.goals[0] ? `${data.goals[0].progress}% on ${data.goals[0].name}` : "none yet"} href="/dashboard/finances" />
-        <SummaryTile icon={TriangleAlert} label="Anomalies" value={String(data.anomalies.length)} hint={data.anomalies[0]?.title ?? "all clear"} href="/dashboard/intelligence" />
+        <SummaryTile tone={0} icon={Wallet} label="Period income" value={formatINR(data.kpis.income)} hint={`${data.income_sources.length} sources`} href="/dashboard/finances" />
+        <SummaryTile tone={1} icon={CalendarClock} label="Upcoming bills" value={formatINR(billTotal)} hint={`${data.upcoming_bills.length} on calendar`} href="/dashboard/finances" />
+        <SummaryTile tone={2} icon={Target} label="Goals in progress" value={String(data.goals.length)} hint={data.goals[0] ? `${data.goals[0].progress}% on ${data.goals[0].name}` : "none yet"} href="/dashboard/finances" />
+        <SummaryTile tone={3} icon={TriangleAlert} label="Anomalies" value={String(data.anomalies.length)} hint={data.anomalies[0]?.title ?? "all clear"} href="/dashboard/intelligence" />
       </div>
 
       <div className="grid items-stretch gap-3 xl:grid-cols-[1.25fr_1fr_0.95fr]">
@@ -1555,24 +1555,33 @@ function AnomaliesList({ anomalies }: { anomalies: OverviewResponse["anomalies"]
   );
 }
 
+const SUMMARY_PASTELS = [
+  "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20",
+  "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20",
+  "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20",
+  "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20",
+] as const;
+
 function SummaryTile({
   icon: Icon,
   label,
   value,
   hint,
   href,
+  tone = 0,
 }: {
   icon: typeof Wallet;
   label: string;
   value: string;
   hint: string;
   href: string;
+  tone?: number;
 }) {
   return (
-    <Link href={href} className="ft-card block p-4 transition hover:ring-1 hover:ring-violet-200 dark:hover:ring-violet-500/30">
+    <Link href={href} className={`ft-stat block p-4 transition hover:brightness-[0.98] ${SUMMARY_PASTELS[tone % SUMMARY_PASTELS.length]}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-slate-500 dark:text-zinc-400">{label}</p>
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+        <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/70 text-violet-600 dark:bg-white/5 dark:text-violet-400">
           <Icon className="h-4 w-4" />
         </span>
       </div>

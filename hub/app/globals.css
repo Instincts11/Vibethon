@@ -10,8 +10,10 @@
   --ft-accent: #7c3aed;
   --ft-ink: #1e1533;
   --ft-muted: #6b6280;
-  --ft-card: #ffffff;
-  --ft-card-soft: #ffffff;
+  /* Light violet cards */
+  --ft-card: #faf8ff;
+  --ft-card-soft: #f5f3ff;
+  --ft-card-line: #ddd6fe;
   --ft-line: #ece6ff;
   --ft-income: #059669;
   --ft-expense: #e11d48;
@@ -26,6 +28,7 @@
   --ft-header: rgba(255, 255, 255, 0.9);
   --ft-input: rgba(245, 243, 255, 0.8);
   --ft-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
+  --ft-card-shadow: 0 14px 36px rgba(11, 31, 42, 0.08);
   --ft-overlay: rgba(15, 23, 42, 0.4);
 }
 
@@ -40,6 +43,8 @@
   --ft-muted: #a1a1aa;
   --ft-card: #111113;
   --ft-card-soft: #161618;
+  --ft-card-line: #27272a;
+  --ft-card-shadow: 0 0 0 transparent;
   --ft-line: #27272a;
   --ft-income: #34d399;
   --ft-expense: #fb7185;
@@ -93,6 +98,68 @@ body {
     radial-gradient(1200px 420px at 80% -10%, rgba(167, 139, 250, 0.28), transparent 55%),
     radial-gradient(900px 360px at 0% 0%, rgba(196, 181, 253, 0.35), transparent 50%),
     var(--ft-section);
+}
+
+/* Light violet cards (replaces mint/green card theme) */
+html:not(.dark) .ft-card {
+  background: var(--ft-card);
+  border: 1px solid var(--ft-card-line);
+  box-shadow: var(--ft-card-shadow);
+}
+
+html:not(.dark) .ft-app-panel {
+  background: linear-gradient(135deg, #faf8ff 0%, #ffffff 42%, #f3edff 100%) !important;
+  border-color: var(--ft-card-line) !important;
+  box-shadow: var(--ft-card-shadow);
+}
+
+/* Intelligence: full violet / white card theme (no green) */
+html:not(.dark) .ft-violet-surface {
+  --ft-card: #ffffff;
+  --ft-card-soft: #ffffff;
+  --ft-card-line: #ece6ff;
+  --ft-card-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
+  --ft-line: #ece6ff;
+}
+
+html:not(.dark) .ft-violet-surface .ft-card {
+  background: #ffffff !important;
+  border: 1px solid #c4b5fd !important;
+  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.06) !important;
+}
+
+html:not(.dark) .ft-violet-surface .ft-card :is(.bg-violet-50, [class*="bg-violet-50/"]) {
+  background-color: #f5f3ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card :is(.bg-violet-100, [class*="bg-violet-100/"]) {
+  background-color: #ede9fe !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="from-violet-50"] {
+  --tw-gradient-from: #f5f3ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="from-violet-100"] {
+  --tw-gradient-from: #ede9fe !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="via-violet-50"] {
+  --tw-gradient-via: #f5f3ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card :is(.border-violet-50, .border-violet-100, [class*="border-violet-50"], [class*="border-violet-100"]) {
+  border-color: #ece6ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="divide-violet-"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #ece6ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="ring-violet-"] {
+  --tw-ring-color: #ede9fe !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card :is(.hover\:bg-violet-50:hover, [class*="hover:bg-violet-50"]:hover) {
+  background-color: #f5f3ff !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card [class*="bg-white/"] {
+  background-color: rgb(255 255 255 / 0.88) !important;
+}
+html:not(.dark) .ft-violet-surface .ft-card .bg-white {
+  background-color: #ffffff !important;
 }
 
 .dark .ft-page {
@@ -174,6 +241,21 @@ body {
   border: 1px solid var(--ft-line);
   border-radius: 24px;
   box-shadow: var(--ft-shadow);
+}
+
+/* Pastel stats tiles — same border weight as content cards */
+.ft-stat {
+  border-radius: 24px;
+  border: 1px solid var(--ft-card-line);
+  box-shadow: var(--ft-card-shadow);
+}
+.dark .ft-stat {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+html:not(.dark) .ft-violet-surface .ft-stat {
+  border-color: #c4b5fd;
+  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.06);
 }
 
 .ft-scroll-hide {

@@ -3,12 +3,12 @@ import { formatINR } from "@/lib/money";
 import type { ReactNode } from "react";
 
 const tones = {
-  green: "from-emerald-50 to-white text-emerald-700 dark:from-emerald-500/10 dark:to-[#111113] dark:text-emerald-400",
-  rose: "from-rose-50 to-white text-rose-600 dark:from-rose-500/10 dark:to-[#111113] dark:text-rose-400",
-  violet: "from-violet-50 to-white text-violet-700 dark:from-violet-500/10 dark:to-[#111113] dark:text-violet-300",
-  amber: "from-amber-50 to-white text-amber-600 dark:from-amber-500/10 dark:to-[#111113] dark:text-amber-400",
-  indigo: "from-indigo-50 to-white text-indigo-700 dark:from-indigo-500/10 dark:to-[#111113] dark:text-indigo-300",
-  sky: "from-sky-50 to-white text-sky-700 dark:from-sky-500/10 dark:to-[#111113] dark:text-sky-300",
+  green: "bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400",
+  rose: "bg-rose-50 border border-rose-200 text-rose-600 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-400",
+  violet: "bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/10 dark:border-violet-500/20 dark:text-violet-300",
+  amber: "bg-amber-50 border border-amber-200 text-amber-600 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-400",
+  indigo: "bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:text-indigo-300",
+  sky: "bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/10 dark:border-sky-500/20 dark:text-sky-300",
 };
 
 export function KpiCard({
@@ -31,7 +31,7 @@ export function KpiCard({
       ? (value ?? "—")
       : formatINR(value);
   return (
-    <div className={cn("ft-card bg-gradient-to-br p-5", tones[tone])}>
+    <div className={cn("ft-stat p-5", tones[tone])}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">{label}</p>
         {icon}
