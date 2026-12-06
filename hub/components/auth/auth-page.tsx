@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AuthForms } from "@/components/auth/auth-forms";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -35,7 +36,9 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
                   : "bg-violet-50/50 ring-1 ring-violet-100 dark:bg-white/5 dark:ring-white/10"
               }`}
             >
-              <AuthForms initialMode={mode} variant="page" />
+              <Suspense fallback={<p className="text-sm text-slate-500 dark:text-zinc-400">Loading form…</p>}>
+                <AuthForms initialMode={mode} variant="page" />
+              </Suspense>
             </div>
 
             <p className="mt-6 text-sm text-slate-500 dark:text-zinc-400">

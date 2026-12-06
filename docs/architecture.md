@@ -2,6 +2,8 @@
 
 FinTwin AI is a modular monolith.
 
+For the full page-by-page auth and API workflow, see [WORKFLOW.md](./WORKFLOW.md).
+
 ```
 Next.js (hub/) → FastAPI (backend/) → PostgreSQL or local SQLite
 ```

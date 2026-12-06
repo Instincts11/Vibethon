@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 
@@ -19,6 +19,7 @@ export function AuthForms({
   const { signIn, signUp } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,7 +51,11 @@ export function AuthForms({
       if (mode === "signup") await signUp(fullName.trim(), email.trim(), password);
       else await signIn(email.trim(), password);
       onSuccess?.();
-      if (pathname === "/" || pathname === "/login" || pathname === "/register") router.push("/dashboard");
+      if (pathname === "/" || pathname === "/login" || pathname === "/register") {
+        const next = searchParams.get("next");
+        const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+        router.push(safeNext);
+      }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Something went wrong. Try again.";
       setError(message.toLowerCase().includes("failed to fetch") ? "Can't reach the FinTwin API. Start the backend and try again." : message);
@@ -97,7 +102,7 @@ export function AuthForms({
       )}
       <form className={page ? "space-y-4" : "mt-4 space-y-3"} onSubmit={onSubmit}>
         {mode === "signup" ? (
-          <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" placeholder="Priya Sharma" />
+          <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" placeholder="Bhanu Priya" />
         ) : null}
         <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@email.com" />
         <Field

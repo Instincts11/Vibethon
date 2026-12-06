@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   Bell,
@@ -22,7 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
 import { Sparkline } from "@/components/charts/sparkline";
@@ -30,7 +30,7 @@ import { SpendDonut } from "@/components/charts/spend-donut";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
-import { api, type OverviewResponse, type Txn } from "@/lib/api";
+import { api, type ImportPreviewResponse, type OverviewResponse, type Txn } from "@/lib/api";
 import { formatINR, moneyToneClass } from "@/lib/money";
 import { FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
@@ -51,6 +51,7 @@ const LEDGER_TABS = ["Recent Transactions", "Upcoming Bills", "Recurring Payment
 
 export default function FinancesPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   useQuery({ queryKey: ["seed"], queryFn: () => api.seed(), staleTime: Infinity });
   const [tab, setTab] = useState<(typeof FINANCE_TABS)[number]>("Transactions");
   const [ledger, setLedger] = useState<(typeof LEDGER_TABS)[number]>("Recent Transactions");
@@ -58,7 +59,14 @@ export default function FinancesPage() {
   const [ask, setAsk] = useState("");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [range, setRange] = useState<{ start: string; end: string } | null>(null);
+  const [openImportPicker, setOpenImportPicker] = useState(false);
   const overview = useOverview("last_month", range);
+
+  const refreshTwin = () => {
+    void queryClient.invalidateQueries({ queryKey: ["overview"] });
+    void queryClient.invalidateQueries({ queryKey: ["txns"] });
+    void queryClient.invalidateQueries({ queryKey: ["merchants"] });
+  };
   const periodKey = range ? "custom" : "last_month";
   const txns = useQuery({
     queryKey: ["txns", periodKey, range?.start ?? null, range?.end ?? null],
@@ -112,7 +120,14 @@ export default function FinancesPage() {
               Last month
             </span>
           )}
-          <button type="button" className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#111113] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-zinc-200 ring-1 ring-violet-100 dark:ring-white/10" onClick={() => setTab("Import")}>
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#111113] px-4 py-2 text-sm font-semibold text-slate-700 dark:text-zinc-200 ring-1 ring-violet-100 dark:ring-white/10"
+            onClick={() => {
+              setTab("Import");
+              setOpenImportPicker(true);
+            }}
+          >
             <Upload className="h-4 w-4 text-violet-500" />
             Import Statement
           </button>
@@ -155,6 +170,7 @@ export default function FinancesPage() {
               onViewInsights={() => router.push("/dashboard/intelligence")}
               onJump={(next) => {
                 setTab(next);
+                if (next === "Import") setOpenImportPicker(true);
                 window.setTimeout(() => {
                   document.getElementById("finance-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }, 0);
@@ -176,7 +192,14 @@ export default function FinancesPage() {
           {tab === "Budgets" ? <BudgetsPanel data={data} /> : null}
           {tab === "Assets & Liabilities" ? <AssetsLiabilitiesPanel data={data} /> : null}
           {tab === "Goals" ? <GoalsPanel data={data} /> : null}
-          {tab === "Import" ? <ImportPanel data={data} /> : null}
+          {tab === "Import" ? (
+            <ImportPanel
+              data={data}
+              openFilePicker={openImportPicker}
+              onFilePickerOpened={() => setOpenImportPicker(false)}
+              onSaved={refreshTwin}
+            />
+          ) : null}
         </>
       )}
     </div>
@@ -2012,57 +2035,270 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
   );
 }
 
-function ImportPanel({ data }: { data: OverviewResponse }) {
+function ImportPanel({
+  data,
+  openFilePicker,
+  onFilePickerOpened,
+  onSaved,
+}: {
+  data: OverviewResponse;
+  openFilePicker: boolean;
+  onFilePickerOpened: () => void;
+  onSaved: () => void;
+}) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
+  const [accountId, setAccountId] = useState(data.accounts[0]?.id ?? "");
+  const [busy, setBusy] = useState<"preview" | "commit" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (data.accounts[0]?.id && !accountId) setAccountId(data.accounts[0].id);
+  }, [data.accounts, accountId]);
+
+  useEffect(() => {
+    if (!openFilePicker) return;
+    fileInputRef.current?.click();
+    onFilePickerOpened();
+  }, [openFilePicker, onFilePickerOpened]);
+
+  async function handleFile(file: File | null) {
+    if (!file) return;
+    setError(null);
+    setResult(null);
+    setPreview(null);
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      setError("Only CSV files are supported right now.");
+      return;
+    }
+    setBusy("preview");
+    try {
+      const parsed = await api.previewImport(file);
+      setPreview(parsed);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleCommit() {
+    if (!preview?.records.length) return;
+    setBusy("commit");
+    setError(null);
+    setResult(null);
+    try {
+      const committed = await api.commitImport({
+        account_id: accountId || undefined,
+        records: preview.records,
+        filename: preview.filename,
+        kind: preview.kind,
+      });
+      setResult(`Saved ${committed.inserted} rows (${committed.skipped} skipped).`);
+      setPreview(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Commit failed.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const expenseSeries = data.cashflow_trend.map((p) => Number(p.expenses));
-  const incomeSeries = data.cashflow_trend.map((p) => Number(p.income));
-  const recent = data.recent_transactions.slice(0, 6);
+  const sampleRows = preview?.records.slice(0, 8) ?? [];
+
   return (
     <div className="space-y-4">
       <KpiStrip
         items={[
-          { label: "Linked accounts", value: String(data.accounts.length), hint: "ready for statements", series: data.accounts.map((a) => Math.abs(Number(a.current_balance))), color: "#7c3aed", wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20" },
-          { label: "Recent ledger rows", value: String(data.recent_transactions.length), hint: "already on twin", series: expenseSeries, color: "#0ea5e9", wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20" },
-          { label: "Period income", value: formatINR(data.kpis.income), hint: data.period.label, series: incomeSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
-          { label: "Import status", value: "Preview", hint: "commit not wired yet", series: expenseSeries, color: "#d97706", wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" },
+          {
+            label: "Linked accounts",
+            value: String(data.accounts.length),
+            hint: "pick one for commit",
+            series: data.accounts.map((a) => Math.abs(Number(a.current_balance))),
+            color: "#7c3aed",
+            wash: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20",
+          },
+          {
+            label: "Preview rows",
+            value: String(preview?.row_count ?? 0),
+            hint: preview?.filename ?? "no file yet",
+            series: expenseSeries,
+            color: "#0ea5e9",
+            wash: "bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20",
+          },
+          {
+            label: "Uncertain",
+            value: String(preview?.uncertain?.length ?? 0),
+            hint: "still included until you edit",
+            series: expenseSeries,
+            color: "#d97706",
+            wash: "bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20",
+          },
+          {
+            label: "Import status",
+            value: preview ? "Ready" : "Upload",
+            hint: result ?? "CSV only",
+            series: expenseSeries,
+            color: "#059669",
+            wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20",
+          },
         ]}
       />
-      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.15fr)_0.95fr_300px]">
-        <section className="ft-card flex h-full flex-col p-5">
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-zinc-50">Import statements</h2>
-          <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-slate-600 dark:text-zinc-300">
-            Statement import is preview-only in this build. KPIs above reflect your current twin — not a simulated import. Upload wiring lands later; bank passwords, UPI PINs, OTPs, and CVVs are never collected.
-          </p>
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {[
-              { title: "1. Upload", body: "CSV or statement export stays local until you confirm.", tone: "text-violet-700 dark:text-violet-300" },
-              { title: "2. Preview", body: "Review mapped columns, uncertain rows, and category suggestions.", tone: "text-sky-700 dark:text-sky-300" },
-              { title: "3. Commit", body: "Only accepted rows enter the twin. Rejected lines stay out of totals.", tone: "text-emerald-700 dark:text-emerald-300" },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5">
-                <p className={`text-sm font-extrabold ${item.tone}`}>{item.title}</p>
-                <p className="mt-1 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">{item.body}</p>
-              </div>
-            ))}
+
+      <section id="import-upload" className="ft-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900 dark:text-zinc-50">Upload bank CSV</h2>
+            <p className="mt-1 max-w-2xl text-[13px] text-slate-600 dark:text-zinc-300">
+              Upload a bank statement CSV, or the twin pack for goals/assets/liabilities/budgets:{" "}
+              <code className="text-violet-700 dark:text-violet-300">docs/sample-data/fintwin-goals-assets-budgets.csv</code>
+              . Ledger sample:{" "}
+              <code className="text-violet-700 dark:text-violet-300">fintwin-full-demo-statement.csv</code>
+              . Bank passwords and OTPs are never collected.
+            </p>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {[
-              { title: "Preferred columns", body: "Date, description / narration, debit, credit, balance, and account name when available." },
-              { title: "Supported banks (planned)", body: "HDFC, ICICI, SBI, Axis, and generic debit/credit CSV exports." },
-              { title: "Duplicate guard", body: "Date + amount + description fingerprints will keep re-uploads from double-counting." },
-              { title: "What stays out", body: "Rejected and uncertain rows never change Overview, budgets, or net worth until you accept them." },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl bg-violet-50 px-4 py-3 dark:bg-white/5">
-                <p className="text-[13px] font-bold text-slate-800 dark:text-zinc-100">{item.title}</p>
-                <p className="mt-1 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">{item.body}</p>
-              </div>
-            ))}
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
+            disabled={busy === "preview"}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="h-4 w-4" />
+            {busy === "preview" ? "Reading…" : "Choose CSV file"}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              void handleFile(file);
+            }}
+          />
+        </div>
+
+        <div
+          className="mt-4 rounded-2xl border border-dashed border-violet-200 bg-violet-50/60 px-4 py-8 text-center dark:border-violet-500/30 dark:bg-violet-500/5"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            const file = event.dataTransfer.files?.[0] ?? null;
+            void handleFile(file);
+          }}
+        >
+          <Upload className="mx-auto h-8 w-8 text-violet-500" />
+          <p className="mt-2 text-sm font-semibold text-slate-800 dark:text-zinc-100">Drop a CSV here or click Choose CSV file</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Clicking Import Statement opens this picker automatically.</p>
+        </div>
+
+        {error ? <p className="mt-3 text-sm font-semibold text-rose-600 dark:text-rose-300">{error}</p> : null}
+        {result ? <p className="mt-3 text-sm font-semibold text-emerald-600 dark:text-emerald-300">{result}</p> : null}
+
+        {preview ? (
+          <div className="mt-5 space-y-4">
+            <div className="flex flex-wrap items-end gap-3">
+              {preview.kind !== "twin_pack" ? (
+                <label className="min-w-[220px] flex-1 text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                  Save into account
+                  <select
+                    className="mt-1 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-sm text-slate-800 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                    value={accountId}
+                    onChange={(event) => setAccountId(event.target.value)}
+                  >
+                    {data.accounts.length === 0 ? <option value="">Auto-create Cash wallet</option> : null}
+                    {data.accounts.map((account) => (
+                      <option key={account.id} value={account.id}>
+                        {account.name} · {formatINR(account.current_balance)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <p className="flex-1 text-sm text-slate-600 dark:text-zinc-300">
+                  Twin pack detected — will fill <span className="font-semibold">Goals</span>,{" "}
+                  <span className="font-semibold">Assets & Liabilities</span>, and <span className="font-semibold">Budgets</span>.
+                </p>
+              )}
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
+                disabled={busy === "commit"}
+                onClick={() => void handleCommit()}
+              >
+                {busy === "commit" ? "Saving…" : `Commit ${preview.row_count} rows to twin`}
+              </button>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-violet-100 dark:border-white/10">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="bg-violet-50 text-[11px] uppercase tracking-wide text-slate-500 dark:bg-white/5 dark:text-zinc-400">
+                  <tr>
+                    {preview.kind === "twin_pack" ? (
+                      <>
+                        <th className="px-4 py-3">Type</th>
+                        <th>Name</th>
+                        <th className="text-right">Value</th>
+                        <th className="pr-4 text-right">Extra / target</th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="px-4 py-3">Date</th>
+                        <th>Description</th>
+                        <th className="text-right">Debit</th>
+                        <th className="pr-4 text-right">Credit</th>
+                      </>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sampleRows.map((row, index) => (
+                    <tr key={`${row.row_number ?? index}-${row.description}`} className="border-t border-violet-50 dark:border-white/5">
+                      {preview.kind === "twin_pack" ? (
+                        <>
+                          <td className="px-4 py-2.5 font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+                            {row.record_type ?? "—"}
+                          </td>
+                          <td className="max-w-[320px] truncate text-slate-800 dark:text-zinc-100">{row.name ?? row.description}</td>
+                          <td className="text-right tabular-nums text-slate-700 dark:text-zinc-200">
+                            {row.value ? formatINR(row.value) : "—"}
+                          </td>
+                          <td className="pr-4 text-right tabular-nums text-slate-500 dark:text-zinc-400">
+                            {row.extra ? formatINR(row.extra) : row.category_or_type || "—"}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="px-4 py-2.5 tabular-nums text-slate-600 dark:text-zinc-300">{row.date ?? "—"}</td>
+                          <td className="max-w-[320px] truncate text-slate-800 dark:text-zinc-100">{row.description}</td>
+                          <td className="text-right tabular-nums text-rose-600 dark:text-rose-300">
+                            {Number(row.debit) ? formatINR(row.debit) : "—"}
+                          </td>
+                          <td className="pr-4 text-right tabular-nums text-emerald-600 dark:text-emerald-300">
+                            {Number(row.credit) ? formatINR(row.credit) : "—"}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Showing {sampleRows.length} of {preview.row_count} mapped rows from {preview.filename}
+              {preview.kind === "twin_pack" ? " (twin pack)" : ""}.
+            </p>
           </div>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-300">Import commit endpoint not active in this build</p>
-        </section>
-        <section className="ft-card flex h-full flex-col overflow-hidden">
+        ) : null}
+      </section>
+
+      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="ft-card overflow-hidden">
           <div className="border-b border-violet-50 px-5 py-4 dark:border-white/5">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Accounts ready for statements</h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">Match CSV exports to these linked twin accounts.</p>
           </div>
           <ul className="divide-y divide-violet-50 dark:divide-white/5">
             {data.accounts.map((account) => (
@@ -2071,111 +2307,28 @@ function ImportPanel({ data }: { data: OverviewResponse }) {
                   <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{account.name}</p>
                   <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                     {account.institution ?? "Institution n/a"} · {account.account_type}
-                    {account.is_liquid ? " · liquid" : ""} · {account.provenance}
                   </p>
                 </div>
-                <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>{formatINR(account.current_balance)}</span>
+                <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${moneyToneClass(account.current_balance)}`}>
+                  {formatINR(account.current_balance)}
+                </span>
               </li>
             ))}
+            {data.accounts.length === 0 ? (
+              <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No accounts yet — commit will create a Cash wallet.</li>
+            ) : null}
           </ul>
         </section>
         <SectionAside
           title="Import safety"
-          body="Bank passwords, UPI PINs, OTPs, and CVVs are never collected. Duplicate detection will use date, amount, and description fingerprints when commit ships."
+          body="CSV only. Passwords and OTPs are never requested. Duplicate date+description+amount rows are skipped on commit."
           points={[
-            "Unmapped categories will remain visible in preview.",
-            "Uncertain merchants stay out of totals until accepted.",
-            "Accepted rows will feed Overview and Intelligence.",
-            `${data.recent_transactions.length} recent rows already live on the twin.`,
+            "Use fintwin-full-demo-statement.csv for all-page card coverage.",
+            "Import maps merchants/categories and can add bills + healthcare anomaly.",
+            `${data.recent_transactions.length} recent twin rows already exist.`,
           ]}
         />
       </div>
-      <div className="grid items-stretch gap-3 lg:grid-cols-2">
-        <section className="ft-card flex h-full flex-col overflow-hidden">
-          <div className="border-b border-violet-50 px-5 py-4 dark:border-white/5">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Already on the ledger</h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">Sample of recent twin rows — imports should not silently duplicate these.</p>
-          </div>
-          <ul className="divide-y divide-violet-50 dark:divide-white/5">
-            {recent.map((txn) => (
-              <li key={txn.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.description}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                    {prettyDate(txn.date)} · {txn.merchant ?? "—"} · {txn.category}
-                  </p>
-                </div>
-                <span className={`shrink-0 font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</span>
-              </li>
-            ))}
-            {recent.length === 0 ? <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No recent transactions to compare against.</li> : null}
-          </ul>
-        </section>
-        <section className="ft-card flex h-full flex-col p-4">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Prepare a clean CSV</h2>
-          <ol className="mt-3 space-y-2 text-[13px] leading-snug text-slate-600 dark:text-zinc-300">
-            {[
-              "Export one account at a time so institution mapping stays obvious.",
-              "Keep original debit/credit signs — do not net rows before upload.",
-              "Include enough narration for merchant matching (UPI refs help).",
-              "Leave out password-protected PDFs until a dedicated parser ships.",
-              "After commit lands, re-check Overview KPIs and provenance banners.",
-            ].map((step, index) => (
-              <li key={step} className="flex gap-3 rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-600 text-[11px] font-bold text-white">{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          {data.data_limitations.slice(0, 2).length ? (
-            <ul className="mt-4 space-y-1 text-[11px] text-slate-500 dark:text-zinc-400">
-              {data.data_limitations.slice(0, 2).map((item) => (
-                <li key={item}>• {item}</li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      </div>
-      <div className="grid items-stretch gap-3 xl:grid-cols-[1.15fr_0.95fr_0.9fr]">
-        <section className="ft-card flex h-full flex-col p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-zinc-50">Twin cash flow before import</h2>
-            <span className="rounded-full bg-violet-50 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">{data.period.label}</span>
-          </div>
-          <p className="mb-3 text-xs text-slate-500 dark:text-zinc-400">Baseline income/expense trend you should re-check after accepted rows land.</p>
-          <CashflowBars data={data.cashflow_trend} />
-        </section>
-        <section className="ft-card flex h-full flex-col p-4">
-          <h2 className="font-bold text-slate-900 dark:text-zinc-50">Category baseline</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Current spend mix — imports may add merchants into these slices after commit.</p>
-          <div className="mt-3">
-            <SpendDonut data={data.spending_by_category} total={data.kpis.expenses} />
-          </div>
-        </section>
-        <section className="ft-card flex h-full flex-col p-4">
-          <h2 className="font-bold text-slate-900 dark:text-zinc-50">What import will refresh</h2>
-          <ul className="mt-3 space-y-2 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">
-            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
-              Overview KPIs — income {formatINR(data.kpis.income)}, expenses {formatINR(data.kpis.expenses)}.
-            </li>
-            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
-              Net worth {formatINR(data.kpis.net_worth)} and liquid savings {formatINR(data.kpis.liquid_savings)}.
-            </li>
-            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
-              {data.budgets[0]?.categories.length ?? 0} budget lines and {data.goals.length} goals stay limit/target-authored.
-            </li>
-            <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
-              {data.anomalies.length} open anomal{data.anomalies.length === 1 ? "y" : "ies"} may shift after new ledger rows.
-            </li>
-            {data.insights.slice(0, 1).map((insight) => (
-              <li key={insight.title} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
-                <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}.</span> {insight.body}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <AskStrip prompt='Ask "How should I prepare a bank CSV for import?"' />
     </div>
   );
 }

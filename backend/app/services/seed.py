@@ -1,7 +1,7 @@
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -33,6 +33,9 @@ from app.models.intelligence import AnomalyEvent
 from app.models.user import User, UserFinancialPreference
 
 
+DEMO_EMAIL = "amalvr090@gmail.com"
+DEMO_FULL_NAME = "Bhanu Priya"
+
 CATEGORY_DEFS = [
     ("Food & Dining", "expense", "#7c3aed", False),
     ("Groceries", "expense", "#22c55e", True),
@@ -62,53 +65,66 @@ MERCHANT_DEFS = [
 ]
 
 
-def seed_demo(db: Session, force: bool = False) -> User:
-    settings = get_settings()
-    existing = db.scalar(select(User).where(User.external_id == settings.demo_user_external_id))
-    if existing and not force:
-        return existing
-    if existing and force:
-        db.query(Transaction).filter(Transaction.user_id == existing.id).delete()
-        db.delete(existing)
-        db.flush()
+def _txn_count(db: Session, user_id: str) -> int:
+    return int(db.scalar(select(func.count()).select_from(Transaction).where(Transaction.user_id == user_id)) or 0)
 
-    user = User(
-        external_id=settings.demo_user_external_id,
-        email="priya.sharma@demo.fintwin.ai",
-        full_name="Priya Sharma",
-        is_demo=True,
-    )
-    db.add(user)
-    db.flush()
-    db.add(
-        UserFinancialPreference(
-            user_id=user.id,
-            currency="INR",
-            timezone="Asia/Kolkata",
-            financial_year_start_month=4,
-        )
-    )
 
-    categories = {}
+def user_needs_static_twin(db: Session, user: User) -> bool:
+    return _txn_count(db, user.id) == 0
+
+
+def _ensure_global_categories(db: Session) -> dict[str, TransactionCategory]:
+    categories: dict[str, TransactionCategory] = {}
     for name, kind, color, essential in CATEGORY_DEFS:
-        category = TransactionCategory(user_id=None, name=name, kind=kind, color=color, is_essential=essential)
-        db.add(category)
-        db.flush()
-        categories[name] = category
-
-    merchants = {}
-    for name, brand, category_name, aliases in MERCHANT_DEFS:
-        merchant = Merchant(
-            user_id=user.id,
-            canonical_name=name,
-            brand=brand,
-            default_category_id=categories[category_name].id,
+        category = db.scalar(
+            select(TransactionCategory).where(
+                TransactionCategory.user_id.is_(None),
+                TransactionCategory.name == name,
+            )
         )
-        db.add(merchant)
-        db.flush()
+        if category is None:
+            category = TransactionCategory(user_id=None, name=name, kind=kind, color=color, is_essential=essential)
+            db.add(category)
+            db.flush()
+        categories[name] = category
+    return categories
+
+
+def populate_static_twin(db: Session, user: User, *, commit: bool = True) -> User:
+    """Attach the hackathon static twin ledger to an existing user."""
+    if not user_needs_static_twin(db, user):
+        return user
+
+    pref = db.scalar(select(UserFinancialPreference).where(UserFinancialPreference.user_id == user.id))
+    if pref is None:
+        db.add(
+            UserFinancialPreference(
+                user_id=user.id,
+                currency="INR",
+                timezone="Asia/Kolkata",
+                financial_year_start_month=4,
+            )
+        )
+
+    categories = _ensure_global_categories(db)
+
+    merchants: dict[str, Merchant] = {}
+    for name, brand, category_name, aliases in MERCHANT_DEFS:
+        merchant = db.scalar(
+            select(Merchant).where(Merchant.user_id == user.id, Merchant.canonical_name == name)
+        )
+        if merchant is None:
+            merchant = Merchant(
+                user_id=user.id,
+                canonical_name=name,
+                brand=brand,
+                default_category_id=categories[category_name].id,
+            )
+            db.add(merchant)
+            db.flush()
+            for alias in aliases:
+                db.add(MerchantAlias(merchant_id=merchant.id, alias=alias))
         merchants[name] = merchant
-        for alias in aliases:
-            db.add(MerchantAlias(merchant_id=merchant.id, alias=alias))
 
     savings = FinancialAccount(
         user_id=user.id,
@@ -187,12 +203,82 @@ def seed_demo(db: Session, force: bool = False) -> User:
     _add_recurring(db, user, merchants)
     _add_anomalies(db, user)
     _add_household(db, user)
-    db.commit()
-    db.refresh(user)
+
+    if commit:
+        db.commit()
+        db.refresh(user)
     return user
 
 
-def _add_transactions(db: Session, user: User, merchants: dict, categories: dict, savings: FinancialAccount, credit: FinancialAccount) -> None:
+def ensure_static_twin(db: Session, user: User) -> User:
+    """Give Bhanu Priya (and the seeded demo twin) the previous static UI ledger."""
+    if user.email.strip().lower() != DEMO_EMAIL and not user.is_demo:
+        return user
+    if user.email.strip().lower() == DEMO_EMAIL:
+        user.full_name = DEMO_FULL_NAME
+    return populate_static_twin(db, user)
+
+
+def seed_demo(db: Session, force: bool = False) -> User:
+    settings = get_settings()
+    by_email = db.scalar(select(User).where(User.email == DEMO_EMAIL))
+    by_ext = db.scalar(select(User).where(User.external_id == settings.demo_user_external_id))
+    # Prefer the signed-in Bhanu account when both an old demo twin and her email exist.
+    existing = by_email or by_ext
+
+    if existing and not force:
+        if existing.email.strip().lower() == DEMO_EMAIL:
+            existing.full_name = DEMO_FULL_NAME
+        elif existing.is_demo and by_email is None:
+            existing.email = DEMO_EMAIL
+            existing.full_name = DEMO_FULL_NAME
+        if user_needs_static_twin(db, existing):
+            return populate_static_twin(db, existing)
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    if existing and force:
+        if existing.is_demo and existing.email.strip().lower() != DEMO_EMAIL and by_email is None:
+            db.query(Transaction).filter(Transaction.user_id == existing.id).delete()
+            db.delete(existing)
+            db.flush()
+            existing = None
+        elif not user_needs_static_twin(db, existing):
+            if existing.email.strip().lower() == DEMO_EMAIL:
+                existing.full_name = DEMO_FULL_NAME
+            db.commit()
+            db.refresh(existing)
+            return existing
+
+    if existing is None:
+        user = User(
+            external_id=settings.demo_user_external_id,
+            email=DEMO_EMAIL,
+            full_name=DEMO_FULL_NAME,
+            is_demo=True,
+        )
+        db.add(user)
+        db.flush()
+        return populate_static_twin(db, user)
+
+    if existing.email.strip().lower() == DEMO_EMAIL:
+        existing.full_name = DEMO_FULL_NAME
+    elif existing.is_demo:
+        existing.email = DEMO_EMAIL
+        existing.full_name = DEMO_FULL_NAME
+        existing.external_id = settings.demo_user_external_id
+    return populate_static_twin(db, existing)
+
+
+def _add_transactions(
+    db: Session,
+    user: User,
+    merchants: dict,
+    categories: dict,
+    savings: FinancialAccount,
+    credit: FinancialAccount,
+) -> None:
     rows = [
         ("2026-06-02", "Swiggy", "Swiggy Order", "Food & Dining", "1840", savings, True),
         ("2026-06-08", "Amazon.in", "Amazon Purchase", "Shopping", "3299", credit, True),
@@ -240,7 +326,7 @@ def _add_transactions(db: Session, user: User, merchants: dict, categories: dict
         ("2026-11-28", "Company Payroll", "Salary Credit", "Income", "125000", savings, False),
         ("2026-11-28", "BSES Electricity", "Electricity Bill", "Utilities", "2800", savings, True),
         ("2026-11-29", "Jio Fiber", "Internet", "Utilities", "999", savings, True),
-            ("2026-11-30", "Healthcare unknown", "Unknown clinic charge", "Healthcare", "12450", credit, True),
+        ("2026-11-30", "Healthcare unknown", "Unknown clinic charge", "Healthcare", "12450", credit, True),
         ("2026-12-01", "Swiggy", "Swiggy Order", "Food & Dining", "720", savings, True),
     ]
 
@@ -350,13 +436,32 @@ def _add_anomalies(db: Session, user: User) -> None:
 
 
 def _add_household(db: Session, user: User) -> None:
-    household = HouseholdGroup(name="Sharma Family", created_by_user_id=user.id)
+    household = HouseholdGroup(name="Priya Family", created_by_user_id=user.id)
     db.add(household)
     db.flush()
     db.add_all(
         [
-            HouseholdMember(household_id=household.id, user_id=user.id, display_name="Priya Sharma", relationship="Primary member", role=HouseholdRole.owner, share_private_data=True),
-            HouseholdMember(household_id=household.id, display_name="Amal V R", relationship="Spouse", role=HouseholdRole.member, share_private_data=False),
-            HouseholdMember(household_id=household.id, display_name="Arjun V R", relationship="Child", role=HouseholdRole.member, share_private_data=False),
+            HouseholdMember(
+                household_id=household.id,
+                user_id=user.id,
+                display_name=DEMO_FULL_NAME,
+                relationship="Primary member",
+                role=HouseholdRole.owner,
+                share_private_data=True,
+            ),
+            HouseholdMember(
+                household_id=household.id,
+                display_name="Amal V R",
+                relationship="Spouse",
+                role=HouseholdRole.member,
+                share_private_data=False,
+            ),
+            HouseholdMember(
+                household_id=household.id,
+                display_name="Arjun V R",
+                relationship="Child",
+                role=HouseholdRole.member,
+                share_private_data=False,
+            ),
         ]
     )

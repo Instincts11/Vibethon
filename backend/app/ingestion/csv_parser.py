@@ -18,6 +18,9 @@ def parse_csv_text(raw: str) -> dict:
     sample = raw[:4096]
     dialect = csv.Sniffer().sniff(sample, delimiters=",|\t;")
     rows = list(csv.reader(io.StringIO(raw), dialect))
+    if rows and any(cell.strip().lower() == "recordtype" for cell in rows[0]):
+        return parse_twin_pack_csv(raw, dialect=dialect)
+
     header_index, headers = _find_header(rows)
     mapping = _map_columns(headers)
     records = []
@@ -32,9 +35,84 @@ def parse_csv_text(raw: str) -> dict:
             uncertain.append(parsed)
         records.append(parsed)
     return {
+        "kind": "statement",
         "delimiter": dialect.delimiter,
         "headers": headers,
         "mapping": mapping,
+        "records": records,
+        "uncertain": uncertain,
+        "row_count": len(records),
+    }
+
+
+def parse_twin_pack_csv(raw: str, dialect: csv.Dialect | None = None) -> dict:
+    """Parse goals / assets / liabilities / budgets twin-pack CSV."""
+    if dialect is None:
+        dialect = csv.Sniffer().sniff(raw[:4096], delimiters=",|\t;")
+    rows = list(csv.reader(io.StringIO(raw), dialect))
+    if not rows:
+        return {"kind": "twin_pack", "headers": [], "records": [], "uncertain": [], "row_count": 0}
+    headers = [cell.strip() for cell in rows[0]]
+    lower = [h.lower() for h in headers]
+    try:
+        type_i = lower.index("recordtype")
+    except ValueError as exc:
+        raise ValueError("Twin pack CSV requires a RecordType column.") from exc
+
+    def col(*names: str) -> int | None:
+        for name in names:
+            if name in lower:
+                return lower.index(name)
+        return None
+
+    name_i = col("name")
+    value_i = col("value", "amount", "current", "current_amount")
+    extra_i = col("extra", "target", "target_amount", "emi")
+    type_extra_i = col("categoryortype", "type", "category")
+    icon_i = col("icon")
+
+    records = []
+    uncertain = []
+    for index, row in enumerate(rows[1:], start=2):
+        if not any(cell.strip() for cell in row):
+            continue
+        record_type = _cell(row, type_i).lower().strip()
+        name = _cell(row, name_i) if name_i is not None else ""
+        value = _cell(row, value_i) if value_i is not None else ""
+        extra = _cell(row, extra_i) if extra_i is not None else ""
+        category_or_type = _cell(row, type_extra_i) if type_extra_i is not None else ""
+        icon = _cell(row, icon_i) if icon_i is not None else ""
+        warnings: list[str] = []
+        if not record_type:
+            warnings.append("Missing RecordType")
+        if record_type not in {"goal", "asset", "liability", "budget", "budget_line", "income"}:
+            warnings.append(f"Unknown RecordType: {record_type}")
+        if record_type != "budget" and not name:
+            warnings.append("Missing Name")
+        parsed = {
+            "kind": "twin_pack",
+            "record_type": record_type,
+            "name": name or record_type,
+            "value": value,
+            "extra": extra,
+            "category_or_type": category_or_type,
+            "icon": icon,
+            "description": f"{record_type}: {name or '(unnamed)'}",
+            "date": None,
+            "debit": "0",
+            "credit": "0",
+            "signed_amount": "0",
+            "row_number": index,
+            "warnings": warnings,
+        }
+        if warnings:
+            uncertain.append(parsed)
+        records.append(parsed)
+    return {
+        "kind": "twin_pack",
+        "delimiter": dialect.delimiter,
+        "headers": headers,
+        "mapping": {"record_type": type_i},
         "records": records,
         "uncertain": uncertain,
         "row_count": len(records),

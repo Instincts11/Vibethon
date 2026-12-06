@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.user import User, UserFinancialPreference
+from app.services.seed import DEMO_EMAIL, DEMO_FULL_NAME, ensure_static_twin
 
 
 def register_account(db: Session, full_name: str, email: str, password: str) -> User:
@@ -14,10 +15,11 @@ def register_account(db: Session, full_name: str, email: str, password: str) -> 
     if existing:
         raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
 
+    resolved_name = DEMO_FULL_NAME if normalized == DEMO_EMAIL else full_name.strip()
     user = User(
         external_id=f"local:{uuid4()}",
         email=normalized,
-        full_name=full_name.strip(),
+        full_name=resolved_name,
         password_hash=hash_password(password),
         is_demo=False,
     )
@@ -33,7 +35,7 @@ def register_account(db: Session, full_name: str, email: str, password: str) -> 
     )
     db.commit()
     db.refresh(user)
-    return user
+    return ensure_static_twin(db, user)
 
 
 def authenticate(db: Session, email: str, password: str) -> User:
@@ -45,4 +47,4 @@ def authenticate(db: Session, email: str, password: str) -> User:
         )
     if user is None or not verify_password(password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
-    return user
+    return ensure_static_twin(db, user)

@@ -308,7 +308,7 @@ function PreviewPane({ tabId }: { tabId: (typeof TABS)[number]["id"] }) {
   if (tabId === "household") {
     return (
       <div className="grid gap-3">
-        {["Priya Sharma · Owner", "Amal V R · Member · private", "Arjun V R · Member · private"].map((item) => (
+        {["Bhanu Priya · Owner", "Amal V R · Member · private", "Arjun V R · Member · private"].map((item) => (
           <div key={item} className="rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3 text-sm font-semibold text-slate-700 dark:text-zinc-200">
             {item}
           </div>

@@ -7,14 +7,23 @@ export function getAuthToken() {
   if (memoryToken) return memoryToken;
   if (typeof window === "undefined") return null;
   memoryToken = window.localStorage.getItem(TOKEN_KEY);
+  // Keep middleware cookie in sync for older sessions that only stored localStorage.
+  if (memoryToken && !document.cookie.includes(`${TOKEN_KEY}=`)) {
+    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(memoryToken)}; path=/; SameSite=Lax`;
+  }
   return memoryToken;
 }
 
 export function setAuthToken(token: string | null) {
   memoryToken = token;
   if (typeof window === "undefined") return;
-  if (token) window.localStorage.setItem(TOKEN_KEY, token);
-  else window.localStorage.removeItem(TOKEN_KEY);
+  if (token) {
+    window.localStorage.setItem(TOKEN_KEY, token);
+    document.cookie = `${TOKEN_KEY}=${encodeURIComponent(token)}; path=/; SameSite=Lax`;
+  } else {
+    window.localStorage.removeItem(TOKEN_KEY);
+    document.cookie = `${TOKEN_KEY}=; path=/; Max-Age=0; SameSite=Lax`;
+  }
 }
 
 function readError(detail: string, status: number) {
@@ -33,13 +42,15 @@ function readError(detail: string, status: number) {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getAuthToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers ?? {}),
-    },
+    headers,
     cache: "no-store",
   });
   if (!response.ok) {
@@ -48,6 +59,41 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.json() as Promise<T>;
 }
+
+export type ImportPreviewRecord = {
+  date: string | null;
+  description: string;
+  debit: string;
+  credit: string;
+  signed_amount: string;
+  warnings?: string[];
+  row_number?: number;
+  record_type?: string;
+  name?: string;
+  value?: string;
+  extra?: string;
+  category_or_type?: string;
+  icon?: string;
+  kind?: string;
+};
+
+export type ImportPreviewResponse = {
+  filename?: string;
+  status: string;
+  kind?: "statement" | "twin_pack" | string;
+  row_count: number;
+  records: ImportPreviewRecord[];
+  uncertain: unknown[];
+  notes?: string;
+};
+
+export type ImportCommitResponse = {
+  batch_id: string;
+  account_id: string;
+  inserted: number;
+  skipped: number;
+  status: string;
+};
 
 export type SessionUser = {
   id: string;
@@ -86,6 +132,17 @@ export const api = {
     return request<TransactionListResponse>(`/transactions?${params.toString()}`);
   },
   accounts: () => request<{ items: Account[] }>("/accounts"),
+  previewImport: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ImportPreviewResponse>("/imports", { method: "POST", body: form });
+  },
+  commitImport: (body: {
+    account_id?: string;
+    records: ImportPreviewRecord[];
+    filename?: string;
+    kind?: string;
+  }) => request<ImportCommitResponse>("/imports/commit", { method: "POST", body: JSON.stringify(body) }),
   catalog: () => request("/finances/catalog"),
   spending: (period = "last_month") => request(`/analytics/spending?period=${period}`),
   merchants: (period = "last_month", category?: string) =>

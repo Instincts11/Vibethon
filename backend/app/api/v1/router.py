@@ -1,6 +1,7 @@
 from datetime import date
+from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -21,6 +22,7 @@ from app.services.household import household_overview
 from app.services.intelligence import chat, generate_report
 from app.services.seed import seed_demo
 from app.services.simulations import liquidity_payload, run_scenario
+from app.services.writes import commit_import
 
 router = APIRouter()
 router.include_router(auth_router, prefix="/auth", tags=["auth"])
@@ -39,6 +41,13 @@ class ScenarioRequest(BaseModel):
 
 class ReportRequest(BaseModel):
     report_type: str = "monthly"
+
+
+class ImportCommitRequest(BaseModel):
+    account_id: str | None = None
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    filename: str | None = None
+    kind: str | None = None
 
 
 @router.get("/health")
@@ -237,9 +246,35 @@ async def imports(
     if not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV import is enabled in this stage. PDF lands next.")
     raw = (await file.read()).decode("utf-8", errors="replace")
-    parsed = parse_csv_text(raw)
+    try:
+        parsed = parse_csv_text(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     parsed["filename"] = file.filename
     parsed["user_id"] = user.id
     parsed["status"] = "preview"
-    parsed["notes"] = "Records are previewed only. Confirm is not auto-deleting uncertain rows."
+    kind = parsed.get("kind") or "statement"
+    parsed["notes"] = (
+        "Twin pack preview (goals/assets/liabilities/budgets). Commit to fill those Finances cards."
+        if kind == "twin_pack"
+        else "Statement preview ready. Commit to save ledger rows into the twin."
+    )
     return parsed
+
+
+@router.post("/imports/commit")
+def imports_commit(
+    payload: ImportCommitRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    if not payload.records:
+        raise HTTPException(status_code=400, detail="No records to commit.")
+    return commit_import(
+        db,
+        user,
+        account_id=payload.account_id,
+        records=payload.records,
+        filename=payload.filename,
+        kind=payload.kind,
+    )

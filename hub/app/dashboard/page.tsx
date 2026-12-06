@@ -35,7 +35,7 @@ export default function OverviewPage() {
   const { user } = useAuth();
   const firstName = user?.full_name.split(" ")[0] || "Priya";
   useQuery({ queryKey: ["seed"], queryFn: () => api.seed(), staleTime: Infinity });
-  const { data, isPending, isFetching, error } = useOverview("auto", range);
+  const { data, isPending, isFetching, error } = useOverview("auto", range); 
 
   const txns = useQuery({
     queryKey: ["overview-txns", data?.period.start ?? null, data?.period.end ?? null],
@@ -63,9 +63,9 @@ export default function OverviewPage() {
     () => incomeSeries.map((income, index) => (income ? ((income - (expenseSeries[index] ?? 0)) / income) * 100 : 0)),
     [incomeSeries, expenseSeries],
   );
-
+ 
   if (isPending && !data) return <p className="p-10 text-slate-500 dark:text-zinc-400">Loading your financial twin…</p>;
-  if (error && !data) {
+  if (error && !data) { 
     return (
       <div className="ft-card p-10">
         <h1 className="text-2xl font-extrabold">Overview</h1>
@@ -111,14 +111,14 @@ export default function OverviewPage() {
               Snapshot for <span className="font-semibold text-violet-700 dark:text-violet-300">{data.period.label}</span>
               {" — "}every figure below comes from your twin ledger.
             </p>
-          </div>
-          <DateRangePicker
-            label={data.period.label}
-            applied={{ start: data.period.start, end: data.period.end }}
-            busy={isFetching && Boolean(range)}
-            onSubmit={setRange}
-          />
         </div>
+        <DateRangePicker
+          label={data.period.label}
+          applied={{ start: data.period.start, end: data.period.end }}
+          busy={isFetching && Boolean(range)}
+          onSubmit={setRange}
+        />
+      </div>
 
         <div className="relative mt-5 grid gap-3 xl:grid-cols-2">
           <div className="flex flex-col rounded-[22px] bg-white/70 p-5 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
@@ -131,13 +131,13 @@ export default function OverviewPage() {
               <MetricChip label="Liabilities" value={formatCompactINR(data.kpis.total_liabilities)} tone="rose" />
               <MetricChip label="Liquid" value={formatCompactINR(data.kpis.liquid_savings)} tone="violet" />
               <MetricChip label="Runway" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo` : "n/a"} tone="amber" />
-            </div>
+      </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <Pulse label="Income vs last period" value={changeHint(data.kpis.income_change_pct) ?? "n/a"} tone="emerald" />
               <Pulse label="Expenses vs last period" value={changeHint(data.kpis.expense_change_pct) ?? "n/a"} tone="rose" />
               <Pulse label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={netFlow >= 0 ? "emerald" : "rose"} />
               <Pulse label="Savings rate" value={savings} tone="violet" />
-            </div>
+        </div>
 
             <div className="mt-3 flex flex-col gap-3 border-t border-violet-100/80 pt-4 dark:border-white/10">
               <div>
@@ -376,15 +376,15 @@ export default function OverviewPage() {
                 {savings}
               </span>
             </div>
-            <HealthRing score={data.health.score} label={data.health.label} />
+          <HealthRing score={data.health.score} label={data.health.label} />
             <ul className="mt-1 space-y-2 text-sm">
-              {data.health.flags.map((flag) => (
+            {data.health.flags.map((flag) => (
                 <li key={flag.label} className="flex items-center gap-2 text-slate-600 dark:text-zinc-300">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
-                  {flag.label}
-                </li>
-              ))}
-            </ul>
+                {flag.label}
+              </li>
+            ))}
+          </ul>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Pulse label="Flags ok" value={`${flagsOk}/${data.health.flags.length}`} tone="emerald" />
@@ -397,7 +397,7 @@ export default function OverviewPage() {
               <Pulse label="Liquid" value={formatCompactINR(data.kpis.liquid_savings)} tone="violet" />
               <Pulse label="Anomalies" value={String(data.anomalies.length)} tone={data.anomalies.length ? "rose" : "emerald"} />
               <Pulse label="Bills due" value={formatCompactINR(billTotal)} tone="rose" />
-            </div>
+        </div>
 
             <div className="mt-3 flex flex-col gap-3">
               <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
@@ -406,7 +406,7 @@ export default function OverviewPage() {
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
                     {formatCompactINR(budgetSpentTotal)} / {formatCompactINR(budgetLimitTotal || null)}
                   </span>
-                </div>
+      </div>
                 <ul className="space-y-2">
                   {budgetCategories.length === 0 ? (
                     <li className="text-[12px] text-slate-500 dark:text-zinc-400">No budgets on twin.</li>
@@ -416,18 +416,18 @@ export default function OverviewPage() {
                         <div className="flex justify-between text-[11px]">
                           <span className="truncate font-semibold text-slate-700 dark:text-zinc-200">{item.name}</span>
                           <span className="tabular-nums text-slate-500 dark:text-zinc-400">{Math.round(item.progress)}%</span>
-                        </div>
+        </div>
                         <div className="mt-1 h-1.5 rounded-full bg-violet-100 dark:bg-violet-500/15">
                           <div
                             className="h-1.5 rounded-full"
                             style={{ width: `${Math.min(item.progress, 100)}%`, background: item.color || "#7c3aed" }}
                           />
-                        </div>
+        </div>
                       </li>
                     ))
                   )}
                 </ul>
-              </div>
+      </div>
 
               {data.anomalies[0] || data.insights[0] ? (
                 <div className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-500/10">
@@ -440,7 +440,7 @@ export default function OverviewPage() {
                         {data.anomalies[0].severity}
                       </span>
                     ) : null}
-                  </div>
+          </div>
                   <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-zinc-100">
                     {data.anomalies[0]?.title ?? data.insights[0]?.title}
                   </p>
@@ -622,16 +622,16 @@ export default function OverviewPage() {
             </div>
           </div>
           <div className="mt-4 flex-1 overflow-hidden rounded-2xl border border-violet-50 dark:border-white/5">
-            <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-sm">
               <thead className="bg-violet-50/80 text-xs font-bold uppercase tracking-wide text-slate-500 dark:bg-white/5 dark:text-zinc-400">
                 <tr>
                   <th className="px-3 py-2.5">Month</th>
                   <th className="py-2.5 text-right">Income</th>
                   <th className="py-2.5 text-right">Expenses</th>
                   <th className="px-3 py-2.5 text-right">Net</th>
-                </tr>
-              </thead>
-              <tbody>
+              </tr>
+            </thead>
+            <tbody>
                 {data.cashflow_trend.map((point) => {
                   const income = Number(point.income);
                   const expenses = Number(point.expenses);
@@ -641,19 +641,19 @@ export default function OverviewPage() {
                       <td className="px-3 py-2.5 font-semibold text-slate-800 dark:text-zinc-100">{point.month}</td>
                       <td className="py-2.5 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                         {formatINR(income)}
-                      </td>
+                  </td>
                       <td className="py-2.5 text-right font-semibold tabular-nums text-rose-600 dark:text-rose-300">
                         {formatINR(expenses)}
-                      </td>
+                    </td>
                       <td className={`px-3 py-2.5 text-right font-extrabold tabular-nums ${moneyToneClass(net)}`}>
                         {formatINR(net)}
                       </td>
-                    </tr>
+                  </tr>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+            </tbody>
+          </table>
+        </div>
         </div>
 
         <div className="ft-card flex h-full flex-col p-4">
@@ -1066,9 +1066,9 @@ export default function OverviewPage() {
         <div className="space-y-3">
           <div className="ft-card p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-bold">
-                <Sparkles className="h-4 w-4 text-violet-600 dark:text-violet-400" /> AI Insights
-              </h2>
+            <h2 className="flex items-center gap-2 font-bold">
+              <Sparkles className="h-4 w-4 text-violet-600 dark:text-violet-400" /> AI Insights
+            </h2>
               <Link href="/dashboard/intelligence" className="text-xs font-semibold text-violet-600 dark:text-violet-400">
                 Ask twin →
               </Link>
@@ -1100,7 +1100,7 @@ export default function OverviewPage() {
               <p className="mt-3 text-sm text-slate-500 dark:text-zinc-400">No anomalies flagged in this period.</p>
             ) : (
               <ul className="mt-3 space-y-3">
-                {data.anomalies.map((item) => (
+            {data.anomalies.map((item) => (
                   <li key={item.id} className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-500/10">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-slate-800 dark:text-zinc-100">{item.title}</p>
@@ -1122,9 +1122,9 @@ export default function OverviewPage() {
 
           <div className="ft-card p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-bold">
-                <Shield className="h-4 w-4 text-emerald-600" /> Goals
-              </h2>
+            <h2 className="flex items-center gap-2 font-bold">
+              <Shield className="h-4 w-4 text-emerald-600" /> Goals
+            </h2>
               <Link href="/dashboard/finances" className="text-xs font-semibold text-violet-600 dark:text-violet-400">
                 Manage →
               </Link>
@@ -1135,20 +1135,20 @@ export default function OverviewPage() {
               data.goals.map((goal) => {
                 const remaining = Math.max(0, Number(goal.target_amount) - Number(goal.current_amount));
                 return (
-                  <div key={goal.id} className="mt-3">
-                    <div className="flex justify-between text-sm">
+              <div key={goal.id} className="mt-3">
+                <div className="flex justify-between text-sm">
                       <span className="font-semibold text-slate-700 dark:text-zinc-200">{goal.name}</span>
                       <span className="font-bold text-violet-700 dark:text-violet-300">{goal.progress}%</span>
-                    </div>
-                    <div className="mt-1 h-2 rounded-full bg-violet-100 dark:bg-violet-500/15">
-                      <div className="h-2 rounded-full bg-violet-600" style={{ width: `${Math.min(goal.progress, 100)}%` }} />
-                    </div>
+                </div>
+                <div className="mt-1 h-2 rounded-full bg-violet-100 dark:bg-violet-500/15">
+                  <div className="h-2 rounded-full bg-violet-600" style={{ width: `${Math.min(goal.progress, 100)}%` }} />
+                </div>
                     <div className="mt-1 flex justify-between text-[11px] text-slate-500 dark:text-zinc-400">
                       <span>
-                        {formatINR(goal.current_amount)} of {formatINR(goal.target_amount)}
+                  {formatINR(goal.current_amount)} of {formatINR(goal.target_amount)}
                       </span>
                       <span>{formatINR(remaining)} left</span>
-                    </div>
+              </div>
                   </div>
                 );
               })
@@ -1318,8 +1318,8 @@ export default function OverviewPage() {
               How this twin works
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-zinc-300 sm:text-lg">
-              Overview never invents balances. Income, expenses, runway, and category shares are computed from your ledger for{" "}
-              <span className="font-bold text-violet-700 dark:text-violet-300">{data.period.label}</span>.
+            Overview never invents balances. Income, expenses, runway, and category shares are computed from your ledger for{" "}
+            <span className="font-bold text-violet-700 dark:text-violet-300">{data.period.label}</span>.
               Every card on this page reads the same twin snapshot — no marketing placeholders.
             </p>
           </div>
@@ -1383,7 +1383,7 @@ export default function OverviewPage() {
               {data.data_limitations.map((item) => (
                 <li key={item} className="rounded-xl bg-white/70 px-3 py-2.5 dark:bg-black/20">
                   • {item}
-                </li>
+            </li>
               ))}
             </ul>
           </div>
@@ -1491,9 +1491,9 @@ function BillsList({ bills }: { bills: OverviewResponse["upcoming_bills"] }) {
             </div>
           </div>
           <span className="text-sm font-extrabold tabular-nums text-rose-600 dark:text-rose-300">{formatINR(bill.expected_amount)}</span>
-        </li>
+            </li>
       ))}
-    </ul>
+          </ul>
   );
 }
 
@@ -1550,8 +1550,8 @@ function AnomaliesList({ anomalies }: { anomalies: OverviewResponse["anomalies"]
             <p className="mt-2 text-sm font-extrabold tabular-nums text-rose-600 dark:text-rose-300">{formatINR(item.actual_amount)}</p>
           ) : null}
         </li>
-      ))}
-    </ul>
+                ))}
+              </ul>
   );
 }
 
@@ -1584,7 +1584,7 @@ function SummaryTile({
         <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/70 text-violet-600 dark:bg-white/5 dark:text-violet-400">
           <Icon className="h-4 w-4" />
         </span>
-      </div>
+            </div>
       <p className="mt-2 text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-zinc-50">{value}</p>
       <p className="mt-1 truncate text-xs font-medium text-slate-500 dark:text-zinc-400">{hint}</p>
     </Link>
@@ -1698,14 +1698,14 @@ function MiniStat({
         <p className="mt-1 text-sm font-semibold" style={{ color }}>
           {hint}
         </p>
-      ) : null}
+          ) : null}
       {details.length ? (
         <dl className="mt-3 grid grid-cols-2 gap-2">
           {details.map((item) => (
             <div key={item.label} className="rounded-xl bg-violet-50/80 px-2.5 py-2 dark:bg-white/5">
               <dt className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">{item.label}</dt>
               <dd className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-800 dark:text-zinc-100">{item.value}</dd>
-            </div>
+      </div>
           ))}
         </dl>
       ) : null}
@@ -1736,7 +1736,7 @@ function Stat({ label, value }: { label: string; value: string }) {
     ? "text-rose-600 dark:text-rose-300"
     : /asset|liquid|runway|savings/i.test(label)
       ? "text-emerald-600 dark:text-emerald-300"
-      : moneyToneClass(value);
+    : moneyToneClass(value);
   return (
     <div className="rounded-2xl bg-violet-50 p-3 dark:bg-white/5">
       <dt className="text-[11px] text-slate-500 dark:text-zinc-400">{label}</dt>
