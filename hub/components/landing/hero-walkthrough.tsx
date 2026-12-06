@@ -75,7 +75,7 @@ export function HeroWalkthrough() {
               <div className="flex items-center justify-between">
                 <p className="text-[12px] font-bold text-slate-800 dark:text-zinc-100">Cash Flow Trend</p>
                 <div className="flex items-center gap-3 text-[9px] text-slate-500 dark:text-zinc-400">
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-violet-400" /> Income</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-400" /> Income</span>
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-300" /> Expenses</span>
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function HeroWalkthrough() {
                 <div className="flex flex-1 items-end justify-between gap-2">
                   {BARS.map((bar) => (
                     <div key={bar.month} className="flex h-full flex-1 flex-col items-center justify-end">
-                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-violet-400" style={{ height: `${bar.height}%` }} />
+                      <span className="hero-tour-bar w-[70%] max-w-9 origin-bottom rounded-md bg-emerald-400" style={{ height: `${bar.height}%` }} />
                       <span className="mt-1.5 text-[9px] text-slate-400 dark:text-zinc-500">{bar.month}</span>
                     </div>
                   ))}
@@ -102,19 +102,19 @@ export function HeroWalkthrough() {
               <p className="text-[12px] font-bold text-slate-800 dark:text-zinc-100">Financial Health</p>
               <div className="mt-2 flex items-center gap-3">
                 <svg viewBox="0 0 96 96" className="h-[116px] w-[116px] shrink-0">
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#ede9fe" strokeWidth="9" />
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#8b5cf6" strokeWidth="9" strokeLinecap="round" className="hero-tour-ring-lg" />
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#e8f9ee" strokeWidth="9" />
+                  <circle cx="48" cy="48" r="34" fill="none" stroke="#22c55e" strokeWidth="9" strokeLinecap="round" className="hero-tour-ring-lg" />
                   <text x="48" y="46" textAnchor="middle" className="fill-slate-900 dark:fill-zinc-50" style={{ fontSize: "18px", fontWeight: 800 }}>
                     85
                   </text>
-                  <text x="48" y="62" textAnchor="middle" className="fill-violet-600" style={{ fontSize: "9px", fontWeight: 700 }}>
+                  <text x="48" y="62" textAnchor="middle" className="fill-emerald-600" style={{ fontSize: "9px", fontWeight: 700 }}>
                     Excellent
                   </text>
                 </svg>
                 <ul className="space-y-2 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                   {["Positive Cash Flow", "Emergency Fund", "On Track Goals"].map((item) => (
                     <li key={item} className="flex items-center gap-2">
-                      <span className="grid h-4 w-4 place-items-center rounded-full bg-violet-50 text-violet-500 dark:bg-violet-500/10">
+                      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-50 text-emerald-500 dark:bg-emerald-500/10">
                         <Check className="h-3 w-3" strokeWidth={3} />
                       </span>
                       {item}

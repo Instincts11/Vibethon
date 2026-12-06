@@ -10,6 +10,7 @@ import {
   Download,
   FileText,
   MessageCircle,
+  PiggyBank,
   RefreshCw,
   Share2,
   ShoppingBag,
@@ -19,6 +20,7 @@ import {
   UserRound,
   Utensils,
   BarChart3,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -681,6 +683,15 @@ function UserBubble({ text, at }: { text: string; at: string }) {
   );
 }
 
+function insightIcon(item: { kind?: string; title?: string }): LucideIcon {
+  const key = `${item.kind ?? ""} ${item.title ?? ""}`.toLowerCase();
+  if (key.includes("spend") || key.includes("spending")) return TrendingUp;
+  if (key.includes("bill") || key.includes("recurring")) return CalendarClock;
+  if (key.includes("unusual") || key.includes("anomal")) return AlertTriangle;
+  if (key.includes("saving") || key.includes("surplus") || key.includes("suggestion")) return PiggyBank;
+  return Sparkles;
+}
+
 const METRIC_PASTELS = {
   violet: "bg-violet-50 border border-violet-200 dark:bg-violet-500/10 dark:border-violet-500/20",
   indigo: "bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20",
@@ -906,15 +917,18 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
       <section className="ft-card p-5">
         <h2 className="font-bold">AI reading</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {(data.insights.length ? data.insights : [{ title: "No insight yet", body: "Ask the assistant for a deeper category reading.", kind: "info" }]).slice(0, 4).map((item) => (
-            <div key={item.title} className="rounded-2xl bg-violet-50 p-4 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
-              <p className="flex items-center gap-2 text-sm font-bold">
-                <Sparkles className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                {item.title}
-              </p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300">{item.body}</p>
-            </div>
-          ))}
+          {(data.insights.length ? data.insights : [{ title: "No insight yet", body: "Ask the assistant for a deeper category reading.", kind: "info" }]).slice(0, 4).map((item) => {
+            const Icon = insightIcon(item);
+            return (
+              <div key={item.title} className="rounded-2xl bg-violet-50 p-4 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <Icon className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                  {item.title}
+                </p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300">{item.body}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
