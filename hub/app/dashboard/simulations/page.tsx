@@ -9,7 +9,7 @@ import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ForecastResponse, type ScenarioResponse } from "@/lib/api";
 import { formatINR } from "@/lib/money";
-import { SIMULATION_TABS } from "@/lib/nav";
+import { SIMULATION_TAB_MOBILE, SIMULATION_TABS } from "@/lib/nav";
 
 const SCENARIOS = [
   { id: "salary_delay", label: "Salary Delayed", body: "Shift the next paycheck by 15–45 days and watch liquid runway." },
@@ -37,7 +37,7 @@ export default function SimulationsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="ft-sim-header flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">Simulations</h1>
           <p className="text-slate-500 dark:text-zinc-400">
@@ -48,7 +48,12 @@ export default function SimulationsPage() {
           + Create Scenario
         </button>
       </div>
-      <WorkspaceTabs tabs={SIMULATION_TABS} value={tab} onChange={(value) => setTab(value as (typeof SIMULATION_TABS)[number])} />
+      <WorkspaceTabs
+        tabs={SIMULATION_TABS}
+        value={tab}
+        onChange={(value) => setTab(value as (typeof SIMULATION_TABS)[number])}
+        mobileLabels={SIMULATION_TAB_MOBILE}
+      />
       {data ? (
         <>
           <ProvenanceBanner provenance={data.overview.provenance} limitations={data.assumptions} />
@@ -116,15 +121,15 @@ function LiquidityLab({
             ? "Cash Flow Forecast projects balances forward from twin inflows and outflows."
             : "LiquidityOS is the home base for runway, projection, and scenario impact."}
       </p>
-      <div className="grid gap-4 xl:grid-cols-[1.4fr_.8fr]">
-        <div className="space-y-4">
+      <div className="ft-sim-lab grid gap-4 xl:grid-cols-[1.4fr_.8fr]">
+        <div className="ft-sim-chart-col space-y-4">
           <section className="ft-card p-5">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-violet-600 dark:text-violet-400" />
               <h2 className="font-bold">Cash flow projection</h2>
             </div>
             <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Solid line is the active plan or last scenario. Dashed line is the baseline when a scenario has been run.</p>
-            <div className="mt-2 h-72">
+            <div className="ft-sim-chart mt-2 h-72">
               <ResponsiveContainer>
                 <LineChart data={chart}>
                   <XAxis dataKey="month" />
@@ -187,7 +192,7 @@ function LiquidityLab({
             </ul>
           </section>
         </div>
-        <section className="ft-card p-5">
+        <section className="ft-sim-controls ft-card p-5">
           <div className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             <h2 className="font-bold">Run a what-if scenario</h2>

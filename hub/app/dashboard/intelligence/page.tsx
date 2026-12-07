@@ -32,7 +32,8 @@ import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api, type ChatResponse, type ForecastResponse, type OverviewResponse } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/money";
-import { INTELLIGENCE_TABS } from "@/lib/nav";
+import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import { INTELLIGENCE_TAB_MOBILE, INTELLIGENCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -138,28 +139,12 @@ export default function IntelligencePage() {
         </div>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-violet-100 dark:border-white/10">
-        {TABS.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.label;
-          return (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => setTab(item.label)}
-              className={cn(
-                "inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold transition",
-                active
-                  ? "border-violet-600 text-violet-700 dark:border-violet-400 dark:text-violet-300"
-                  : "border-transparent text-slate-500 hover:text-violet-700 dark:text-zinc-400 dark:hover:text-violet-300",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      <WorkspaceTabs
+        tabs={TABS}
+        value={tab}
+        onChange={(value) => setTab(value as (typeof INTELLIGENCE_TABS)[number])}
+        mobileLabels={INTELLIGENCE_TAB_MOBILE}
+      />
 
       {data ? <ProvenanceBanner provenance={data.provenance} limitations={data.data_limitations} /> : null}
 
@@ -226,8 +211,8 @@ function AssistantView({
   }, [messages, pending]);
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.35fr)_minmax(240px,0.72fr)]">
-      <section className="ft-card flex h-[34rem] max-h-[34rem] min-h-0 flex-col overflow-hidden p-4 xl:row-start-1">
+    <div className="ft-assistant-grid grid items-start gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.35fr)_minmax(240px,0.72fr)]">
+      <section className="ft-assistant-chat ft-card flex h-[34rem] max-h-[34rem] min-h-0 flex-col overflow-hidden p-4 xl:row-start-1">
         <div className="flex shrink-0 items-center gap-3">
           <RobotIcon />
           <div>

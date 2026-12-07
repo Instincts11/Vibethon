@@ -115,8 +115,8 @@ export function InActionSection() {
       <section id="how" className="ft-section-soft py-4 pb-16">
         <div className="mx-auto w-full max-w-screen-2xl px-6">
         <h2 className="text-center text-4xl font-extrabold text-slate-900 dark:text-zinc-50">See FinTwin AI in Action</h2>
-        <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-[200px_minmax(0,1fr)]">
-          <div className="space-y-2">
+        <div className="ft-in-action-grid mt-10 grid items-stretch gap-5 lg:grid-cols-[200px_minmax(0,1fr)]">
+          <div className="ft-in-action-tabs space-y-2">
             {TABS.map((item) => {
               const Icon = item.icon;
               const active = item.id === tabId;
@@ -133,7 +133,7 @@ export function InActionSection() {
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
@@ -171,7 +171,7 @@ export function InActionSection() {
           <div className="absolute inset-0 bg-gradient-to-r from-violet-950/20 via-violet-900/35 to-violet-950/70 dark:from-[#08090a]/40 dark:via-violet-950/45 dark:to-[#08090a]/75" />
           <div className="relative grid min-h-[280px] items-center gap-8 px-7 py-10 md:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.9fr)] lg:py-11 lg:pl-[26%] lg:pr-10">
             <div className="max-w-xl">
-              <h2 className="text-[1.85rem] font-extrabold leading-[1.15] tracking-tight drop-shadow-sm md:text-[2.15rem]">
+              <h2 className="text-[1.85rem] font-extrabold leading-[1.15] tracking-tight drop-shadow-sm md:text-[2.03rem]">
                 Ask, Plan, Simulate, and Grow with Your AI Financial Partner
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-violet-100">

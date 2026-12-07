@@ -340,6 +340,13 @@ html:not(.dark) .ft-violet-surface .ft-stat {
    applied inline from --hero-zoom. Below 1440px it uses the 1280px value
    because the whole page is already scaled to a 1280px layout there. */
 .hero-tour { --hero-zoom: 0.86; }
+@media (min-width: 681px) {
+  .hero-tour {
+    width: 640px;
+    max-width: none;
+    margin-inline: 0;
+  }
+}
 @media (min-width: 1440px) {
   .hero-tour { --hero-zoom: 1; }
 }
@@ -840,25 +847,805 @@ html[data-fit] .min-h-screen {
     word-break: normal;
   }
 
-  /* Finances ledger table: denser rows, smaller description/amounts. */
+  /* Ledger / transactions: smaller description text so rows stay compact. */
+  .ft-app .ft-ledger-table,
+  .ft-app table.min-w-\[720px\],
   .ft-app table.min-w-\[760px\] {
-    font-size: 0.72rem;
-  }
-  .ft-app table.min-w-\[760px\] th {
-    font-size: 0.62rem;
-  }
-  .ft-app table.min-w-\[760px\] td {
-    padding-block: 0.4rem;
-  }
-  .ft-app table.min-w-\[760px\] td.font-medium {
     font-size: 0.68rem;
-    line-height: 1.25;
   }
+  .ft-app .ft-ledger-table th,
+  .ft-app table.min-w-\[720px\] th,
+  .ft-app table.min-w-\[760px\] th {
+    font-size: 0.58rem;
+  }
+  .ft-app .ft-ledger-table td,
+  .ft-app table.min-w-\[720px\] td,
+  .ft-app table.min-w-\[760px\] td {
+    padding-block: 0.35rem;
+  }
+  .ft-app .ft-ledger-desc,
+  .ft-app .ft-ledger-table td.font-medium,
+  .ft-app table.min-w-\[760px\] td.font-medium {
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+  .ft-app .ft-ledger-desc .block:first-child {
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+  .ft-app .ft-ledger-desc .text-\[11px\] {
+    font-size: 9px !important;
+  }
+  .ft-app .ft-ledger-table .tabular-nums,
+  .ft-app table.min-w-\[720px\] .tabular-nums,
   .ft-app table.min-w-\[760px\] .tabular-nums {
-    font-size: 0.78rem !important;
-    line-height: 1.1rem !important;
+    font-size: 0.72rem !important;
+    line-height: 1.05rem !important;
   }
 
   #money-board .rounded-xl.px-3 { padding-inline: 0.875rem; }
   #money-board .rounded-xl.py-2 { padding-block: 0.625rem; }
+
+  /* Audience cards: landscape tiles (avatar | copy), all four fit the screen. */
+  #use-cases > div {
+    padding-inline: 0.65rem;
+    overflow-x: clip;
+  }
+  #use-cases .ft-audience-row {
+    display: grid !important;
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    gap: 0.5rem !important;
+    overflow: hidden;
+  }
+  #use-cases .ft-audience-card.ft-card,
+  #use-cases .ft-audience-card {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+    min-height: 7.25rem !important;
+    height: auto !important;
+    max-height: none;
+    padding: 1rem 0.95rem !important;
+    overflow: hidden;
+  }
+  #use-cases .ft-audience-avatar {
+    width: 5rem !important;
+    height: 5rem !important;
+    min-width: 5rem !important;
+    flex-shrink: 0 !important;
+  }
+  #use-cases .ft-audience-avatar > span {
+    height: 135%;
+    width: 135%;
+  }
+  #use-cases .ft-audience-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  #use-cases .ft-audience-copy h3 {
+    font-size: 1.12rem;
+    line-height: 1.2;
+  }
+  #use-cases .ft-audience-copy p {
+    margin-top: 0.35rem;
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  /* Dashboard ≤900: clear left/right margins + roomier page spacing. */
+  .ft-app main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 1rem !important;
+    padding-block: 1.5rem !important;
+    box-sizing: border-box;
+  }
+  .ft-app header > div,
+  .ft-app footer [class*="max-w-screen"] {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 1rem !important;
+    box-sizing: border-box;
+  }
+  .ft-app main > *,
+  .ft-app main .ft-card,
+  .ft-app main .ft-app-panel,
+  .ft-app main .ft-stat,
+  .ft-app main .ft-finances-tabs-bar,
+  .ft-app main .ft-finances-tabs-bar > div {
+    max-width: 100%;
+  }
+  .ft-app main .space-y-3 > :not(:last-child) { margin-block-end: 0.85rem; }
+  .ft-app main .space-y-4 > :not(:last-child) { margin-block-end: 1.1rem; }
+  .ft-app main .space-y-5 > :not(:last-child) { margin-block-end: 1.35rem; }
+  .ft-app main .grid.gap-3 { gap: 0.85rem; }
+  .ft-app main .grid.gap-4 { gap: 1.1rem; }
+  .ft-app main .grid.gap-5 { gap: 1.25rem; }
+
+  /* Finances ≤900: actions far right; full-width tab card, tabs start left, purple active. */
+  .ft-finances-header {
+    display: flex !important;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .ft-finances-actions {
+    display: flex !important;
+    width: auto;
+    max-width: 100%;
+    margin-left: auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ft-finances-tabs-bar {
+    display: flex !important;
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+    overflow: visible !important;
+  }
+  .ft-finances-tabs-bar > div {
+    display: flex !important;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    background: #ffffff !important;
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.06) !important;
+    border: 0 !important;
+    border-radius: 1rem !important;
+    padding: 0.375rem !important;
+    outline: 1px solid #ede9fe !important; /* ring-violet-100 */
+  }
+  .dark .ft-finances-tabs-bar > div {
+    background: #111113 !important;
+    outline-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+  }
+  .ft-finances-tabs-bar button {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    align-items: center;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    padding: 0.6rem 0.85rem;
+    gap: 0.35rem;
+    color: var(--ft-muted);
+  }
+  /* Active tab (Transactions by default) stays purple. */
+  .ft-finances-tabs-bar button[class*="bg-violet-600"] {
+    background-color: #7c3aed !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.28);
+  }
+  .ft-finances-tabs-bar button svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+}
+
+/* Outside mobile: never show the hamburger / drawer chrome. */
+html:not([data-mobile]) .ft-mobile-menu-trigger,
+html:not([data-mobile]) .ft-mobile-drawer {
+  display: none !important;
+}
+
+/* ─── Mobile (≤680px): native, stacked, award-quality layout ────────────────
+   Fake Tailwind sm–xl (1–4px) would keep desktop multi-col utilities “on”.
+   Everything below is a deliberate phone UI: one column, 20px gutters,
+   list-style cards, full-width CTAs, no fit-zoom. */
+@media (max-width: 680px) {
+  html {
+    font-size: 16px !important;
+    zoom: normal !important;
+    overflow-x: clip !important;
+    max-width: 100% !important;
+  }
+  body,
+  .ft-app {
+    overflow-x: clip !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html[data-mobile] {
+    --ft-zoom: 1;
+  }
+
+  html[data-mobile] .ft-desktop-nav,
+  html[data-mobile] .ft-desktop-search,
+  html[data-mobile] .ft-desktop-theme {
+    display: none !important;
+  }
+  html[data-mobile] .ft-mobile-menu-trigger {
+    display: inline-flex !important;
+  }
+
+  /* ── Rhythm: 20px gutters, calm section spacing ── */
+  .ft-app main,
+  .ft-app header,
+  .ft-app footer,
+  .ft-app section {
+    max-width: 100% !important;
+    overflow-x: clip;
+  }
+  .ft-app main {
+    width: 100% !important;
+    padding-inline: 1.25rem !important;
+    padding-block: 1.15rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app header > div,
+  .ft-app footer [class*="max-w-screen"],
+  .ft-app .mx-auto[class*="max-w-screen"],
+  .ft-app section > div {
+    padding-inline: 1.25rem !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+  .ft-app main > *,
+  .ft-app section > *,
+  .ft-app .ft-card,
+  .ft-app .ft-stat,
+  .ft-app .ft-app-panel {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app .min-w-0,
+  .hero-tour,
+  .hero-tour-card,
+  .ft-hero-layout,
+  .ft-hero-copy {
+    min-width: 0 !important;
+  }
+
+  /* ── Header ── */
+  .ft-desktop-nav,
+  .ft-desktop-search,
+  .ft-desktop-theme {
+    display: none !important;
+  }
+  .ft-mobile-menu-trigger {
+    display: inline-flex !important;
+    margin-left: auto !important;
+    order: 99;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .ft-header-profile,
+  .ft-header-actions > .ft-header-profile {
+    display: none !important;
+  }
+  .ft-header-bar,
+  .ft-app header > div {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: none !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem;
+    padding-block: 0.75rem !important;
+    padding-inline: 1.25rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-header-actions {
+    display: flex !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    align-items: center;
+    justify-content: flex-end !important;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+  }
+
+  /* ── Default: single-column stacks (standard phone) ── */
+  .ft-app main .grid,
+  .ft-app section .grid,
+  .ft-app footer .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.85rem !important;
+    align-items: stretch !important;
+  }
+  .ft-app .ft-card,
+  .ft-app .ft-stat {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Compact KPI / stats: keep a clean 2×2 */
+  .ft-band .grid,
+  .ft-app main .ft-card .grid.grid-cols-2,
+  .ft-app main .ft-card .grid.grid-cols-3,
+  .ft-app main .grid[class*="sm:grid-cols-3"],
+  .hero-tour .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+  .ft-app main .ft-card .grid.grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Type */
+  .ft-app h1 {
+    font-size: clamp(1.85rem, 7.2vw, 2.15rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .ft-app h2,
+  .ft-app .text-4xl,
+  .ft-app .text-3xl {
+    font-size: clamp(1.45rem, 5.5vw, 1.75rem) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.015em !important;
+  }
+  .ft-app .text-2xl {
+    font-size: 1.2rem !important;
+    line-height: 1.3 !important;
+  }
+  .ft-app section > div > p,
+  .ft-app section > div > .mx-auto {
+    font-size: 0.95rem !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Touch targets */
+  .ft-app button,
+  .ft-app a.rounded-full,
+  .ft-app .ft-finances-actions button,
+  .ft-app .ft-finances-actions a {
+    min-height: 2.75rem;
+  }
+
+  /* ═══════════ LANDING HERO ═══════════ */
+  .ft-hero {
+    min-height: auto !important;
+    overflow-x: clip !important;
+  }
+  .ft-hero-layout,
+  .ft-hero > .ft-hero-layout,
+  .ft-hero > .relative {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    gap: 1.5rem !important;
+    padding-inline: 1.25rem !important;
+    padding-block: 1.25rem 1.75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .ft-hero-copy {
+    order: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  .ft-hero .ft-chip {
+    font-size: 0.72rem !important;
+    padding: 0.35rem 0.7rem !important;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ft-hero h1 {
+    font-size: clamp(2rem, 8vw, 2.35rem) !important;
+    line-height: 1.08 !important;
+    margin-top: 1rem !important;
+  }
+  .ft-hero h1 .sm\:whitespace-nowrap,
+  .ft-hero h1 span {
+    white-space: normal !important;
+    display: inline !important;
+  }
+  .ft-hero h1 span.block {
+    display: inline !important;
+  }
+  .ft-hero h1 span.block::after {
+    content: " ";
+  }
+  .ft-hero-copy > p {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+    margin-top: 0.85rem !important;
+  }
+  .ft-hero-points {
+    margin-top: 1rem !important;
+  }
+  .ft-hero-points li:nth-child(n + 4) {
+    display: none !important;
+  }
+  .ft-hero-ctas {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+    margin-top: 1.25rem !important;
+  }
+  .ft-hero-ctas > a {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  .hero-tour {
+    order: 1;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    perspective: none !important;
+    overflow: hidden !important;
+    zoom: 1 !important;
+    --hero-zoom: 1 !important;
+  }
+  .hero-tour-card,
+  .hero-frame-card {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0.75rem !important;
+    border-radius: 1.35rem !important;
+  }
+  .hero-frame {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    perspective: none !important;
+    overflow: hidden !important;
+  }
+  .ft-hero-mock-nav {
+    display: none !important;
+  }
+  .hero-hotspot {
+    position: static !important;
+    max-width: 100% !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+  }
+
+  /* ═══════════ STATS BAND ═══════════ */
+  .ft-band {
+    padding-block: 1.35rem !important;
+  }
+  .ft-band .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 1rem 0.75rem !important;
+    text-align: center;
+  }
+  .ft-band .grid > div {
+    padding: 0.35rem 0.25rem;
+  }
+  .ft-band .text-2xl {
+    font-size: 1.35rem !important;
+  }
+
+  /* ═══════════ FEATURES: list rows ═══════════ */
+  #features {
+    padding-block: 3rem !important;
+  }
+  #features > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 1.25rem !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+  #features > div > h2,
+  #features > div > p {
+    text-align: center !important;
+  }
+  #features .ft-features-row {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    margin-top: 1.5rem !important;
+  }
+  #features .ft-features-row > .ft-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 0.9rem !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 1.05rem 1.1rem !important;
+    box-sizing: border-box !important;
+  }
+  #features .ft-features-row > .ft-card svg {
+    width: 1.65rem !important;
+    height: 1.65rem !important;
+    flex-shrink: 0 !important;
+    margin-top: 0.1rem;
+  }
+  #features .ft-feature-copy {
+    margin-top: 0 !important;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  #features .ft-feature-copy h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+  }
+  #features .ft-feature-copy p {
+    margin-top: 0.3rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* ═══════════ AUDIENCE: horizontal rows ═══════════ */
+  #use-cases {
+    padding-block: 3rem !important;
+  }
+  #use-cases > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 1.25rem !important;
+    box-sizing: border-box !important;
+  }
+  #use-cases .ft-audience-row {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    margin-top: 1.35rem !important;
+  }
+  #use-cases .ft-audience-card.ft-card,
+  #use-cases .ft-audience-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: left !important;
+    gap: 0.95rem !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 1rem 1.1rem !important;
+    box-sizing: border-box !important;
+  }
+  #use-cases .ft-audience-avatar {
+    width: 4.25rem !important;
+    height: 4.25rem !important;
+    min-width: 4.25rem !important;
+    flex-shrink: 0 !important;
+  }
+  #use-cases .ft-audience-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  #use-cases .ft-audience-copy h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.25 !important;
+  }
+  #use-cases .ft-audience-copy p {
+    margin-top: 0.3rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* ═══════════ IN ACTION ═══════════ */
+  #how {
+    padding-block: 2.5rem 3rem !important;
+  }
+  #how .ft-in-action-grid,
+  #how .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.85rem !important;
+  }
+  #how .ft-in-action-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 0.5rem !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.2rem;
+    margin: 0 -0.15rem;
+    padding-inline: 0.15rem;
+  }
+  #how .ft-in-action-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  #how .ft-in-action-tabs > button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none;
+    white-space: nowrap;
+    padding: 0.7rem 0.95rem !important;
+    border-radius: 999px !important;
+  }
+
+  /* Get started / FAQ */
+  #get-started {
+    padding-bottom: 2.5rem !important;
+  }
+  #get-started .ft-section-deep {
+    padding: 1.25rem !important;
+    border-radius: 1.35rem !important;
+  }
+  #get-started .ft-section-deep .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Footer */
+  .ft-app footer .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.75rem !important;
+  }
+  .ft-app footer {
+    padding-inline: 0 !important;
+  }
+
+  /* Auth */
+  .grid.min-h-screen {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .grid.min-h-screen > aside {
+    display: none !important;
+  }
+  .grid.min-h-screen > section {
+    order: 0 !important;
+    padding-inline: 1.25rem !important;
+  }
+  .ft-auth-form {
+    padding-inline: 1rem !important;
+    padding-block: 1.25rem !important;
+  }
+  .ft-auth-title {
+    font-size: 1.85rem !important;
+  }
+  .ft-auth-form .py-8 {
+    padding-block: 1.25rem !important;
+  }
+
+  /* ═══════════ DASHBOARD ═══════════ */
+  .ft-app main .space-y-3 > :not(:last-child) { margin-block-end: 0.75rem; }
+  .ft-app main .space-y-4 > :not(:last-child) { margin-block-end: 1rem; }
+  .ft-app main .space-y-5 > :not(:last-child) { margin-block-end: 1.15rem; }
+
+  .ft-finances-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+  .ft-finances-actions {
+    width: 100% !important;
+    margin-left: 0 !important;
+    justify-content: stretch !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .ft-finances-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ft-finances-tabs-bar > div,
+  .ft-app main div.flex.gap-1.overflow-x-auto {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.35rem !important;
+  }
+  .ft-finances-tabs-bar > div::-webkit-scrollbar,
+  .ft-app main div.flex.gap-1.overflow-x-auto::-webkit-scrollbar {
+    display: none;
+  }
+  .ft-finances-tabs-bar button,
+  .ft-app main div.flex.gap-1.overflow-x-auto button {
+    font-size: 0.8rem !important;
+    padding: 0.55rem 0.75rem !important;
+  }
+
+  .ft-app main .overflow-x-auto,
+  .ft-app main table {
+    max-width: 100%;
+  }
+  .ft-app main .ft-card {
+    overflow-x: clip;
+  }
+  .ft-app main .ft-card .overflow-x-auto {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .ft-mobile-txn-list { display: block !important; }
+  .ft-desktop-ledger { display: none !important; }
+  .ft-ledger-mobile-select { display: block !important; }
+  .ft-ledger-tab-chip,
+  .ft-ledger-filters { display: none !important; }
+  .ft-ledger-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .ft-ledger-toolbar label.ml-auto {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
+  .ft-assistant-grid > .ft-assistant-chat {
+    order: -1;
+    height: min(28rem, 70vh) !important;
+    max-height: min(28rem, 70vh) !important;
+  }
+
+  .ft-sim-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .ft-sim-header button { width: 100%; }
+  .ft-sim-lab {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .ft-sim-controls { order: -1; }
+  .ft-sim-chart { height: 14rem !important; }
+
+  .ft-workspace-tabs { width: 100%; }
+  .ft-workspace-tabs-select select {
+    background-image: linear-gradient(45deg, transparent 50%, #7c3aed 50%),
+      linear-gradient(135deg, #7c3aed 50%, transparent 50%);
+    background-position: calc(100% - 1.15rem) calc(50% - 0.15rem), calc(100% - 0.85rem) calc(50% - 0.15rem);
+    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    padding-right: 2.25rem;
+  }
+}
+
+/* Large phones / small tablets: optional 2-up for feature list only if roomy */
+@media (min-width: 560px) and (max-width: 680px) {
+  #features .ft-features-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+  #features .ft-features-row > .ft-card {
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+  #features .ft-feature-copy {
+    margin-top: 0.65rem !important;
+  }
+  #use-cases .ft-audience-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+  #use-cases .ft-audience-card {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
 }

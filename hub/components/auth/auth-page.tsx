@@ -10,8 +10,8 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
 
   return (
     <div className={`ft-app ${signup ? "bg-[var(--ft-auth-alt)]" : "bg-[var(--ft-auth)]"}`}>
-      <div className="grid min-h-screen lg:grid-cols-2">
-        <section className={`relative flex flex-col px-5 py-8 sm:px-10 lg:px-16 ${signup ? "lg:order-last" : ""}`}>
+      <div className="ft-auth-grid grid min-h-screen lg:grid-cols-2">
+        <section className={`ft-auth-form relative flex flex-col px-5 py-8 sm:px-10 lg:px-16 ${signup ? "lg:order-last" : ""}`}>
           <div className="flex items-center justify-between gap-3">
             <Logo />
             <ThemeToggle />
@@ -20,7 +20,7 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
             <p className={`text-sm font-semibold ${signup ? "text-fuchsia-700 dark:text-fuchsia-300" : "text-violet-600 dark:text-violet-300"}`}>
               {signup ? "New account" : "Welcome back"}
             </p>
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">
+            <h1 className="ft-auth-title mt-2 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">
               {signup ? "Sign up" : "Sign in"}
             </h1>
             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-zinc-400">

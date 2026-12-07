@@ -38,8 +38,8 @@ export default function HomePage() {
           <img src="/hero-dark-aurora.svg?v=5" alt="" className="ft-hero-dark" />
           <div className="ft-hero-scrim" />
         </div>
-        <div className="relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-x-clip px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-10 lg:pr-12 xl:pr-16">
-        <div className="min-w-0 lg:pl-6 xl:pl-10">
+        <div className="ft-hero-layout relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-x-clip px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-10 lg:pr-12 xl:pr-16">
+        <div className="ft-hero-copy min-w-0 lg:pl-6 xl:pl-10">
           <span className="ft-chip inline-flex items-center gap-2">✦ AI-Powered Financial Intelligence</span>
           <h1 className="mt-5 max-w-3xl text-[2.63rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-zinc-50 sm:text-5xl xl:text-5xl">
             <span className="block sm:whitespace-nowrap">Your AI Financial Twin</span>
@@ -49,7 +49,7 @@ export default function HomePage() {
           <p className="mt-5 max-w-xl text-lg text-slate-500 dark:text-zinc-400">
             Understand your money, analyze your spending, predict your future, and explore “what-if” scenarios — all in natural language with AI.
           </p>
-          <ul className="mt-6 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
+          <ul className="ft-hero-points mt-6 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
             {[
               "Track and analyze all your finances",
               "Get AI-powered insights and alerts",
@@ -63,7 +63,7 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="ft-hero-ctas mt-8 flex flex-wrap gap-3">
             <Link href="/register" className="rounded-full bg-violet-600 px-6 py-3 font-semibold !text-white dark:bg-white dark:!text-black dark:hover:bg-zinc-200">
               Get Started Free →
             </Link>
@@ -104,8 +104,10 @@ export default function HomePage() {
           {features.map((feature) => (
             <div key={feature.title} className="ft-card flex h-full min-w-0 flex-col overflow-hidden px-3.5 py-3.5 text-left">
               <feature.icon className="h-8 w-8 shrink-0 text-violet-600 dark:text-violet-400" />
-              <h3 className="mt-3 w-full text-lg font-bold leading-tight">{feature.title}</h3>
-              <p className="mt-2 w-full flex-1 text-sm leading-6 text-slate-500 dark:text-zinc-400">{feature.body}</p>
+              <div className="ft-feature-copy mt-3 min-w-0 flex-1">
+                <h3 className="w-full text-lg font-bold leading-tight">{feature.title}</h3>
+                <p className="mt-2 w-full text-sm leading-6 text-slate-500 dark:text-zinc-400">{feature.body}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -122,7 +124,7 @@ export default function HomePage() {
         <p className="mx-auto mt-3 max-w-2xl text-center text-slate-500 dark:text-zinc-400">
           Whether you&apos;re an individual, a family, or a young professional, FinTwin AI adapts to your financial life.
         </p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="ft-audience-row mt-10 grid grid-cols-4 gap-5">
           {(
             [
               ["/audience/professional.jpg", "Professionals", "Understand your spending, build savings, and plan bigger goals."],
@@ -131,8 +133,8 @@ export default function HomePage() {
               ["/audience/student.jpg", "Students", "Build good money habits, track spending, and plan for your future."],
             ] as const
           ).map(([src, title, body]) => (
-            <div key={title} className="ft-card flex min-h-[140px] items-center gap-5 p-6 xl:max-2xl:gap-4 xl:max-2xl:p-5">
-              <div className="relative h-28 w-28 shrink-0 xl:h-24 xl:w-24 min-[1440px]:h-[6.5rem] min-[1440px]:w-[6.5rem] 2xl:h-28 2xl:w-28">
+            <div key={title} className="ft-audience-card ft-card flex min-h-0 flex-row items-center gap-5 p-6 xl:max-2xl:gap-4 xl:max-2xl:p-5">
+              <div className="ft-audience-avatar relative h-28 w-28 shrink-0 xl:h-24 xl:w-24 min-[1440px]:h-[6.5rem] min-[1440px]:w-[6.5rem] 2xl:h-28 2xl:w-28">
                 <span
                   aria-hidden
                   className="pointer-events-none absolute left-1/2 top-1/2 h-[138%] w-[138%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.72)_0%,rgba(196,181,253,0.38)_42%,transparent_70%)]"
@@ -140,7 +142,7 @@ export default function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" className="relative h-full w-full rounded-full object-cover object-[center_22%] ring-[3px] ring-white dark:ring-white/20" />
               </div>
-              <div className="min-w-0">
+              <div className="ft-audience-copy min-w-0 flex-1">
                 <h3 className="text-lg font-bold text-violet-700 dark:text-violet-300">{title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-500 dark:text-zinc-400">{body}</p>
               </div>

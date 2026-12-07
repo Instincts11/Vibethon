@@ -32,7 +32,7 @@ import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ImportPreviewResponse, type OverviewResponse, type Txn } from "@/lib/api";
 import { formatINR, moneyToneClass } from "@/lib/money";
-import { FINANCE_TABS } from "@/lib/nav";
+import { FINANCE_TAB_MOBILE, FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
 
 const TAB_ITEMS = [
@@ -101,12 +101,12 @@ export default function FinancesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="ft-finances-header flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">Finances</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Manage your financial data, transactions, accounts, budgets, and goals in one place.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="ft-finances-actions flex flex-wrap items-center justify-end gap-2">
           {data ? (
             <DateRangePicker
               label={data.period.label}
@@ -138,8 +138,14 @@ export default function FinancesPage() {
         </div>
       </div>
 
-      <div id="finance-workspace">
-        <WorkspaceTabs tabs={TAB_ITEMS} value={tab} onChange={(value) => setTab(value as (typeof FINANCE_TABS)[number])} />
+      <div id="finance-workspace" className="ft-finances-tabs-bar">
+        <WorkspaceTabs
+          tabs={TAB_ITEMS}
+          value={tab}
+          onChange={(value) => setTab(value as (typeof FINANCE_TABS)[number])}
+          mobileLabels={FINANCE_TAB_MOBILE}
+          selectWhenMobile
+        />
       </div>
 
       {overview.isPending || !data ? (
@@ -347,29 +353,65 @@ function TransactionsView({
 
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="ft-card flex h-full min-h-[520px] flex-col overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-violet-50 dark:border-white/5 px-4 py-3">
+          <div className="ft-ledger-toolbar flex flex-wrap items-center gap-2 border-b border-violet-50 dark:border-white/5 px-4 py-3">
+            <label className="ft-ledger-mobile-select hidden w-full">
+              <span className="sr-only">Ledger section</span>
+              <select
+                value={ledger}
+                onChange={(event) => onLedger(event.target.value as (typeof LEDGER_TABS)[number])}
+                className="w-full appearance-none rounded-xl bg-violet-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none dark:bg-white/5 dark:text-zinc-100"
+              >
+                {LEDGER_TABS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
             {LEDGER_TABS.map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => onLedger(item)}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${ledger === item ? "bg-violet-600 text-white" : "text-slate-500 hover:bg-violet-50 dark:text-zinc-400 dark:hover:bg-white/5"}`}
+                className={`ft-ledger-tab-chip rounded-full px-3 py-1.5 text-sm font-semibold ${ledger === item ? "bg-violet-600 text-white" : "text-slate-500 hover:bg-violet-50 dark:text-zinc-400 dark:hover:bg-white/5"}`}
               >
                 {item}
                 {item === "Anomalies" && data.anomalies.length ? <span className="ml-1 rounded-full bg-rose-500 px-1.5 text-[10px] text-white">{data.anomalies.length}</span> : null}
               </button>
             ))}
-            <label className="ml-auto flex items-center gap-2 rounded-full bg-violet-50 dark:bg-white/5 px-3 py-1.5 text-sm text-slate-500 dark:text-zinc-400">
-              <Search className="h-4 w-4" />
-              <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search transactions..." className="w-36 bg-transparent outline-none" />
+            <label className="ml-auto flex min-w-0 flex-1 items-center gap-2 rounded-full bg-violet-50 dark:bg-white/5 px-3 py-1.5 text-sm text-slate-500 dark:text-zinc-400 sm:flex-none">
+              <Search className="h-4 w-4 shrink-0" />
+              <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search transactions..." className="min-w-0 flex-1 bg-transparent outline-none sm:w-36" />
             </label>
-            <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-500 dark:text-zinc-400">
+            <span className="ft-ledger-filters inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-500 dark:text-zinc-400">
               <Filter className="h-4 w-4" /> Filters
             </span>
           </div>
           {ledger === "Recent Transactions" ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+              <ul className="ft-mobile-txn-list hidden divide-y divide-violet-50 dark:divide-white/5">
+                {rows.slice(0, 8).map((txn) => {
+                  const amount = Number(txn.amount);
+                  return (
+                    <li key={txn.id} className="flex items-center gap-3 px-4 py-3">
+                      <i
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                        style={{ background: txn.category_color || "#7c3aed" }}
+                      >
+                        {(txn.merchant ?? txn.description).slice(0, 1)}
+                      </i>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
+                        <p className="text-xs text-slate-400 dark:text-zinc-500">
+                          {prettyDate(txn.date)} · {txn.category}
+                        </p>
+                      </div>
+                      <p className={`shrink-0 text-sm font-extrabold tabular-nums ${moneyToneClass(amount)}`}>{formatINR(txn.amount)}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+              <table className="ft-ledger-table ft-desktop-ledger w-full min-w-[760px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                   <tr>
                     <th className="px-4 py-3" />

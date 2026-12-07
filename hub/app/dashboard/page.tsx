@@ -1396,75 +1396,100 @@ function LedgerTable({ rows, loading }: { rows: Txn[]; loading?: boolean }) {
     return <p className="px-5 py-8 text-sm text-slate-500 dark:text-zinc-400">Loading ledger rows…</p>;
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400 dark:text-zinc-500">
-          <tr>
-            <th className="px-5 py-2">Date</th>
-            <th>Description</th>
-            <th>Category</th>
-            <th>Account</th>
-            <th>Status</th>
-            <th className="px-5 text-right">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr className="border-t border-violet-50 dark:border-white/5">
-              <td colSpan={6} className="px-5 py-6 text-slate-500 dark:text-zinc-400">
-                No transactions in this date range.
-              </td>
+    <>
+      <ul className="ft-mobile-txn-list hidden divide-y divide-violet-50 dark:divide-white/5">
+        {rows.length === 0 ? (
+          <li className="px-4 py-6 text-sm text-slate-500 dark:text-zinc-400">No transactions in this date range.</li>
+        ) : (
+          rows.map((txn) => (
+            <li key={txn.id} className="flex items-center gap-3 px-4 py-3">
+              <i
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                style={{ background: txn.category_color || "#7c3aed" }}
+              >
+                {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
+              </i>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
+                <p className="text-xs text-slate-400 dark:text-zinc-500">
+                  {txn.date} · {txn.category}
+                </p>
+              </div>
+              <p className={`shrink-0 text-sm font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</p>
+            </li>
+          ))
+        )}
+      </ul>
+      <div className="ft-desktop-ledger overflow-x-auto">
+        <table className="ft-ledger-table w-full min-w-[720px] text-left text-sm">
+          <thead className="text-xs uppercase text-slate-400 dark:text-zinc-500">
+            <tr>
+              <th className="px-5 py-2">Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Account</th>
+              <th>Status</th>
+              <th className="px-5 text-right">Amount</th>
             </tr>
-          ) : (
-            rows.map((txn) => (
-              <tr key={txn.id} className="border-t border-violet-50 dark:border-white/5">
-                <td className="whitespace-nowrap px-5 py-3 text-slate-500 dark:text-zinc-400">{txn.date}</td>
-                <td className="font-medium">
-                  <span className="inline-flex items-center gap-2">
-                    <i
-                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
-                      style={{ background: txn.category_color || "#7c3aed" }}
-                    >
-                      {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
-                    </i>
-                    <span>
-                      <span className="block text-slate-800 dark:text-zinc-100">{txn.description}</span>
-                      {txn.merchant ? <span className="block text-[11px] text-slate-400 dark:text-zinc-500">{txn.merchant}</span> : null}
-                    </span>
-                  </span>
-                </td>
-                <td>
-                  <span
-                    className="rounded-full px-2 py-1 text-xs font-semibold"
-                    style={{
-                      background: `${txn.category_color || "#7c3aed"}22`,
-                      color: txn.category_color || "#6d28d9",
-                    }}
-                  >
-                    {txn.category}
-                  </span>
-                </td>
-                <td className="text-slate-500 dark:text-zinc-400">{txn.account ?? "—"}</td>
-                <td>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                      txn.status.toLowerCase() === "pending"
-                        ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                        : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                    }`}
-                  >
-                    {txn.status}
-                  </span>
-                </td>
-                <td className={`px-5 text-right font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>
-                  {formatINR(txn.amount)}
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr className="border-t border-violet-50 dark:border-white/5">
+                <td colSpan={6} className="px-5 py-6 text-slate-500 dark:text-zinc-400">
+                  No transactions in this date range.
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+            ) : (
+              rows.map((txn) => (
+                <tr key={txn.id} className="border-t border-violet-50 dark:border-white/5">
+                  <td className="whitespace-nowrap px-5 py-3 text-slate-500 dark:text-zinc-400">{txn.date}</td>
+                  <td className="ft-ledger-desc font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <i
+                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
+                        style={{ background: txn.category_color || "#7c3aed" }}
+                      >
+                        {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
+                      </i>
+                      <span>
+                        <span className="block text-slate-800 dark:text-zinc-100">{txn.description}</span>
+                        {txn.merchant ? <span className="block text-[11px] text-slate-400 dark:text-zinc-500">{txn.merchant}</span> : null}
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      className="rounded-full px-2 py-1 text-xs font-semibold"
+                      style={{
+                        background: `${txn.category_color || "#7c3aed"}22`,
+                        color: txn.category_color || "#6d28d9",
+                      }}
+                    >
+                      {txn.category}
+                    </span>
+                  </td>
+                  <td className="text-slate-500 dark:text-zinc-400">{txn.account ?? "—"}</td>
+                  <td>
+                    <span
+                      className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                        txn.status.toLowerCase() === "pending"
+                          ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                          : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      }`}
+                    >
+                      {txn.status}
+                    </span>
+                  </td>
+                  <td className={`px-5 text-right font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>
+                    {formatINR(txn.amount)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 

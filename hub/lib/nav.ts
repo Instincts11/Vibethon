@@ -17,6 +17,18 @@ export const FINANCE_TABS = [
   "Import",
 ] as const;
 
+export const FINANCE_TAB_MOBILE: Record<(typeof FINANCE_TABS)[number], string> = {
+  Transactions: "Txns",
+  Accounts: "Accounts",
+  "Income & Expenses": "Income",
+  Merchants: "Merchants",
+  Categories: "Categories",
+  Budgets: "Budgets",
+  "Assets & Liabilities": "Assets",
+  Goals: "Goals",
+  Import: "Import",
+};
+
 export const INTELLIGENCE_TABS = [
   "AI Assistant",
   "Analytics",
@@ -26,6 +38,15 @@ export const INTELLIGENCE_TABS = [
   "Reports",
 ] as const;
 
+export const INTELLIGENCE_TAB_MOBILE: Record<(typeof INTELLIGENCE_TABS)[number], string> = {
+  "AI Assistant": "Assistant",
+  Analytics: "Analytics",
+  Anomalies: "Anomalies",
+  "Recurring Payments": "Recurring",
+  Forecast: "Forecast",
+  Reports: "Reports",
+};
+
 export const SIMULATION_TABS = [
   "LiquidityOS",
   "What-If Lab",
@@ -34,3 +55,10 @@ export const SIMULATION_TABS = [
   "Scenario History",
 ] as const;
 
+export const SIMULATION_TAB_MOBILE: Record<(typeof SIMULATION_TABS)[number], string> = {
+  LiquidityOS: "Liquidity",
+  "What-If Lab": "What-If",
+  "Cash Flow Forecast": "Cash Flow",
+  "Financial Runway": "Runway",
+  "Scenario History": "History",
+};
