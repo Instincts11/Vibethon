@@ -46,8 +46,8 @@ export function SpendDonut({
         <ul
           className={
             fill
-              ? "flex min-w-0 flex-1 flex-col justify-evenly gap-1 text-sm"
-              : "min-w-0 flex-1 space-y-2 text-sm"
+              ? "flex min-w-0 flex-1 basis-48 flex-col justify-evenly gap-1 text-sm"
+              : "min-w-0 flex-1 basis-48 space-y-2 text-sm"
           }
         >
           {legend.length === 0 ? (
@@ -55,7 +55,7 @@ export function SpendDonut({
           ) : (
             legend.slice(0, 6).map((item) => (
               <li key={item.name} className={fill ? "rounded-xl px-1 py-1 dark:bg-transparent" : "flex items-center justify-between gap-3"}>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex w-full min-w-0 items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2 text-slate-600 dark:text-zinc-300">
                     <i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: item.color || "#7c3aed" }} />
                     <span className="truncate">{item.name}</span>

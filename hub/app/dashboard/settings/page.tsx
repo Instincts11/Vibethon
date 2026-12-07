@@ -47,7 +47,7 @@ export default function SettingsPage() {
             <h2 className="font-bold">Appearance</h2>
           </div>
           <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">
-            Switch between the light lavender UI and a Linear-style dark background. The choice applies across Overview, Finances, Intelligence, Simulations, and Household.
+            Switch between the light lavender UI and a Linear-style dark background. The choice applies across Overview, Finances, Intelligence, and Simulations.
           </p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-violet-50 px-4 py-3 dark:bg-white/5">
             <div>

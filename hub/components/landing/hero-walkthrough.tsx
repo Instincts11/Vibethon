@@ -19,7 +19,7 @@ const BARS = [
 
 export function HeroWalkthrough() {
   return (
-    <div className="hero-tour relative mx-auto w-full max-w-[560px] lg:-ml-6 lg:max-w-[600px] xl:-ml-10 xl:max-w-[640px]">
+    <div className="hero-tour relative mx-auto w-full max-w-[560px] lg:mx-0 lg:w-[640px] lg:max-w-none" style={{ zoom: "var(--hero-zoom, 1)" }}>
       <div className="hero-tour-card relative rounded-[32px] bg-[var(--ft-card)] p-3 shadow-[var(--ft-shadow)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
         <div className="mb-3 flex items-center gap-3 px-1">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">F</span>
@@ -52,11 +52,11 @@ export function HeroWalkthrough() {
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {KPIS.map((kpi, index) => {
               const Icon = kpi.icon;
               return (
-                <div key={kpi.label} className={`hero-hotspot hero-hotspot-${index} flex items-center gap-2.5 rounded-2xl bg-violet-50/70 px-3 py-3 shadow-sm ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10`}>
+                <div key={kpi.label} className={`hero-hotspot hero-hotspot-${index} flex items-center gap-2 rounded-2xl bg-violet-50/70 px-2.5 py-3 shadow-sm ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10`}>
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${kpi.iconBg}`}>
                     <Icon className="h-4 w-4" />
                   </span>

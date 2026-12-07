@@ -592,31 +592,31 @@ export default function OverviewPage() {
             </div>
           </div>
           <CashflowBars data={data.cashflow_trend} />
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-500/10">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-300">Trend income</p>
-              <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-800 dark:text-emerald-200">
+          <div className="ft-trend-kpis mt-4 grid min-w-0 gap-1.5 sm:grid-cols-3">
+            <div className="ft-trend-kpi min-w-0 overflow-hidden rounded-2xl bg-emerald-50/80 px-2 py-2 dark:bg-emerald-500/10">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-300">Trend income</p>
+              <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-emerald-800 dark:text-emerald-200">
                 {formatINR(incomeSeries.reduce((sum, value) => sum + value, 0))}
               </p>
-              <p className="mt-1 text-sm text-emerald-700/80 dark:text-emerald-300/80">
+              <p className="mt-0.5 truncate text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
                 Avg {formatCompactINR(seriesAvg(incomeSeries))} / mo
               </p>
             </div>
-            <div className="rounded-2xl bg-rose-50/80 p-3 dark:bg-rose-500/10">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-rose-700 dark:text-rose-300">Trend expenses</p>
-              <p className="mt-1 text-xl font-extrabold tabular-nums text-rose-800 dark:text-rose-200">
+            <div className="ft-trend-kpi min-w-0 overflow-hidden rounded-2xl bg-rose-50/80 px-2 py-2 dark:bg-rose-500/10">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-rose-700 dark:text-rose-300">Trend expenses</p>
+              <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-rose-800 dark:text-rose-200">
                 {formatINR(expenseSeries.reduce((sum, value) => sum + value, 0))}
               </p>
-              <p className="mt-1 text-sm text-rose-700/80 dark:text-rose-300/80">
+              <p className="mt-0.5 truncate text-[11px] text-rose-700/80 dark:text-rose-300/80">
                 Peak {formatCompactINR(seriesPeak(expenseSeries))}
               </p>
             </div>
-            <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">Net across trend</p>
-              <p className={`mt-1 text-xl font-extrabold tabular-nums ${moneyToneClass(seriesAvg(netSeries))}`}>
+            <div className="ft-trend-kpi min-w-0 overflow-hidden rounded-2xl bg-violet-50/80 px-2 py-2 dark:bg-white/5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-violet-700 dark:text-violet-300">Net across trend</p>
+              <p className={`mt-0.5 truncate text-sm font-extrabold tabular-nums ${moneyToneClass(seriesAvg(netSeries))}`}>
                 {formatINR(netSeries.reduce((sum, value) => sum + value, 0))}
               </p>
-              <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-zinc-400">
                 Avg net {formatCompactINR(seriesAvg(netSeries))} / mo
               </p>
             </div>
@@ -1290,7 +1290,6 @@ export default function OverviewPage() {
                 ["/dashboard/finances", Landmark, "Finances", "Ledger, budgets, import"],
                 ["/dashboard/intelligence", Lightbulb, "Intelligence", "Ask the twin questions"],
                 ["/dashboard/simulations", Sparkles, "Simulations", "Stress-test cash flow"],
-                ["/dashboard/household", Shield, "Household", "Shared twin view"],
               ] as const
             ).map(([href, Icon, title, body]) => (
               <Link
@@ -1360,8 +1359,7 @@ export default function OverviewPage() {
             </span>
             <h3 className="mt-4 text-lg font-extrabold text-slate-900 dark:text-zinc-50">Go deeper elsewhere</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-600 dark:text-zinc-300">
-              Open Finances for ledger detail, Intelligence for questions, Simulations for stress tests, and Household for
-              shared twin views.
+              Open Finances for ledger detail, Intelligence for questions, and Simulations for stress tests.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
               <Link href="/dashboard/finances" className="text-violet-700 dark:text-violet-300">

@@ -3,7 +3,6 @@ export const PRIMARY_NAV = [
   { href: "/dashboard/finances", label: "Finances" },
   { href: "/dashboard/intelligence", label: "Intelligence" },
   { href: "/dashboard/simulations", label: "Simulations" },
-  { href: "/dashboard/household", label: "Household" },
 ] as const;
 
 export const FINANCE_TABS = [
@@ -35,11 +34,3 @@ export const SIMULATION_TABS = [
   "Scenario History",
 ] as const;
 
-export const HOUSEHOLD_TABS = [
-  "Overview",
-  "Shared Accounts",
-  "Expenses",
-  "Budgets",
-  "Goals",
-  "Household Reports",
-] as const;

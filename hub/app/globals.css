@@ -62,6 +62,20 @@
   --ft-overlay: rgba(0, 0, 0, 0.65);
 }
 
+/* Every screen below 1280px shows the same layout as 1280px+: the page is
+   laid out 1280px wide and scaled to fit (viewport meta + fit script in
+   app/layout.tsx). So the sm–xl breakpoints are always on; only 2xl
+   (1536px+) still depends on the real width. They get tiny *increasing*
+   values (1–4px), not all 0: equal values make Tailwind merge them into one
+   media block and lose the sm < md < lg < xl order, so e.g. md:grid-cols-2
+   would beat lg:grid-cols-4. */
+@theme {
+  --breakpoint-sm: 1px;
+  --breakpoint-md: 2px;
+  --breakpoint-lg: 3px;
+  --breakpoint-xl: 4px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -88,6 +102,14 @@ body {
 }
 
 @layer base {
+  /* Table cells get side padding so columns never touch when space is tight
+     (e.g. "AMOUNT" and "STATUS" headers). Cells with their own px/pl/pr
+     utilities keep those, since utilities outrank this base layer. */
+  main table th,
+  main table td {
+    padding-inline: 0.5rem;
+  }
+
   a {
     text-decoration: none;
   }
@@ -310,6 +332,22 @@ html:not(.dark) .ft-violet-surface .ft-stat {
 
 .hero-tour {
   perspective: 1800px;
+}
+
+/* Desktop hero: the walkthrough card keeps its full 640px layout and is
+   zoomed (layout-affecting, unlike transform) so the whole card fits its
+   column at every width instead of reflowing or spilling. The zoom is
+   applied inline from --hero-zoom. Below 1440px it uses the 1280px value
+   because the whole page is already scaled to a 1280px layout there. */
+.hero-tour { --hero-zoom: 0.86; }
+@media (min-width: 1440px) {
+  .hero-tour { --hero-zoom: 1; }
+}
+@media (min-width: 1600px) {
+  .hero-tour { --hero-zoom: 1.12; }
+}
+@media (min-width: 1800px) {
+  .hero-tour { --hero-zoom: 1.16; }
 }
 
 .hero-tour-card {
@@ -571,4 +609,256 @@ html:not(.dark) .ft-violet-surface .ft-stat {
   .hero-tour-cursor {
     display: none;
   }
+}
+
+/* Let grid columns shrink to the viewport so wide children (e.g. the ledger
+   table) scroll inside their card instead of pushing the page past the right
+   gutter — keeps left/right margins equal at ≤1440px. */
+.ft-app main .grid > * {
+  min-width: 0;
+}
+
+/* Compact scale for laptop-size screens: every rem-based size (spacing,
+   padding, text, gaps) shrinks ~6% so cards fit the viewport at ≤1360px. */
+@media (max-width: 1360px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+/* While the page is zoomed (below 1280px), viewport-height units shrink with
+   it; divide by the zoom so full-height sections still fill the screen. */
+html[data-fit] .min-h-screen {
+  min-height: calc(100vh / var(--ft-zoom));
+}
+
+/* Compact cards at ≤1300px: less padding inside cards and less space between
+   them. Unlayered, so these win over the Tailwind utilities they adjust;
+   variant rules come after base rules so they still take precedence. */
+@media (max-width: 1300px) {
+  /* Padding inside cards and panels (~30% less); base sizes first, then
+     breakpoint variants so those still win. */
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-3 { padding: 0.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-4 { padding: 0.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-5 { padding: 0.875rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-6 { padding: 1rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-10 { padding: 1.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).px-6 { padding-inline: 1rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).py-7 { padding-block: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-4 { padding: 0.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-5 { padding: 0.875rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-6 { padding: 1rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-7 { padding: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:px-7 { padding-inline: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:py-5 { padding-block: 0.875rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:px-10 { padding-inline: 1.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).lg\:px-12 { padding-inline: 2rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).lg\:py-9 { padding-block: 1.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).xl\:max-2xl\:p-5 { padding: 0.875rem; }
+
+  /* Space between cards: grid gaps and vertical stacks (~30% less). */
+  .grid.gap-3 { gap: 0.5rem; }
+  .grid.gap-4 { gap: 0.75rem; }
+  .grid.gap-5 { gap: 0.875rem; }
+  .grid.gap-6 { gap: 1rem; }
+  .space-y-3 > :not(:last-child) { margin-block-end: 0.5rem; }
+  .space-y-4 > :not(:last-child) { margin-block-end: 0.75rem; }
+  .space-y-5 > :not(:last-child) { margin-block-end: 0.875rem; }
+}
+
+/* Below 900px: larger type site-wide (dashboard + landing) so fit-zoom
+   still leaves copy and KPI numbers readable. Placed after the ≤1300
+   compact rules so these win. */
+@media (max-width: 900px) {
+  html {
+    font-size: 18px;
+  }
+
+  /* Rem-based Tailwind type scale — labels/body up a notch; keep large
+     display sizes from ballooning further. */
+  .text-xs { font-size: 0.84rem; line-height: 1.15rem; }
+  .text-sm { font-size: 0.96rem; line-height: 1.35rem; }
+  .text-base { font-size: 1.06rem; line-height: 1.5rem; }
+  .text-lg { font-size: 1.16rem; line-height: 1.6rem; }
+  .text-xl { font-size: 1.22rem; line-height: 1.55rem; }
+  .text-2xl { font-size: 1.42rem; line-height: 1.7rem; }
+  .text-3xl { font-size: 1.75rem; line-height: 2rem; }
+  .text-4xl { font-size: 2.1rem; line-height: 2.25rem; }
+  .sm\:text-2xl { font-size: 1.42rem; line-height: 1.7rem; }
+  .sm\:text-3xl { font-size: 1.75rem; line-height: 2rem; }
+  .sm\:text-4xl { font-size: 2.1rem; line-height: 2.25rem; }
+  .sm\:text-\[2\.75rem\] { font-size: 2.5rem; line-height: 1; }
+
+  /* Fixed-px utilities used for labels, chips, ledger, and KPI captions. */
+  .text-\[8px\] { font-size: 10px; }
+  .text-\[9px\] { font-size: 11px; }
+  .text-\[10px\] { font-size: 12px; }
+  .text-\[11px\] { font-size: 13px; }
+  .text-\[12px\] { font-size: 14px; }
+  .text-\[13px\] { font-size: 15px; }
+  .text-\[14px\] { font-size: 16px; }
+  .text-\[15px\] { font-size: 17px; }
+
+  /* Mid-size numbers up a bit; large KPI numbers stay as previously set. */
+  .tabular-nums.text-sm {
+    font-size: 1.12rem;
+    line-height: 1.4rem;
+  }
+  .tabular-nums.text-base {
+    font-size: 1.28rem;
+    line-height: 1.55rem;
+  }
+  .tabular-nums.text-lg {
+    font-size: 1.5rem;
+    line-height: 1.85rem;
+  }
+  .tabular-nums.text-xl {
+    font-size: 1.85rem;
+    line-height: 2.1rem;
+  }
+  .tabular-nums.text-2xl {
+    font-size: 2.25rem;
+    line-height: 2.45rem;
+  }
+  .tabular-nums.text-3xl {
+    font-size: 2.65rem;
+    line-height: 2.85rem;
+  }
+  .tabular-nums.text-4xl,
+  .sm\:text-\[2\.75rem\].tabular-nums,
+  .tabular-nums.sm\:text-\[2\.75rem\] {
+    font-size: 3.25rem !important;
+    line-height: 1.05 !important;
+  }
+  .tabular-nums.text-\[15px\] {
+    font-size: 19px;
+  }
+  .tabular-nums.text-\[13px\],
+  .tabular-nums.text-\[12px\] {
+    font-size: 16px;
+  }
+
+  /* Cash-flow trend KPI strip: keep these numbers smaller (user request). */
+  .ft-trend-kpis {
+    gap: 0.35rem;
+  }
+  .ft-trend-kpi {
+    min-width: 0;
+    overflow: hidden;
+    padding: 0.4rem 0.45rem;
+  }
+  .ft-trend-kpi > p:first-child {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .ft-trend-kpi .tabular-nums,
+  .ft-trend-kpi .tabular-nums.text-sm {
+    font-size: 0.78rem !important;
+    line-height: 1.05rem !important;
+  }
+  .ft-trend-kpi > p:last-child {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-3 { padding: 0.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-4 { padding: 1.125rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-5 { padding: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-6 { padding: 1.375rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).p-10 { padding: 2rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).px-6 { padding-inline: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).py-7 { padding-block: 1.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-4 { padding: 1.125rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-5 { padding: 1.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-6 { padding: 1.375rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).sm\:p-7 { padding: 1.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:px-7 { padding-inline: 1.5rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:py-5 { padding-block: 1.125rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).md\:px-10 { padding-inline: 1.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).lg\:px-12 { padding-inline: 2.25rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).lg\:py-9 { padding-block: 1.75rem; }
+  :is(.ft-card, .ft-app-panel, .rounded-\[22px\], .rounded-\[28px\]).xl\:max-2xl\:p-5 { padding: 1.25rem; }
+
+  /* Feature cards: 3-wide under fit-zoom so each tile is readable. */
+  #features > div {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 0.75rem;
+    overflow-x: clip;
+  }
+  #features .ft-features-row {
+    display: grid !important;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    justify-items: stretch;
+    gap: 0.65rem !important;
+    overflow: hidden;
+  }
+  #features .ft-features-row > .ft-card {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 11.5rem;
+    height: 100%;
+    align-self: stretch;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    margin: 0;
+    padding: 1.05rem 0.95rem;
+    overflow: hidden;
+  }
+  #features .ft-features-row > .ft-card svg {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+  }
+  #features .ft-features-row > .ft-card h3 {
+    margin-top: 0.65rem;
+    margin-bottom: 0;
+    width: 100%;
+    font-size: 1.15rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  #features .ft-features-row > .ft-card p {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    width: 100%;
+    flex: 1 1 auto;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  /* Finances ledger table: denser rows, smaller description/amounts. */
+  .ft-app table.min-w-\[760px\] {
+    font-size: 0.72rem;
+  }
+  .ft-app table.min-w-\[760px\] th {
+    font-size: 0.62rem;
+  }
+  .ft-app table.min-w-\[760px\] td {
+    padding-block: 0.4rem;
+  }
+  .ft-app table.min-w-\[760px\] td.font-medium {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+  .ft-app table.min-w-\[760px\] .tabular-nums {
+    font-size: 0.78rem !important;
+    line-height: 1.1rem !important;
+  }
+
+  #money-board .rounded-xl.px-3 { padding-inline: 0.875rem; }
+  #money-board .rounded-xl.py-2 { padding-block: 0.625rem; }
 }

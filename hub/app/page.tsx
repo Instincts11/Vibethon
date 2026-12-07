@@ -30,7 +30,7 @@ export default function HomePage() {
     <div className="ft-app ft-page text-slate-800 dark:text-zinc-100">
       <AppHeader />
 
-      <section className="ft-hero min-h-[min(92vh,980px)]">
+      <section className="ft-hero flex flex-col justify-center lg:min-h-[calc(100svh/var(--ft-zoom,1)-61px)]">
         <div aria-hidden className="ft-hero-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero-mountains.jpg" alt="" className="ft-hero-light" />
@@ -38,11 +38,11 @@ export default function HomePage() {
           <img src="/hero-dark-aurora.svg?v=5" alt="" className="ft-hero-dark" />
           <div className="ft-hero-scrim" />
         </div>
-        <div className="relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-visible px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-2 lg:pt-3">
+        <div className="relative z-10 mx-auto grid w-full max-w-screen-2xl items-start gap-6 overflow-x-clip px-6 pb-16 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-10 lg:pr-12 xl:pr-16">
         <div className="min-w-0 lg:pl-6 xl:pl-10">
           <span className="ft-chip inline-flex items-center gap-2">✦ AI-Powered Financial Intelligence</span>
-          <h1 className="mt-5 max-w-3xl text-[2.65rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-zinc-50 sm:text-5xl xl:text-6xl">
-            <span className="block whitespace-nowrap">Your AI Financial Twin</span>
+          <h1 className="mt-5 max-w-3xl text-[2.63rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-zinc-50 sm:text-5xl xl:text-5xl">
+            <span className="block sm:whitespace-nowrap">Your AI Financial Twin</span>
             <span className="block">for a Smarter</span>
             <span className="block text-violet-600 dark:text-violet-400">Financial Life</span>
           </h1>
@@ -100,12 +100,12 @@ export default function HomePage() {
         <p className="mx-auto mt-3 max-w-3xl text-slate-500 dark:text-zinc-400">
           More than a finance tracker. FinTwin AI brings together your financial data, intelligent analysis, predictive insights, and real-world simulations in one unified platform.
         </p>
-        <div className="mt-12 grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="ft-features-row mt-12 grid w-full grid-cols-6 items-stretch gap-4 xl:grid-cols-6">
           {features.map((feature) => (
-            <div key={feature.title} className="ft-card h-full p-5 text-left">
-              <feature.icon className="h-8 w-8 text-violet-600 dark:text-violet-400" />
-              <h3 className="mt-4 text-lg font-bold">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{feature.body}</p>
+            <div key={feature.title} className="ft-card flex h-full min-w-0 flex-col overflow-hidden px-3.5 py-3.5 text-left">
+              <feature.icon className="h-8 w-8 shrink-0 text-violet-600 dark:text-violet-400" />
+              <h3 className="mt-3 w-full text-lg font-bold leading-tight">{feature.title}</h3>
+              <p className="mt-2 w-full flex-1 text-sm leading-6 text-slate-500 dark:text-zinc-400">{feature.body}</p>
             </div>
           ))}
         </div>
@@ -122,7 +122,7 @@ export default function HomePage() {
         <p className="mx-auto mt-3 max-w-2xl text-center text-slate-500 dark:text-zinc-400">
           Whether you&apos;re an individual, a family, or a young professional, FinTwin AI adapts to your financial life.
         </p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {(
             [
               ["/audience/professional.jpg", "Professionals", "Understand your spending, build savings, and plan bigger goals."],
@@ -131,8 +131,8 @@ export default function HomePage() {
               ["/audience/student.jpg", "Students", "Build good money habits, track spending, and plan for your future."],
             ] as const
           ).map(([src, title, body]) => (
-            <div key={title} className="ft-card flex min-h-[140px] items-center gap-5 p-6">
-              <div className="relative h-[7.5rem] w-[7.5rem] shrink-0">
+            <div key={title} className="ft-card flex min-h-[140px] items-center gap-5 p-6 xl:max-2xl:gap-4 xl:max-2xl:p-5">
+              <div className="relative h-28 w-28 shrink-0 xl:h-24 xl:w-24 min-[1440px]:h-[6.5rem] min-[1440px]:w-[6.5rem] 2xl:h-28 2xl:w-28">
                 <span
                   aria-hidden
                   className="pointer-events-none absolute left-1/2 top-1/2 h-[138%] w-[138%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,0.72)_0%,rgba(196,181,253,0.38)_42%,transparent_70%)]"
@@ -140,7 +140,7 @@ export default function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" className="relative h-full w-full rounded-full object-cover object-[center_22%] ring-[3px] ring-white dark:ring-white/20" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-lg font-bold text-violet-700 dark:text-violet-300">{title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-500 dark:text-zinc-400">{body}</p>
               </div>

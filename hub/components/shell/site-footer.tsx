@@ -11,7 +11,6 @@ const MAIN_NAV = [
   ["Finances", "/dashboard/finances"],
   ["Intelligence", "/dashboard/intelligence"],
   ["Simulations", "/dashboard/simulations"],
-  ["Household", "/dashboard/household"],
 ] as const;
 
 const INFO_FOR = [

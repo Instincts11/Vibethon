@@ -103,7 +103,7 @@ const QUESTIONS = [
   { icon: MessageCircle, text: "How much did I spend on food this month?", href: "/dashboard/finances" },
   { icon: BarChart3, text: "Will I have enough savings in 3 months?", href: "/dashboard/finances" },
   { icon: FlaskConical, text: "What if my salary is delayed by 30 days?", href: "/dashboard/intelligence" },
-  { icon: Target, text: "How can I reach my ₹5 lakh goal in 1 year?", href: "/dashboard/household" },
+  { icon: Target, text: "How can I reach my ₹5 lakh goal in 1 year?", href: "/dashboard/simulations" },
 ];
 
 export function InActionSection() {
@@ -141,9 +141,11 @@ export function InActionSection() {
 
           <div className="ft-card overflow-hidden p-5 md:px-7 md:py-5">
             {tab.id === "understand" || tab.id === "predict" ? (
-              <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)]">
-                <CopyBlock tab={tab} />
-                <DonutLegend />
+              <div className="grid items-center gap-6 md:grid-cols-2 md:max-xl:gap-x-8 md:max-xl:gap-y-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)]">
+                {/* 768–1279px: 2 columns × 3 rows — copy over insight on the left,
+                    donut over trend chart on the right — to keep the card short. */}
+                <CopyBlock tab={tab} className="md:max-xl:col-start-1 md:max-xl:row-span-2 md:max-xl:row-start-1 md:max-xl:self-start" />
+                <DonutLegend className="md:max-xl:col-start-2 md:max-xl:row-start-1" />
                 <TrendInsight />
               </div>
             ) : (
@@ -207,9 +209,9 @@ export function InActionSection() {
   );
 }
 
-function CopyBlock({ tab }: { tab: (typeof TABS)[number] }) {
+function CopyBlock({ tab, className = "" }: { tab: (typeof TABS)[number]; className?: string }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className}`}>
       <h3 className="text-[1.35rem] font-extrabold leading-tight text-slate-900 dark:text-zinc-50 md:text-[1.45rem]">{tab.title}</h3>
       <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{tab.body}</p>
       <ul className="mt-4 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
@@ -224,9 +226,9 @@ function CopyBlock({ tab }: { tab: (typeof TABS)[number] }) {
   );
 }
 
-function DonutLegend() {
+function DonutLegend({ className = "" }: { className?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className={`flex min-w-0 items-center gap-3 ${className}`}>
       <div className="relative h-[128px] w-[128px] shrink-0">
         <ResponsiveContainer>
           <PieChart>
@@ -261,23 +263,26 @@ function DonutLegend() {
 
 function TrendInsight() {
   return (
-    <div className="min-w-0">
-      <p className="mb-1 text-sm font-bold text-slate-800 dark:text-zinc-100">Monthly Spending Trend</p>
-      <div className="h-[108px] w-full">
-        <ResponsiveContainer>
-          <AreaChart data={TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <defs>
-              <linearGradient id="ft-trend-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
-            <Area type="monotone" dataKey="spend" stroke="#7c3aed" strokeWidth={3} fill="url(#ft-trend-fill)" dot={{ r: 3.5, fill: "#7c3aed", strokeWidth: 0 }} />
-          </AreaChart>
-        </ResponsiveContainer>
+    // 768–1279px: `contents` lets the chart and insight join the parent grid as separate cells.
+    <div className="min-w-0 md:max-xl:contents">
+      <div className="min-w-0 md:max-xl:col-start-2 md:max-xl:row-span-2 md:max-xl:row-start-2 md:max-xl:self-end">
+        <p className="mb-1 text-sm font-bold text-slate-800 dark:text-zinc-100">Monthly Spending Trend</p>
+        <div className="h-[108px] w-full">
+          <ResponsiveContainer>
+            <AreaChart data={TREND} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="ft-trend-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+              <Area type="monotone" dataKey="spend" stroke="#7c3aed" strokeWidth={3} fill="url(#ft-trend-fill)" dot={{ r: 3.5, fill: "#7c3aed", strokeWidth: 0 }} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <div className="mt-2 flex items-start gap-3 rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3">
+      <div className="mt-2 flex items-start gap-3 rounded-2xl bg-violet-50 dark:bg-white/5 px-4 py-3 md:max-xl:col-start-1 md:max-xl:row-start-3 md:max-xl:mt-0 md:max-xl:self-end">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-600 text-white">
           <Sparkles className="h-4 w-4" />
         </span>

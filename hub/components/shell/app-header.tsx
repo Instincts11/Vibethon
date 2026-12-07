@@ -82,7 +82,7 @@ export function AppHeader() {
                   if (!question) return;
                   setAnswer({ question, ...answerFor(question) });
                 }}
-                className="w-52 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 xl:w-64"
+                className="w-52 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 lg:w-28 xl:w-44 2xl:w-64"
                 placeholder="Search anything..."
                 aria-label="Ask a question"
               />
