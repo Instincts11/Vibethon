@@ -2166,11 +2166,7 @@ function ImportPanel({
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-zinc-50">Upload bank CSV</h2>
             <p className="mt-1 max-w-2xl text-[13px] text-slate-600 dark:text-zinc-300">
-              Upload a bank statement CSV, or the twin pack for goals/assets/liabilities/budgets:{" "}
-              <code className="text-violet-700 dark:text-violet-300">docs/sample-data/fintwin-goals-assets-budgets.csv</code>
-              . Ledger sample:{" "}
-              <code className="text-violet-700 dark:text-violet-300">fintwin-full-demo-statement.csv</code>
-              . Bank passwords and OTPs are never collected.
+              Upload a bank statement CSV, or a twin pack with your goals, assets, liabilities and budgets. Bank passwords and OTPs are never collected.
             </p>
           </div>
           <button
