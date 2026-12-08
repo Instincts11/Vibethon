@@ -11,6 +11,8 @@ type AuthContextValue = {
   status: AuthStatus;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (fullName: string, email: string, password: string) => Promise<void>;
+  /** Signs into a fresh, pre-filled demo twin private to this visitor. */
+  signInDemo: () => Promise<void>;
   signOut: () => void;
 };
 
@@ -62,6 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signUp: async (fullName, email, password) => {
         apply(await api.register({ full_name: fullName, email, password }));
+      },
+      signInDemo: async () => {
+        apply(await api.demo());
       },
       signOut: () => {
         setAuthToken(null);

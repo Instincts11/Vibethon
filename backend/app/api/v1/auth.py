@@ -6,7 +6,7 @@ from app.core import login_guard
 from app.core.security import create_access_token
 from app.database.session import get_db
 from app.models.user import User
-from app.services.accounts import authenticate, register_account
+from app.services.accounts import authenticate, register_account, start_demo_session
 from app.services.audit import write_audit
 
 router = APIRouter()
@@ -39,6 +39,24 @@ def session_payload(user: User) -> dict:
 @router.post("/register", status_code=201)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> dict:
     user = register_account(db, payload.full_name, payload.email, payload.password)
+    return session_payload(user)
+
+
+@router.post("/demo", status_code=201)
+def demo(request: Request, db: Session = Depends(get_db)) -> dict:
+    """One-click demo: a fresh, pre-filled twin private to this visitor."""
+    user = start_demo_session(db)
+    write_audit(
+        db,
+        action="auth.demo_session",
+        resource_type="session",
+        resource_id=user.id,
+        user_id=user.id,
+        actor="user",
+        request_id=getattr(request.state, "request_id", None),
+        ip_address=request.client.host if request.client else None,
+        commit=True,
+    )
     return session_payload(user)
 
 

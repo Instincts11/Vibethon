@@ -6,7 +6,27 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.user import User, UserFinancialPreference
-from app.services.seed import DEMO_EMAIL, DEMO_FULL_NAME, ensure_static_twin
+from app.services.seed import DEMO_EMAIL, DEMO_FULL_NAME, ensure_static_twin, populate_static_twin
+
+
+def start_demo_session(db: Session) -> User:
+    """Create a private, pre-filled demo twin for one visitor.
+
+    Every click gets its own copy, so judges and visitors can import, edit and
+    delete freely without changing what the next person sees. The account has
+    no password: it is reachable only through the token returned with it.
+    """
+    token = uuid4().hex
+    user = User(
+        external_id=f"demo:{token}",
+        email=f"demo-{token[:12]}@demo.example.com",
+        full_name=DEMO_FULL_NAME,
+        password_hash=None,
+        is_demo=True,
+    )
+    db.add(user)
+    db.flush()
+    return populate_static_twin(db, user)
 
 
 def register_account(db: Session, full_name: str, email: str, password: str) -> User:

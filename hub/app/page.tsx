@@ -5,11 +5,15 @@ import {
   Building2,
   FlaskConical,
   Check,
+  Gauge,
+  Layers,
+  ScanSearch,
   ShieldCheck,
   Sparkles,
   Sprout,
   Wallet,
 } from "lucide-react";
+import { DemoButton } from "@/components/landing/demo-button";
 import { HeroWalkthrough } from "@/components/landing/hero-walkthrough";
 import { InActionSection } from "@/components/landing/in-action";
 import { ThreadBoard } from "@/components/landing/thread-board";
@@ -69,30 +73,46 @@ export default function HomePage() {
             <Link href="/register" className="ft-btn ft-btn-primary">
               Get Started Free →
             </Link>
-            <Link href="/dashboard" className="ft-btn ft-btn-secondary">
-              Watch Demo
-            </Link>
+            <DemoButton className="ft-btn ft-btn-secondary" />
           </div>
         </div>
-        <div className="ft-hero-demo">
+        <div className="ft-hero-demo relative lg:-top-10">
           <HeroWalkthrough />
         </div>
         </div>
       </section>
 
-      <section className="ft-band border-y py-8">
-        <div className="ft-stats-row mx-auto grid w-full max-w-screen-2xl grid-cols-2 gap-6 px-6 text-center md:grid-cols-4">
-          {[
-            ["10,000+", "Users"],
-            ["₹500Cr+", "Finances Analyzed"],
-            ["99.9%", "Data Security"],
-            ["4.8/5", "User Rating"],
-          ].map(([value, label]) => (
-            <div key={label} className="ft-stat-cell">
-              <p className="ft-stat-value text-2xl font-extrabold text-violet-700 dark:text-violet-300">{value}</p>
-              <p className="ft-stat-label text-sm text-slate-500 dark:text-zinc-400">{label}</p>
-            </div>
-          ))}
+      <section className="ft-proof border-y py-10" aria-labelledby="proof-heading">
+        <div className="mx-auto w-full max-w-screen-2xl px-6">
+          <p id="proof-heading" className="ft-proof-eyebrow text-center text-xs font-bold uppercase tracking-[0.18em] text-violet-600 dark:text-violet-300">
+            Built to be trusted, not guessed
+          </p>
+          <ul className="ft-proof-grid mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                // Facts about the product, each backed by the code; no invented traction.
+                [ShieldCheck, "0", "Invented numbers", "Every AI answer is checked against your ledger."],
+                [ScanSearch, "4", "Anomaly detectors", "They vote together before anything is flagged."],
+                [Gauge, "8", "Risk signals", "Each score shows exactly why it was raised."],
+                [Layers, "4", "What-ifs at once", "Compare scenarios side by side on one chart."],
+              ] as [LucideIcon, string, string, string][]
+            ).map(([Icon, value, title, body]) => (
+              <li key={title} className="ft-proof-card flex items-start gap-4 rounded-[22px] bg-white/80 p-5 ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10">
+                <span className="ft-proof-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-violet-700 text-white shadow-[0_8px_20px_rgba(109,40,217,0.28)]">
+                  <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="flex items-baseline gap-2">
+                    <span className="ft-proof-value bg-gradient-to-br from-violet-600 to-fuchsia-500 bg-clip-text text-4xl font-extrabold leading-none text-transparent dark:from-violet-300 dark:to-fuchsia-300">
+                      {value}
+                    </span>
+                    <span className="ft-proof-title text-[15px] font-bold text-slate-900 dark:text-zinc-50">{title}</span>
+                  </p>
+                  <p className="ft-proof-body mt-2 text-sm leading-5 text-slate-500 dark:text-zinc-400">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

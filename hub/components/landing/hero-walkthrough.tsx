@@ -20,7 +20,7 @@ const BARS = [
 export function HeroWalkthrough() {
   return (
     <div className="hero-tour relative mx-auto w-full max-w-[560px]" style={{ zoom: "var(--hero-zoom, 1)" }}>
-      <div className="hero-tour-card relative overflow-hidden rounded-[32px] bg-[var(--ft-card)] p-3 shadow-[var(--ft-shadow)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
+      <div className="hero-tour-card relative rounded-[32px] bg-[var(--ft-card)] p-3 shadow-[var(--ft-shadow)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
         <div className="mb-3 flex items-center gap-3 px-1">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">F</span>
           <span className="text-[12px] font-extrabold text-slate-800 dark:text-zinc-100">FinTwin AI</span>
