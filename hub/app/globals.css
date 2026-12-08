@@ -526,6 +526,57 @@ html[data-mobile] .ft-spend-budget-list {
   gap: 0.4rem !important;
 }
 
+/* Phone date picker: bottom-sheet overlay (portal + fixed) */
+html[data-mobile] .ft-date-picker-sheet {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  z-index: 90 !important;
+  border-radius: 1.75rem 1.75rem 0 0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 -18px 40px rgba(76, 29, 149, 0.18) !important;
+}
+html.dark[data-mobile] .ft-date-picker-sheet {
+  background: #111113 !important;
+}
+html[data-mobile] .ft-date-picker-scrim {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 80 !important;
+  background: rgba(15, 23, 42, 0.4) !important;
+}
+html.dark[data-mobile] .ft-date-picker-scrim {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Phone: show compact ledger table with merchant text (not avatar-only) */
+html[data-mobile] .ft-mobile-txn-list {
+  display: block !important;
+  width: 100% !important;
+}
+html[data-mobile] .ft-desktop-ledger {
+  display: none !important;
+}
+html[data-mobile] .ft-ledger-avatar {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-width: 1.75rem !important;
+  max-width: 1.75rem !important;
+  flex: 0 0 1.75rem !important;
+  display: inline-flex !important;
+  grid-template-columns: none !important;
+}
+html[data-mobile] .ft-ledger-txn-copy {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
 .hero-tour {
   perspective: 1800px;
 }
@@ -551,6 +602,62 @@ html[data-mobile] .ft-spend-budget-list {
 }
 @media (min-width: 1800px) {
   .hero-tour { --hero-zoom: 1.16; }
+}
+/* Large displays (1923px and up): the whole page is already zoomed up, so the
+   walkthrough card drops its own boost so it stays in proportion. */
+html[data-wide] .hero-tour { --hero-zoom: 0.88; }
+
+/* Landing "Understand, forecast, and simulate" board: desktop grid vs the
+   stacked thread with swipeable columns. Explicit so generic mobile .grid rules
+   can't force the desktop grid onto phones. */
+@media (max-width: 1023px) {
+  html #money-board .ft-board-desktop { display: none !important; }
+  html #money-board .ft-board-mobile { display: block !important; }
+}
+@media (min-width: 1024px) {
+  html:not([data-mobile]):not([data-fit]) #money-board .ft-board-mobile { display: none !important; }
+}
+/* 681–1279px is zoomed to a 1280px layout, so it always gets the desktop grid */
+html[data-fit] #money-board .ft-board-desktop { display: grid !important; }
+html[data-fit] #money-board .ft-board-mobile { display: none !important; }
+html[data-mobile] #money-board .ft-board-desktop { display: none !important; }
+html[data-mobile] #money-board .ft-board-mobile { display: block !important; width: 100% !important; }
+html[data-mobile] #money-board .ft-board-mobile > div:first-child { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+html[data-mobile] #money-board .ft-board-columns {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scroll-snap-type: x mandatory;
+}
+html[data-mobile] #money-board .ft-board-columns > div {
+  flex: 0 0 82% !important;
+  width: 82% !important;
+  scroll-snap-align: start;
+}
+
+/* Large displays (1923–2560px): larger hero copy beside the smaller card */
+html[data-wide] .ft-hero .ft-hero-copy .ft-chip {
+  font-size: 0.95rem !important;
+  padding: 0.4rem 0.9rem !important;
+}
+html[data-wide] .ft-hero .ft-hero-copy h1 {
+  font-size: 3.6rem !important;
+  max-width: none !important;
+}
+html[data-wide] .ft-hero .ft-hero-copy h1 + p {
+  font-size: 1.3rem !important;
+  line-height: 1.6 !important;
+  max-width: 40rem !important;
+}
+html[data-wide] .ft-hero .ft-hero-copy .ft-hero-points {
+  font-size: 1.05rem !important;
+}
+html[data-wide] .ft-hero .ft-hero-copy .ft-hero-points > li + li {
+  margin-top: 0.6rem !important;
+}
+html[data-wide] .ft-hero .ft-hero-copy .ft-hero-ctas .ft-btn {
+  font-size: 1.05rem !important;
+  padding: 0.85rem 1.6rem !important;
 }
 
 .hero-tour-card {
@@ -831,9 +938,15 @@ html[data-mobile] .ft-spend-budget-list {
 
 /* While the page is zoomed (below 1280px), viewport-height units shrink with
    it; divide by the zoom so full-height sections still fill the screen. */
-html[data-fit] .min-h-screen {
+html[data-fit] .min-h-screen,
+html[data-wide] .min-h-screen {
   min-height: calc(100vh / var(--ft-zoom));
 }
+/* Same for full-height app chrome while zoomed up on large displays
+   (1923–2560px), so sidebars and the chat panel still reach the bottom. */
+html[data-wide] .h-screen { height: calc(100vh / var(--ft-zoom)); }
+html[data-wide] .h-dvh { height: calc(100dvh / var(--ft-zoom)); }
+html[data-wide] .min-h-dvh { min-height: calc(100dvh / var(--ft-zoom)); }
 
 /* Compact cards at ≤1300px: less padding inside cards and less space between
    them. Unlayered, so these win over the Tailwind utilities they adjust;
@@ -889,6 +1002,7 @@ html[data-fit] .min-h-screen {
   .text-4xl { font-size: 2.1rem; line-height: 2.25rem; }
   .sm\:text-2xl { font-size: 1.42rem; line-height: 1.7rem; }
   .sm\:text-3xl { font-size: 1.75rem; line-height: 2rem; }
+  .ft-app main p.ft-twin-explainer-copy { font-size: 0.82rem; line-height: 1.5; }
   .sm\:text-4xl { font-size: 2.1rem; line-height: 2.25rem; }
   .sm\:text-\[2\.75rem\] { font-size: 2.5rem; line-height: 1; }
 
@@ -1761,6 +1875,59 @@ html[data-mobile] .ft-mobile-drawer-signup {
     justify-content: center !important;
     grid-template-columns: none !important;
   }
+  .ft-app main .ft-twin-point-icon {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    min-width: 2.75rem !important;
+    max-width: 2.75rem !important;
+    padding: 0 !important;
+    flex: 0 0 2.75rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-template-columns: none !important;
+  }
+  /* Ledger avatar used `grid` for centering; mobile `.grid { width:100% }` crushed txn text */
+  .ft-app main .ft-ledger-avatar {
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    min-width: 1.75rem !important;
+    max-width: 1.75rem !important;
+    min-height: 1.75rem !important;
+    max-height: 1.75rem !important;
+    padding: 0 !important;
+    flex: 0 0 1.75rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-template-columns: none !important;
+  }
+  .ft-app main .ft-mobile-txn-list {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ft-app main .ft-mobile-ledger-table {
+    display: table !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  .ft-app main .ft-ledger-txn-cell {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .ft-app main .ft-ledger-txn-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .ft-app main .ft-desktop-ledger {
+    display: none !important;
+  }
   .ft-app main .ft-jump-link {
     display: flex !important;
     flex-direction: row !important;
@@ -1996,6 +2163,32 @@ html[data-mobile] .ft-mobile-drawer-signup {
   .ft-app section > div > .mx-auto {
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
+  }
+
+  /* Card explainer copy (e.g. "How this twin works"): compact on phones */
+  .ft-app main .ft-card h2 {
+    font-size: 1.15rem !important;
+    line-height: 1.25 !important;
+  }
+  .ft-app main .ft-card h3 {
+    font-size: 0.98rem !important;
+    line-height: 1.3 !important;
+  }
+  .ft-app main .ft-card p:not(.tabular-nums):is(.text-base, .text-lg, .text-\[15px\], .sm\:text-lg) {
+    font-size: 0.85rem !important;
+    line-height: 1.5 !important;
+  }
+  .ft-app main .ft-card p.ft-twin-explainer-copy {
+    font-size: 0.8rem !important;
+    line-height: 1.5 !important;
+  }
+  .ft-app main .ft-card p.text-sm:not(.tabular-nums) {
+    font-size: 0.8rem !important;
+  }
+  .ft-app main .ft-card span.rounded-full.text-sm {
+    font-size: 0.75rem !important;
+    padding: 0.25rem 0.7rem !important;
+    min-height: 0 !important;
   }
 
   /* Touch targets */
@@ -2642,6 +2835,23 @@ html[data-mobile] .ft-mobile-drawer-signup {
   .ft-mobile-txn-list { display: block !important; width: 100% !important; }
   .ft-desktop-ledger { display: none !important; }
 
+  .ft-date-picker-sheet {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    z-index: 90 !important;
+    border-radius: 1.75rem 1.75rem 0 0 !important;
+  }
+  .ft-date-picker-scrim {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 80 !important;
+  }
+
   .ft-spend-donut-total-mobile {
     display: block !important;
     width: 100% !important;
@@ -2806,6 +3016,138 @@ html[data-mobile] .ft-mobile-drawer-signup {
     width: 100%;
   }
 
+  /* Fixed-size icon tiles: never let mobile .grid/.rounded-* stretch rules widen them */
+  .ft-app main .shrink-0.place-items-center:is(.h-6, .h-7, .h-8, .h-9, .h-10, .h-11, .h-12),
+  .ft-app main .shrink-0.items-center.justify-center:is(.h-6, .h-7, .h-8, .h-9, .h-10, .h-11, .h-12):is(.rounded-full, .rounded-xl, .rounded-2xl) {
+    padding: 0 !important;
+    margin-inline: 0 !important;
+    flex-grow: 0 !important;
+    flex-shrink: 0 !important;
+    grid-template-columns: none !important;
+  }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-6 { width: 1.5rem !important; max-width: 1.5rem !important; min-width: 1.5rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-7 { width: 1.75rem !important; max-width: 1.75rem !important; min-width: 1.75rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-8 { width: 2rem !important; max-width: 2rem !important; min-width: 2rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-9 { width: 2.25rem !important; max-width: 2.25rem !important; min-width: 2.25rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-10 { width: 2.5rem !important; max-width: 2.5rem !important; min-width: 2.5rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-11 { width: 2.75rem !important; max-width: 2.75rem !important; min-width: 2.75rem !important; }
+  .ft-app main .shrink-0:is(.place-items-center, .justify-center).w-12 { width: 3rem !important; max-width: 3rem !important; min-width: 3rem !important; }
+
+  /* Finances AI Insights rows: icon left, copy fills the rest */
+  .ft-app main .ft-card .ft-insight-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 0.7rem !important;
+    width: 100% !important;
+    padding: 0.75rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-card .ft-insight-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    min-width: 2rem !important;
+    max-width: 2rem !important;
+    flex: 0 0 2rem !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+  }
+  .ft-app main .ft-card .ft-insight-copy {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow-wrap: anywhere;
+  }
+  .ft-app main .ft-card .ft-insight-copy > span:first-child {
+    font-size: 0.88rem !important;
+    line-height: 1.3 !important;
+  }
+  .ft-app main .ft-card .ft-insight-copy > span:last-child {
+    font-size: 0.8rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Finances ledger: stacked toolbar + standard list rows */
+  .ft-app main .ft-card .ft-ledger-toolbar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem !important;
+  }
+  .ft-app main .ft-card .ft-ledger-toolbar > label {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  .ft-app main .ft-card .ft-ledger-toolbar label.ml-auto {
+    min-height: 2.75rem !important;
+    padding: 0 0.85rem !important;
+  }
+  .ft-app main .ft-card .ft-ledger-toolbar input,
+  .ft-app main .ft-card .ft-ledger-toolbar select {
+    width: 100% !important;
+    font-size: 0.9rem !important;
+  }
+  .ft-app main .ft-card ul.ft-mobile-txn-list {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .ft-app main .ft-card .ft-fin-txn-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    padding: 0.75rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-card .ft-fin-txn-avatar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    min-width: 2.25rem !important;
+    max-width: 2.25rem !important;
+    flex: 0 0 2.25rem !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    font-size: 0.8rem !important;
+    font-style: normal !important;
+  }
+  .ft-app main .ft-card .ft-fin-txn-copy {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    text-align: left !important;
+  }
+  .ft-app main .ft-card .ft-fin-txn-copy > span:first-child {
+    font-size: 0.9rem !important;
+    line-height: 1.3 !important;
+  }
+  .ft-app main .ft-card .ft-fin-txn-copy > span:last-child {
+    font-size: 0.75rem !important;
+    line-height: 1.3 !important;
+    margin-top: 0.15rem;
+  }
+  .ft-app main .ft-card .ft-fin-txn-amount {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-size: 0.85rem !important;
+  }
+
   .ft-assistant-grid > .ft-assistant-chat {
     order: -1;
     height: min(28rem, 70vh) !important;
@@ -2859,4 +3201,1036 @@ html[data-mobile] .ft-mobile-drawer-signup {
     align-items: center !important;
     text-align: center !important;
   }
+}
+
+/* ── Finances "Ask FinTwin" bar ──
+   Copy left, input pill right; wraps to stacked when space runs out.
+   Send button is a fixed 44px circle at every width (the global mobile
+   touch-target min-height used to stretch it into an oval). */
+form.ft-ask-bar .ft-ask-field {
+  min-height: 3.5rem;
+  box-sizing: border-box;
+}
+form.ft-ask-bar .ft-ask-field input {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+form.ft-ask-bar .ft-ask-send {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  min-width: 2.75rem !important;
+  max-width: 2.75rem !important;
+  min-height: 2.75rem !important;
+  max-height: 2.75rem !important;
+  flex: 0 0 2.75rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 680px) {
+  .ft-app main form.ft-ask-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.85rem !important;
+    width: 100% !important;
+    padding: 1rem !important;
+    border-radius: 1.25rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main form.ft-ask-bar .ft-ask-copy {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .ft-app main form.ft-ask-bar .ft-ask-title {
+    font-size: 0.95rem !important;
+    line-height: 1.3 !important;
+  }
+  .ft-app main form.ft-ask-bar .ft-ask-sub {
+    font-size: 0.8rem !important;
+    line-height: 1.45 !important;
+    margin-top: 0.2rem !important;
+  }
+  .ft-app main form.ft-ask-bar .ft-ask-field {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    min-height: 3.25rem !important;
+    padding: 0.25rem 0.25rem 0.25rem 1rem !important;
+    border-radius: 9999px !important;
+  }
+  .ft-app main form.ft-ask-bar .ft-ask-field input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* ═══════════ INTELLIGENCE PAGE (≤680px) ═══════════
+   Same rhythm as Overview/Finances: compact hero, stacked header,
+   2-up metric tiles, fixed icon tiles, aligned card headers. */
+@media (max-width: 680px) {
+  .ft-app main .ft-intel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .ft-app main .ft-intel > * + * {
+    margin-top: 0 !important;
+  }
+
+  /* Hero */
+  .ft-app main .ft-intel .ft-intel-hero {
+    padding: 0.9rem !important;
+    border-radius: 1.15rem !important;
+  }
+  .ft-app main .ft-intel .ft-intel-head {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    padding: 0 !important;
+  }
+  .ft-app main .ft-intel .ft-intel-title {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+  }
+  .ft-app main .ft-intel .ft-intel-title h1 {
+    font-size: 1.45rem !important;
+    line-height: 1.15 !important;
+  }
+  .ft-app main .ft-intel .ft-intel-title p {
+    font-size: 0.8rem !important;
+    line-height: 1.4 !important;
+    margin-top: 0.15rem;
+  }
+  .ft-app main .ft-intel .ft-intel-head > :not(.ft-intel-title) {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ft-app main .ft-intel .ft-intel-head > :not(.ft-intel-title) > button {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  /* Fixed icon tiles: keep square, never stretched by mobile .grid rules */
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center {
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin-inline: 0 !important;
+    flex-grow: 0 !important;
+    grid-template-columns: none !important;
+    aspect-ratio: 1 / 1;
+  }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.w-4 { width: 1rem !important; min-width: 1rem !important; max-width: 1rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.w-6 { width: 1.5rem !important; min-width: 1.5rem !important; max-width: 1.5rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.w-9 { width: 2.25rem !important; min-width: 2.25rem !important; max-width: 2.25rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.w-10 { width: 2.5rem !important; min-width: 2.5rem !important; max-width: 2.5rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.w-11 { width: 2.5rem !important; min-width: 2.5rem !important; max-width: 2.5rem !important; height: 2.5rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.h-4 { height: 1rem !important; }
+  .ft-app main .ft-intel .grid.shrink-0.place-items-center.h-6 { height: 1.5rem !important; }
+
+  /* Icon buttons: true 44px circles (global touch min-height made them ovals) */
+  .ft-app main .ft-intel button.ft-intel-icon-btn {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    min-width: 2.75rem !important;
+    max-width: 2.75rem !important;
+    min-height: 2.75rem !important;
+    max-height: 2.75rem !important;
+    flex: 0 0 2.75rem !important;
+    border-radius: 9999px !important;
+  }
+  .ft-app main .ft-intel form:has(.ft-intel-icon-btn) {
+    padding: 0.25rem 0.25rem 0.25rem 0.5rem !important;
+  }
+
+  /* Card headers: title block left, actions wrap under on tight widths */
+  .ft-app main .ft-intel .ft-intel-card-head {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 0.65rem !important;
+  }
+  .ft-app main .ft-intel .ft-intel-card-head > :first-child {
+    flex: 1 1 14rem !important;
+    min-width: 0 !important;
+  }
+  .ft-app main .ft-intel .ft-intel-card-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-left: auto !important;
+  }
+
+  /* Metric tiles: 2-up grid like the Overview KPI band */
+  .ft-app main .ft-intel .ft-intel-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+  }
+  .ft-app main .ft-intel .ft-intel-metric {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.75rem !important;
+    border-radius: 0.9rem !important;
+  }
+  .ft-app main .ft-intel .ft-intel-metric > p:first-child {
+    font-size: 1rem !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
+  }
+  .ft-app main .ft-intel .ft-intel-metric > p + p {
+    font-size: 0.7rem !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Quick actions: 2-up tiles */
+  .ft-app main .ft-intel .ft-intel-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+  }
+  .ft-app main .ft-intel .ft-intel-action {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.75rem !important;
+    min-height: 0 !important;
+  }
+
+  /* Chat panel: shorter on phones */
+  .ft-app main .ft-intel .ft-assistant-chat {
+    height: min(30rem, 72vh) !important;
+    max-height: min(30rem, 72vh) !important;
+  }
+
+  /* List rows inside cards: consistent padding, text never collides */
+  .ft-app main .ft-intel .ft-card li.rounded-2xl,
+  .ft-app main .ft-intel .ft-card dl > div.rounded-2xl,
+  .ft-app main .ft-intel .ft-card .space-y-2 > div.rounded-2xl {
+    padding: 0.6rem 0.75rem !important;
+    gap: 0.5rem !important;
+    font-size: 0.82rem !important;
+  }
+  .ft-app main .ft-intel .ft-card li > .min-w-0,
+  .ft-app main .ft-intel .ft-card li > div > .min-w-0 {
+    flex: 1 1 auto;
+  }
+  .ft-app main .ft-intel .ft-card pre {
+    font-size: 0.7rem !important;
+  }
+}
+
+/* Intelligence: health-flag badges stay 20px circles at every width */
+.ft-intel .ft-intel-flag-dot {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  min-width: 1.25rem !important;
+  max-width: 1.25rem !important;
+  flex: 0 0 1.25rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+}
+.ft-intel .ft-intel-flag {
+  align-items: center;
+  line-height: 1.35;
+}
+
+/* Intelligence "Generate a Report" buttons: compact type on phones */
+@media (max-width: 900px) {
+  .ft-app main .ft-intel .ft-intel-report-btn {
+    font-size: 0.78rem !important;
+    line-height: 1.3 !important;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem !important;
+  }
+}
+
+/* Intelligence "Ask next" prompts: full question always visible */
+.ft-intel .ft-intel-ask-next {
+  height: auto !important;
+  min-height: 2.75rem;
+  white-space: normal !important;
+}
+.ft-intel .ft-intel-ask-next > span {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+@media (max-width: 900px) {
+  .ft-app main .ft-intel .ft-intel-ask-next {
+    font-size: 0.82rem !important;
+    line-height: 1.35 !important;
+    padding: 0.6rem 0.75rem !important;
+  }
+}
+
+/* ═══════════ FINTWIN AI CHAT — floating feather launcher + panel ═══════════ */
+.ft-chat-launcher {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: inline-grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  min-height: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+/* rotating shimmer ring */
+.ft-chat-launcher-glow {
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, #a78bfa, #f0abfc, #fde68a, #7c3aed, #22d3ee, #a78bfa);
+  filter: blur(1px);
+  animation: ft-chat-spin 3.2s linear infinite;
+}
+.ft-chat-launcher-glow::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.55), rgba(139, 92, 246, 0) 70%);
+  animation: ft-chat-pulse 2.4s ease-in-out infinite;
+  z-index: -1;
+}
+.ft-chat-launcher-core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(120% 120% at 25% 15%, #a78bfa 0%, #7c3aed 45%, #4c1d95 100%);
+  box-shadow: 0 10px 28px -6px rgba(91, 33, 182, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s ease;
+}
+/* glint sweeping across the button */
+.ft-chat-launcher-core::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  animation: ft-chat-glint 3s ease-in-out infinite;
+}
+.ft-chat-launcher-core svg {
+  position: relative;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+}
+.ft-chat-launcher:hover .ft-chat-launcher-core { transform: scale(1.06); }
+.ft-chat-launcher:active .ft-chat-launcher-core { transform: scale(0.96); }
+.ft-chat-launcher:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 4px; }
+.ft-chat-launcher[data-open] .ft-chat-launcher-glow { animation-duration: 8s; opacity: 0.6; }
+.ft-chat-launcher[data-open] .ft-chat-launcher-core::before { display: none; }
+/* twinkling sparkles */
+.ft-chat-launcher-spark {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px #f0abfc);
+  animation: ft-chat-twinkle 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.ft-chat-launcher-spark-a { top: -0.2rem; right: 0.1rem; }
+.ft-chat-launcher-spark-b { bottom: 0.15rem; left: -0.25rem; width: 0.38rem; height: 0.38rem; animation-delay: 1.1s; }
+
+@keyframes ft-chat-spin { to { transform: rotate(360deg); } }
+@keyframes ft-chat-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 50% { opacity: 0.9; transform: scale(1.08); } }
+@keyframes ft-chat-glint { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes ft-chat-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+/* Panel */
+.ft-chat-panel {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.5rem);
+  z-index: 69;
+  display: flex;
+  flex-direction: column;
+  width: min(24.5rem, calc(100vw - 2.5rem));
+  height: min(38rem, calc(100dvh - 8rem));
+  padding: 0.9rem;
+  gap: 0.7rem;
+  border-radius: 1.5rem;
+  background: #fbfaff;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 24px 60px -18px rgba(76, 29, 149, 0.35), 0 4px 14px rgba(76, 29, 149, 0.08);
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.96);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.22s;
+}
+.ft-chat-panel[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.dark .ft-chat-panel {
+  background: #111113;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(139, 92, 246, 0.12);
+}
+.ft-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #f1edfd;
+}
+.dark .ft-chat-head { border-color: rgba(255, 255, 255, 0.06); }
+.ft-chat-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+.ft-chat-avatar-lg { flex-basis: 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 0.9rem; box-shadow: 0 6px 16px -6px rgba(109, 40, 217, 0.6); }
+.ft-chat-avatar-user { border-radius: 9999px; color: #c2410c; background: #ffedd5; }
+.ft-chat-close {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: 9999px;
+  color: #64748b;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ft-chat-close:hover { background: #f5f3ff; color: #6d28d9; }
+.dark .ft-chat-close { color: #a1a1aa; }
+.dark .ft-chat-close:hover { background: rgba(255, 255, 255, 0.06); color: #c4b5fd; }
+.ft-chat-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-right: 0.1rem;
+}
+.ft-chat-starter {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.8rem;
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #ede9fe;
+  transition: box-shadow 0.15s ease;
+}
+.ft-chat-starter:hover { box-shadow: inset 0 0 0 1px #c4b5fd; }
+.dark .ft-chat-starter { background: #161618; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.ft-chat-suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.ft-chat-chip {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #6d28d9;
+  background: #f5f3ff;
+  box-shadow: inset 0 0 0 1px #ede9fe;
+  transition: background 0.15s ease;
+}
+.ft-chat-chip:hover { background: #ede9fe; }
+.dark .ft-chat-chip { color: #c4b5fd; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.ft-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border-radius: 9999px;
+  background: #f5f3ff;
+  box-shadow: inset 0 0 0 1px #ede9fe;
+}
+.ft-chat-form:focus-within { box-shadow: inset 0 0 0 1.5px #a78bfa; }
+.dark .ft-chat-form { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.ft-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.85rem;
+  background: transparent;
+  outline: none;
+}
+.ft-chat-send {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: 9999px;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.ft-chat-send:disabled { opacity: 0.45; cursor: not-allowed; }
+.ft-chat-send:not(:disabled):hover { transform: translateY(-1px); }
+
+/* Phones: panel becomes a bottom sheet above the launcher */
+@media (max-width: 680px) {
+  .ft-chat-launcher {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: 3.4rem;
+    height: 3.4rem;
+    min-height: 3.4rem;
+  }
+  .ft-chat-panel {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.1rem);
+    width: auto;
+    height: min(34rem, calc(100dvh - 6.5rem));
+    padding: 0.75rem;
+    border-radius: 1.25rem;
+  }
+  .ft-chat-chip { font-size: 0.72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-chat-launcher-glow,
+  .ft-chat-launcher-glow::after,
+  .ft-chat-launcher-core::before,
+  .ft-chat-launcher-spark { animation: none !important; }
+  .ft-chat-panel { transition: none !important; }
+}
+.ft-chat-signin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 8px 20px -8px rgba(109, 40, 217, 0.6);
+}
+.ft-chat-signin:hover { filter: brightness(1.06); }
+
+/* Provenance banner ("MIXED · FinTwin does not connect…"): compact on small
+   screens. Keyed on the fit/mobile flags set in app/layout.tsx so it also
+   applies in the 681–1279px fit-zoom range, where width media queries don't. */
+html[data-fit] .ft-app .ft-provenance,
+html[data-mobile] .ft-app .ft-provenance {
+  font-size: 0.85rem !important;
+  line-height: 1.45 !important;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0.85rem !important;
+}
+html[data-fit] .ft-app .ft-provenance .ft-provenance-tag,
+html[data-mobile] .ft-app .ft-provenance .ft-provenance-tag {
+  font-size: 0.68rem !important;
+  line-height: 1.3 !important;
+  padding: 0.1rem 0.4rem !important;
+  margin-right: 0.35rem !important;
+  vertical-align: 1px;
+}
+
+/* Chat: full-screen sheet on small screens (flag set from real window width) */
+.ft-chat-panel[data-fullscreen] {
+  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  max-height: none;
+  z-index: 300;
+  padding: max(0.85rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right))
+    max(0.85rem, env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: bottom center;
+  transform: translateY(24px);
+}
+.ft-chat-panel[data-fullscreen][data-open] {
+  transform: none;
+}
+.ft-chat-panel[data-fullscreen] .ft-chat-close {
+  flex-basis: 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+.dark .ft-chat-panel[data-fullscreen] .ft-chat-close {
+  background: rgba(255, 255, 255, 0.06);
+  color: #c4b5fd;
+}
+
+/* Phones: chat always fills the whole screen (CSS path, independent of JS) */
+html[data-mobile] .ft-chat-panel,
+html[data-mobile] .ft-chat-panel[data-fullscreen] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  z-index: 300 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: max(0.85rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right))
+    max(0.85rem, env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left)) !important;
+}
+@media (max-width: 680px) {
+  .ft-chat-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    z-index: 300 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+/* Launcher never sits on top of the full-screen sheet */
+html[data-mobile] .ft-chat-panel[data-open] ~ .ft-chat-launcher,
+.ft-chat-panel[data-fullscreen][data-open] ~ .ft-chat-launcher {
+  display: none !important;
+}
+.ft-chat-panel[data-fullscreen] .ft-chat-head p,
+html[data-mobile] .ft-chat-panel .ft-chat-head p {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+.ft-chat-panel[data-fullscreen] .ft-chat-head p > span:first-child,
+html[data-mobile] .ft-chat-panel .ft-chat-head p > span:first-child {
+  margin-top: 0.35rem;
+}
+.ft-chat-chip:disabled { opacity: 0.55; cursor: progress; }
+.ft-chat-chip[data-active] {
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: none;
+}
+.dark .ft-chat-chip[data-active] { color: #fff; background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+/* Chart axis numbers: smaller on small screens (fit-zoom + phones) */
+html[data-fit] .ft-app .recharts-cartesian-axis-tick text,
+html[data-mobile] .ft-app .recharts-cartesian-axis-tick text {
+  font-size: 10px !important;
+}
+html[data-mobile] .ft-app .recharts-cartesian-axis-tick text {
+  font-size: 9.5px !important;
+}
+
+/* Simulations "Financial runway" figure: smaller on small screens */
+html[data-fit] .ft-app .ft-sim-runway-value,
+html[data-mobile] .ft-app .ft-sim-runway-value {
+  font-size: 2rem !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em !important;
+}
+html[data-fit] .ft-app .ft-sim-runway-list,
+html[data-mobile] .ft-app .ft-sim-runway-list {
+  font-size: 0.82rem !important;
+  line-height: 1.5 !important;
+}
+
+/* Simulations "Assumptions in force" cards: compact copy on small screens
+   (fit-zoom range and phones). */
+html[data-fit] .ft-app .ft-sim-assumptions > li,
+html[data-mobile] .ft-app .ft-sim-assumptions > li {
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
+  padding: 0.55rem 0.7rem !important;
+}
+
+/* Finances overview "Keep your twin sharp" tiles: one tile per row on phones,
+   icon tiles square and centred, under the global mobile card rules. */
+html[data-mobile] .ft-app .ft-next-steps .ft-next-step {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 0.75rem !important;
+}
+html[data-mobile] .ft-app .ft-next-steps .ft-next-step > span:first-child {
+  display: grid !important;
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  min-width: 2.5rem !important;
+  max-width: 2.5rem !important;
+  flex: 0 0 2.5rem !important;
+  padding: 0 !important;
+}
+html[data-mobile] .ft-app main .ft-card.ft-next-steps .ft-next-steps-grid.grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.6rem !important;
+}
+html[data-mobile] .ft-app main .ft-card.ft-next-steps .ft-next-step > span:first-child {
+  place-items: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 2.5rem !important;
+  min-height: 2.5rem !important;
+  max-height: 2.5rem !important;
+}
+
+/* Overview Income / Expenses / Net cash flow / Savings rate cards: one card
+   per row (four rows) below 600px. Beats the generic "grids inside cards are
+   2-up" mobile rule. */
+@media (max-width: 600px) {
+  html .ft-app main :is(.ft-card, .ft-app-panel) .ft-mini-stats.grid,
+  html .ft-app main .ft-mini-stats.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.75rem !important;
+  }
+}
+
+/* Settings page on phones (≤680px): compact type everywhere except the main
+   "Settings" heading. Covers the page's cards, toggles and the Feedback center. */
+html[data-mobile] .ft-app main .ft-settings {
+  font-size: 0.85rem;
+}
+html[data-mobile] .ft-app main .ft-settings > div:first-child > p {
+  font-size: 0.82rem !important;
+  line-height: 1.45 !important;
+}
+html[data-mobile] .ft-app main .ft-settings :is(h2, h3, .text-lg, .text-base) {
+  font-size: 0.95rem !important;
+  line-height: 1.35 !important;
+}
+html[data-mobile] .ft-app main .ft-settings :is(p, span, li, dt, dd, label, a, button, input, textarea, .text-sm):not(h1):not(.text-xs):not([class*="text-["]) {
+  font-size: 0.8rem !important;
+  line-height: 1.45 !important;
+}
+html[data-mobile] .ft-app main .ft-settings .text-xs {
+  font-size: 0.7rem !important;
+  line-height: 1.4 !important;
+}
+html[data-mobile] .ft-app main .ft-settings :is(.text-\[11px\], .text-\[10px\]) {
+  font-size: 0.66rem !important;
+  line-height: 1.35 !important;
+}
+/* Keep icon-only glyph wrappers and inner spans inheriting from their parent. */
+html[data-mobile] .ft-app main .ft-settings :is(p, li, dt, dd, button, a, label) span:not([class*="text-"]) {
+  font-size: inherit !important;
+}
+
+/* Footer brand blurb on phones (≤680px): same compact size as the Settings copy */
+html[data-mobile] footer .ft-footer-brand > p {
+  font-size: 0.8rem !important;
+  line-height: 1.45 !important;
+}
+html[data-mobile] footer .ft-footer-brand > p + p {
+  margin-top: 0.35rem !important;
+}
+
+/* Dashboard hero chips (Live twin · As of · accounts/ledger rows): chips size
+   to their text, on one line, instead of the generic 2-up grid. */
+html[data-mobile] .ft-app main .ft-twin-chips.flex.flex-wrap.gap-2 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  grid-template-columns: none !important;
+  gap: 0.4rem !important;
+}
+html[data-mobile] .ft-app main .ft-twin-chips.flex.flex-wrap.gap-2 > span {
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 418px) {
+  html[data-mobile] .ft-app main .ft-twin-chips.flex.flex-wrap.gap-2 > span {
+    font-size: 0.68rem !important;
+    padding: 0.25rem 0.6rem !important;
+  }
+}
+
+/* Dashboard health checklist on phones (≤680px): same compact text size */
+html[data-mobile] .ft-app main ul.ft-health-flags > li,
+html[data-mobile] .ft-app main .ft-intel li.ft-intel-flag,
+html[data-mobile] .ft-app main li.ft-health-flag {
+  font-size: 0.8rem !important;
+  line-height: 1.45 !important;
+}
+
+/* Finances ledger toolbar on phones: section dropdown and search each take a
+   full row, so their text is never cut off (beats the generic 2-up rule for
+   .flex.flex-wrap.gap-2 inside cards). */
+html[data-mobile] .ft-app main .ft-card .ft-ledger-toolbar.flex.flex-wrap.gap-2 {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-columns: none !important;
+  gap: 0.5rem !important;
+}
+html[data-mobile] .ft-app main .ft-card .ft-ledger-toolbar.flex.flex-wrap.gap-2 > .ft-ledger-mobile-select,
+html[data-mobile] .ft-app main .ft-card .ft-ledger-toolbar.flex.flex-wrap.gap-2 > label.ml-auto {
+  width: 100% !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+/* Landing "Ask your twin" question chips: keep the icon centred in its box on
+   phones (a generic mobile flex rule was pinning it to the top). */
+html[data-mobile] .ft-partner-questions .ft-partner-q .ft-partner-q-icon {
+  display: grid !important;
+  place-items: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-height: 2.25rem !important;
+  max-height: 2.25rem !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  align-self: center !important;
+}
+html[data-mobile] .ft-partner-questions .ft-partner-q .ft-partner-q-icon svg {
+  width: 1rem !important;
+  height: 1rem !important;
+  margin: 0 !important;
+}
+
+/* Dashboard pulse tiles: smaller "vs previous period" suffix at ≤600px */
+@media (max-width: 600px) {
+  html .ft-app main .ft-pulse-value .ft-pulse-suffix {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    opacity: 0.85;
+  }
+  /* Word values such as "Unavailable" or "n/a": same smaller size */
+  html .ft-app main .ft-pulse-value.ft-pulse-word {
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+  }
+}
+
+/* ═══════════ THEMED DROPDOWN (components/ui/select.tsx) ═══════════
+   Core layout is also inlined in the component; these rules add polish. */
+.ft-select-list {
+  position: fixed;
+  z-index: 400;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 18px 40px -16px rgba(76, 29, 149, 0.35), 0 4px 12px rgba(76, 29, 149, 0.08);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: #1e293b;
+  animation: ft-select-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top center;
+  scrollbar-width: thin;
+  scrollbar-color: #ddd6fe transparent;
+}
+.ft-select-list[data-up] { transform-origin: bottom center; }
+.dark .ft-select-list {
+  background: #151517;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e4e4e7;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(139, 92, 246, 0.12);
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.ft-select-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.3;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+.ft-select-option[data-active] { background: #f5f3ff; color: #5b21b6; }
+.ft-select-option[aria-selected="true"] { font-weight: 600; color: #6d28d9; }
+.ft-select-option[aria-selected="true"][data-active] { background: #ede9fe; }
+.ft-select-option[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.dark .ft-select-option[data-active] { background: rgba(139, 92, 246, 0.14); color: #ddd6fe; }
+.dark .ft-select-option[aria-selected="true"] { color: #c4b5fd; }
+.dark .ft-select-option[aria-selected="true"][data-active] { background: rgba(139, 92, 246, 0.22); }
+.ft-select-option-icon { width: 1rem; height: 1rem; flex: 0 0 1rem; color: #7c3aed; }
+.dark .ft-select-option-icon { color: #a78bfa; }
+.ft-select-option-desc { display: block; margin-top: 0.1rem; font-size: 0.72rem; font-weight: 400; color: #64748b; }
+.dark .ft-select-option-desc { color: #a1a1aa; }
+.ft-select-check { width: 1rem; height: 1rem; flex: 0 0 1rem; color: #7c3aed; }
+.dark .ft-select-check { color: #a78bfa; }
+@keyframes ft-select-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ft-select-list[data-up] { animation-name: ft-select-in-up; }
+@keyframes ft-select-in-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ft-select-list { animation: none; } }
+/* Global mobile rules give every button min-height 2.75rem; keep triggers at their own size. */
+.ft-app .ft-select-trigger.h-8 { min-height: 2rem !important; }
+html[data-mobile] .ft-select-option { min-height: 2.75rem; font-size: 0.9rem; }
+
+/* ═══════════ SETTINGS · FEEDBACK & SUPPORT ═══════════ */
+.ft-feedback-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.9rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e9e3fd;
+  outline: none;
+  transition: box-shadow 0.15s ease;
+}
+input.ft-feedback-input,
+select.ft-feedback-input:not(.w-auto) {
+  height: 2.75rem;
+  padding-block: 0;
+  line-height: 2.75rem;
+}
+select.ft-feedback-input { padding-right: 2rem; cursor: pointer; }
+.ft-feedback-input::placeholder { color: #94a3b8; }
+/* No highlighted border on focus: the field keeps its resting outline.
+   Keyboard users still get a subtle cue via :focus-visible below. */
+.ft-feedback-input:focus { outline: none; box-shadow: inset 0 0 0 1px #e9e3fd; }
+.ft-feedback-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px #f43f5e; }
+.dark .ft-feedback-input { color: #f4f4f5; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.dark .ft-feedback-input:focus { outline: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+select.ft-feedback-input:focus-visible { box-shadow: inset 0 0 0 1px #c4b5fd; }
+.dark select.ft-feedback-input:focus-visible { box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.45); }
+.ft-feedback-tabs { overflow-x: auto; scrollbar-width: none; }
+.ft-feedback-tabs::-webkit-scrollbar { display: none; }
+.ft-feedback-tabs > button { min-width: max-content; }
+
+/* Small screens: keep rows, chips and bubbles compact and aligned.
+   Rows/badges keep their own icon sizes (global mobile rules stretch
+   .rounded-* children inside cards otherwise). */
+html[data-fit] .ft-app .ft-feedback,
+html[data-mobile] .ft-app .ft-feedback {
+  font-size: 0.875rem;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-topics {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.5rem !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+/* Feedback tabs on phones: one straight row, fixed height, labels never wrap
+   (short labels "New / Conversations / Admin" replace the long ones). */
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-tabs[role="tablist"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 0.25rem !important;
+  padding: 0.25rem !important;
+  overflow-x: auto !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-tabs > button {
+  display: inline-flex !important;
+  flex: 1 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+  height: 2.75rem !important;
+  min-height: 2.75rem !important;
+  max-height: 2.75rem !important;
+  padding: 0 0.8rem !important;
+  font-size: 0.8rem !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  width: auto !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-tabs > button > * {
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-tabs .ft-feedback-tab-label { display: none !important; }
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-tabs .ft-feedback-tab-short { display: inline !important; }
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-row > span:first-child {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  max-width: 2.25rem !important;
+  flex: 0 0 2.25rem !important;
+  padding: 0 !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-row,
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-messages {
+  padding: 0.7rem !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-messages li > div {
+  max-width: 92% !important;
+  width: auto !important;
+  padding: 0.55rem 0.75rem !important;
+  font-size: 0.82rem !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-sla {
+  font-size: 0.7rem !important;
+}
+html[data-mobile] .ft-app main .ft-feedback .ft-feedback-pulse > button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem !important;
+  font-size: 0.8rem !important;
 }

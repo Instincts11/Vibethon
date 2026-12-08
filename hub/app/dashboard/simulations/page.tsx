@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
+import { Select } from "@/components/ui/select";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ForecastResponse, type ScenarioResponse } from "@/lib/api";
 import { formatINR } from "@/lib/money";
@@ -132,8 +133,12 @@ function LiquidityLab({
             <div className="ft-sim-chart mt-2 h-72">
               <ResponsiveContainer>
                 <LineChart data={chart}>
-                  <XAxis dataKey="month" />
-                  <YAxis tickFormatter={(value: number) => `₹${Math.round(value / 100000)}L`} />
+                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} tickMargin={6} minTickGap={4} />
+                  <YAxis
+                    width={44}
+                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tickFormatter={(value: number) => `₹${Math.round(value / 100000)}L`}
+                  />
                   <Tooltip formatter={(value) => formatINR(Number(value))} />
                   <Line type="monotone" dataKey="balance" stroke="#7c3aed" strokeWidth={3} dot />
                   <Line type="monotone" dataKey="baseline" stroke="#c4b5fd" strokeDasharray="6 6" />
@@ -144,13 +149,26 @@ function LiquidityLab({
           <div className="grid gap-4 md:grid-cols-2">
             <section className="ft-card p-5">
               <h2 className="font-bold">Financial runway</h2>
-              <p className="mt-4 text-5xl font-extrabold text-violet-700 dark:text-violet-300">{data.runway_months ?? "—"}</p>
+              <p className="ft-sim-runway-value mt-3 text-4xl font-extrabold tracking-tight text-violet-700 dark:text-violet-300">{data.runway_months ?? "—"}</p>
               <p className="text-sm text-slate-500 dark:text-zinc-400">months of essential expenses from liquid savings</p>
-              <ul className="mt-4 space-y-1 text-sm">
-                <li>Essential {formatINR(data.essential_monthly)} / month</li>
-                <li>Discretionary {formatINR(data.discretionary_monthly)} / month</li>
-                <li>Total {formatINR(data.total_monthly)} / month</li>
-              </ul>
+              <dl className="ft-sim-runway-list mt-4 space-y-1.5 text-sm">
+                {[
+                  { label: "Essential", value: data.essential_monthly },
+                  { label: "Discretionary", value: data.discretionary_monthly },
+                  { label: "Total", value: data.total_monthly, strong: true },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className={`flex items-baseline justify-between gap-4 ${row.strong ? "border-t border-violet-100 pt-1.5 dark:border-white/10" : ""}`}
+                  >
+                    <dt className="text-slate-600 dark:text-zinc-300">{row.label}</dt>
+                    <dd className={`whitespace-nowrap tabular-nums ${row.strong ? "font-bold text-slate-900 dark:text-zinc-50" : "font-semibold text-slate-800 dark:text-zinc-100"}`}>
+                      {formatINR(row.value)}
+                      <span className="ml-1 text-xs font-medium text-slate-400 dark:text-zinc-500">/ month</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </section>
             <section className="ft-card p-5">
               <h2 className="font-bold">Scenario impact</h2>
@@ -183,7 +201,7 @@ function LiquidityLab({
               <Shield className="h-4 w-4 text-violet-600 dark:text-violet-400" />
               <h2 className="font-bold">Assumptions in force</h2>
             </div>
-            <ul className="mt-3 grid gap-2 md:grid-cols-2 text-sm text-slate-600 dark:text-zinc-300">
+            <ul className="ft-sim-assumptions mt-3 grid gap-2 md:grid-cols-2 text-sm text-slate-600 dark:text-zinc-300">
               {data.assumptions.map((item) => (
                 <li key={item} className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
                   {item}
@@ -198,16 +216,18 @@ function LiquidityLab({
             <h2 className="font-bold">Run a what-if scenario</h2>
           </div>
           <p className="text-sm text-slate-500 dark:text-zinc-400">See how life changes affect your finances. Outputs stay labeled as simulations.</p>
-          <label className="mt-4 block text-sm font-semibold">
-            Select scenario
-            <select className="mt-1 w-full rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5" value={scenario} onChange={(event) => onScenario(event.target.value)}>
-              {SCENARIOS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="mt-4 text-sm font-semibold">
+            <span id="ft-sim-scenario-label">Select scenario</span>
+            <div className="mt-1">
+              <Select
+                aria-labelledby="ft-sim-scenario-label"
+                variant="soft"
+                value={scenario}
+                onChange={onScenario}
+                options={SCENARIOS.map((item) => ({ value: item.id, label: item.label }))}
+              />
+            </div>
+          </div>
           {scenario === "salary_delay" ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {[15, 30, 45].map((item) => (
@@ -254,7 +274,7 @@ function RunwayPanel({ data, chart }: { data: ForecastResponse; chart: { month: 
       <div className="grid gap-4 md:grid-cols-3">
         <section className="ft-card p-6">
           <h2 className="font-bold">Essential runway</h2>
-          <p className="mt-4 text-5xl font-extrabold text-violet-700 dark:text-violet-300">{data.runway_months ?? "—"}</p>
+          <p className="ft-sim-runway-value mt-3 text-4xl font-extrabold tracking-tight text-violet-700 dark:text-violet-300">{data.runway_months ?? "—"}</p>
           <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">months covering essential expenses from liquid savings</p>
         </section>
         <section className="ft-card p-6">

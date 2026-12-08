@@ -36,14 +36,17 @@ app = FastAPI(
     lifespan=lifespan,
     description="FinTwin AI — digital twin finance APIs with deterministic intelligence.",
 )
+# Starlette runs the last-added middleware first. Keep CORS outermost so every
+# response (including 429s from RequestContextMiddleware) carries CORS headers.
+app.add_middleware(RequestContextMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After", "X-Request-ID"],
 )
-app.add_middleware(RequestContextMiddleware)
 app.include_router(v1_router, prefix="/api/v1")
 
 

@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { Select } from "@/components/ui/select";
 
 function useIsMobile(maxWidth = 680) {
   const [mobile, setMobile] = useState(false);
@@ -50,20 +51,16 @@ export function WorkspaceTabs({
 
   if (mobile && (selectWhenMobile || normalized.length > 6)) {
     return (
-      <label className="ft-workspace-tabs-select block w-full">
-        <span className="sr-only">Workspace section</span>
-        <select
+      <div className="ft-workspace-tabs-select block w-full">
+        <Select
+          aria-label="Workspace section"
+          variant="elevated"
+          size="lg"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="w-full appearance-none rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-violet-100 outline-none dark:bg-[#111113] dark:text-zinc-100 dark:ring-white/10"
-        >
-          {normalized.map((tab) => (
-            <option key={tab.label} value={tab.label}>
-              {tab.mobileLabel ?? tab.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={onChange}
+          options={normalized.map((tab) => ({ value: tab.label, label: tab.mobileLabel ?? tab.label, icon: tab.icon }))}
+        />
+      </div>
     );
   }
 

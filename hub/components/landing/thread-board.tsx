@@ -57,14 +57,14 @@ export function ThreadBoard() {
         </p>
       </div>
       <div id="money-board">
-        <div className="hidden items-start gap-3 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[392px_minmax(0,1fr)]">
+        <div className="ft-board-desktop hidden items-start gap-3 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[392px_minmax(0,1fr)]">
           <Thread className="h-[432px]" messages={messages} title={home?.household?.name ?? "Household"} />
           <Board columns={columns} />
         </div>
 
-        <div className="lg:hidden">
+        <div className="ft-board-mobile lg:hidden">
           <Thread messages={messages} title={home?.household?.name ?? "Household"} />
-          <div className="mt-4 -mx-2 flex gap-3 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="ft-board-columns mt-4 -mx-2 flex gap-3 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {columns.map((column) => (
               <div key={column.key} className="w-[280px] shrink-0">
                 <ColumnView column={column} />
@@ -278,12 +278,10 @@ function StatusMark({ status, count }: { status: Column["status"]; count: number
 }
 
 function SpendImage({ slices, total }: { slices: OverviewResponse["spending_by_category"]; total?: string }) {
-  let cursor = 0;
   const stops = slices
-    .map((slice) => {
-      const start = cursor;
-      cursor += slice.share;
-      return `${slice.color} ${start}% ${cursor}%`;
+    .map((slice, index) => {
+      const start = slices.slice(0, index).reduce((sum, item) => sum + item.share, 0);
+      return `${slice.color} ${start}% ${start + slice.share}%`;
     })
     .join(", ");
   return (

@@ -28,7 +28,15 @@ export function setAuthToken(token: string | null) {
 
 function readError(detail: string, status: number) {
   try {
-    const parsed = JSON.parse(detail) as { detail?: unknown };
+    const parsed = JSON.parse(detail) as {
+      detail?: unknown;
+      error?: { code?: string; message?: string; retry_after_seconds?: number };
+    };
+    if (parsed.error?.code === "rate_limited") {
+      const wait = parsed.error.retry_after_seconds;
+      return wait ? `Too many attempts. Try again in ${wait}s.` : "Too many attempts. Try again shortly.";
+    }
+    if (typeof parsed.error?.message === "string") return parsed.error.message;
     if (typeof parsed.detail === "string") return parsed.detail;
     if (Array.isArray(parsed.detail)) {
       const first = parsed.detail[0] as { msg?: string } | undefined;
@@ -100,6 +108,7 @@ export type SessionUser = {
   email: string;
   full_name: string;
   is_demo: boolean;
+  is_admin?: boolean;
 };
 
 export type AuthSession = {
@@ -289,4 +298,92 @@ export type HouseholdResponse = {
   upcoming_bills?: OverviewResponse["upcoming_bills"];
   data_limitations: string[];
   personal?: OverviewResponse;
+};
+
+
+// ── Feedback & support ─────────────────────────────────────────────────────
+
+export type FeedbackCategory = "bug" | "feature" | "data" | "account" | "billing" | "other";
+export type FeedbackStatus = "open" | "in_review" | "resolved" | "closed";
+export type FeedbackPriority = "low" | "normal" | "high" | "urgent";
+
+export type FeedbackSummary = {
+  id: string;
+  category: FeedbackCategory;
+  subject: string;
+  status: FeedbackStatus;
+  priority: FeedbackPriority;
+  sentiment: number | null;
+  resolution_rating: number | null;
+  created_at: string;
+  last_activity_at: string;
+  message_count: number;
+  last_message_preview: string;
+  last_author_role: "user" | "admin" | null;
+  unread: boolean;
+  // admin-only
+  moderation_flags?: string[];
+  allow_contact?: boolean;
+  page_context?: string | null;
+  client_info?: string | null;
+  user?: { id?: string; name: string; email: string | null };
+};
+
+export type FeedbackMessage = {
+  id: string;
+  author_role: "user" | "admin";
+  author_name: string | null;
+  body: string;
+  created_at: string;
+};
+
+export type FeedbackThread = FeedbackSummary & { messages: FeedbackMessage[]; redacted?: boolean };
+
+export type FeedbackInbox = {
+  items: FeedbackSummary[];
+  unread: number;
+  counts?: Record<FeedbackStatus, number>;
+  avg_resolution_rating?: number | null;
+};
+
+export const feedbackApi = {
+  list: () => request<FeedbackInbox>("/feedback"),
+  get: (id: string) => request<FeedbackThread>(`/feedback/${encodeURIComponent(id)}`),
+  create: (body: {
+    category: FeedbackCategory;
+    subject: string;
+    message: string;
+    sentiment?: number | null;
+    allow_contact: boolean;
+    page_context?: string;
+  }) => request<FeedbackThread>("/feedback", { method: "POST", body: JSON.stringify(body) }),
+  reply: (id: string, message: string) =>
+    request<FeedbackThread>(`/feedback/${encodeURIComponent(id)}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+  rate: (id: string, rating: number) =>
+    request<FeedbackThread>(`/feedback/${encodeURIComponent(id)}/rating`, {
+      method: "POST",
+      body: JSON.stringify({ rating }),
+    }),
+  resolve: (id: string) => request<FeedbackThread>(`/feedback/${encodeURIComponent(id)}/resolve`, { method: "POST" }),
+  admin: {
+    list: (params: { status?: string; category?: string; q?: string }) => {
+      const search = new URLSearchParams();
+      Object.entries(params).forEach(([key, value]) => value && search.set(key, value));
+      return request<FeedbackInbox>(`/admin/feedback?${search.toString()}`);
+    },
+    get: (id: string) => request<FeedbackThread>(`/admin/feedback/${encodeURIComponent(id)}`),
+    reply: (id: string, message: string, status?: FeedbackStatus) =>
+      request<FeedbackThread>(`/admin/feedback/${encodeURIComponent(id)}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ message, status }),
+      }),
+    update: (id: string, body: { status?: FeedbackStatus; priority?: FeedbackPriority }) =>
+      request<FeedbackThread>(`/admin/feedback/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      }),
+  },
 };

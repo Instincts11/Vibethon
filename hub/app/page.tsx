@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { HeroWalkthrough } from "@/components/landing/hero-walkthrough";
 import { InActionSection } from "@/components/landing/in-action";
+import { ThreadBoard } from "@/components/landing/thread-board";
 import { AppHeader } from "@/components/shell/app-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 
@@ -116,6 +117,12 @@ export default function HomePage() {
       </section>
 
       <InActionSection />
+
+      <section id="money-board-section" className="ft-section-muted pt-20">
+        <div className="mx-auto w-full max-w-screen-2xl px-6">
+          <ThreadBoard />
+        </div>
+      </section>
 
       <section id="use-cases" className="ft-section-muted py-20">
         <div className="mx-auto w-full max-w-screen-2xl px-6">

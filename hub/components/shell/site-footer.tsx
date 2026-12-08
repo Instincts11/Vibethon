@@ -79,7 +79,7 @@ export function SiteFooter() {
     <footer>
       <div className="border-t border-violet-100 bg-violet-50 text-slate-800 dark:border-white/10 dark:bg-[#111113] dark:text-white">
         <div className="mx-auto grid w-full max-w-screen-2xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          <div>
+          <div className="ft-footer-brand">
             <Logo />
             <p className="mt-5 max-w-xs text-sm leading-6 text-slate-500 dark:text-zinc-400">
               Your AI Financial Twin — understand spending, forecast cash flow, and plan with confidence.

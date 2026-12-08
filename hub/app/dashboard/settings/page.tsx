@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FeedbackCenter } from "@/components/settings/feedback-center";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -24,7 +25,7 @@ export default function SettingsPage() {
   const { theme } = useTheme();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.me() });
   const profile = me.data as
-    | { full_name?: string; email?: string; preferences?: { currency: string; timezone: string; financial_year_start_month: number } }
+    | { full_name?: string; email?: string; is_admin?: boolean; preferences?: { currency: string; timezone: string; financial_year_start_month: number } }
     | undefined;
   const [emailDigest, setEmailDigest] = useState(true);
   const [anomalyAlerts, setAnomalyAlerts] = useState(true);
@@ -32,11 +33,11 @@ export default function SettingsPage() {
   const [productTips, setProductTips] = useState(false);
 
   return (
-    <div className="space-y-5">
+    <div className="ft-settings space-y-5">
       <div>
         <h1 className="text-3xl font-extrabold">Settings</h1>
         <p className="text-slate-500 dark:text-zinc-400">
-          Appearance, profile, notifications, and privacy controls for FinTwin. This is a utility surface — not a primary navigation group.
+          Appearance, profile, notifications, privacy, and a direct line to the FinTwin team.
         </p>
       </div>
 
@@ -83,6 +84,8 @@ export default function SettingsPage() {
           </dl>
         </section>
       </div>
+
+      {status === "authenticated" ? <FeedbackCenter email={profile?.email} isAdmin={Boolean(profile?.is_admin)} /> : null}
 
       <section className="ft-card p-6">
         <div className="flex items-center gap-2">

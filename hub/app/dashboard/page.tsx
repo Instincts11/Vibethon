@@ -95,7 +95,7 @@ export default function OverviewPage() {
 
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="ft-twin-chips flex flex-wrap items-center gap-2">
               <span className="ft-chip">Live twin</span>
               <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-violet-100 dark:bg-white/5 dark:text-zinc-400 dark:ring-white/10">
                 As of {data.as_of}
@@ -377,7 +377,7 @@ export default function OverviewPage() {
               </span>
             </div>
           <HealthRing score={data.health.score} label={data.health.label} />
-            <ul className="mt-1 space-y-2 text-sm">
+            <ul className="ft-health-flags mt-1 space-y-2 text-sm">
             {data.health.flags.map((flag) => (
                 <li key={flag.label} className="flex items-center gap-2 text-slate-600 dark:text-zinc-300">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
@@ -1316,7 +1316,7 @@ export default function OverviewPage() {
             <h2 className="text-2xl font-extrabold tracking-tight text-violet-700 dark:text-violet-300 sm:text-3xl">
               How this twin works
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-zinc-300 sm:text-lg">
+            <p className="ft-twin-explainer-copy mt-3 text-sm leading-relaxed text-slate-600 dark:text-zinc-300 sm:text-base">
             Overview never invents balances. Income, expenses, runway, and category shares are computed from your ledger for{" "}
             <span className="font-bold text-violet-700 dark:text-violet-300">{data.period.label}</span>.
               Every card on this page reads the same twin snapshot — no marketing placeholders.
@@ -1326,9 +1326,9 @@ export default function OverviewPage() {
             {data.provenance}
           </span>
         </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="ft-twin-points mt-6 grid gap-4 md:grid-cols-3">
           <div className="flex flex-col rounded-2xl bg-violet-50/90 p-5 dark:bg-white/5">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+            <span className="ft-twin-point-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
               <Sparkles className="h-5 w-5" />
             </span>
             <h3 className="mt-4 text-lg font-extrabold text-slate-900 dark:text-zinc-50">Numbers stay deterministic</h3>
@@ -1341,7 +1341,7 @@ export default function OverviewPage() {
             </p>
           </div>
           <div className="flex flex-col rounded-2xl bg-violet-50/90 p-5 dark:bg-white/5">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+            <span className="ft-twin-point-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
               <TriangleAlert className="h-5 w-5" />
             </span>
             <h3 className="mt-4 text-lg font-extrabold text-slate-900 dark:text-zinc-50">Provenance on every insight</h3>
@@ -1354,7 +1354,7 @@ export default function OverviewPage() {
             </p>
           </div>
           <div className="flex flex-col rounded-2xl bg-violet-50/90 p-5 dark:bg-white/5">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            <span className="ft-twin-point-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
               <Landmark className="h-5 w-5" />
             </span>
             <h3 className="mt-4 text-lg font-extrabold text-slate-900 dark:text-zinc-50">Go deeper elsewhere</h3>
@@ -1417,14 +1417,14 @@ function LedgerTable({ rows, loading }: { rows: Txn[]; loading?: boolean }) {
               rows.map((txn) => (
                 <tr key={txn.id} className="border-t border-violet-50 dark:border-white/5">
                   <td className="px-3 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="ft-ledger-txn-cell flex min-w-0 items-center gap-2">
                       <i
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
+                        className="ft-ledger-avatar inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
                         style={{ background: txn.category_color || "#7c3aed" }}
                       >
                         {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
                       </i>
-                      <span className="min-w-0">
+                      <span className="ft-ledger-txn-copy min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">
                           {txn.merchant ?? txn.description}
                         </span>
@@ -1468,7 +1468,7 @@ function LedgerTable({ rows, loading }: { rows: Txn[]; loading?: boolean }) {
                   <td className="ft-ledger-desc font-medium">
                     <span className="inline-flex items-center gap-2">
                       <i
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
+                        className="ft-ledger-avatar inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
                         style={{ background: txn.category_color || "#7c3aed" }}
                       >
                         {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
@@ -1710,8 +1710,25 @@ function Pulse({
   return (
     <div className="rounded-2xl bg-violet-50/70 px-3 py-2.5 dark:bg-white/5">
       <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">{label}</p>
-      <p className={`mt-0.5 text-sm font-extrabold tabular-nums ${tones[tone]}`}>{value}</p>
+      <PulseValue value={value} className={tones[tone]} />
     </div>
+  );
+}
+
+/** Splits "↑ 4.2% vs previous period" so the suffix can be styled smaller. */
+function PulseValue({ value, className }: { value: string; className: string }) {
+  const suffix = " vs previous period";
+  const cut = value.endsWith(suffix) ? value.length - suffix.length : -1;
+  return (
+    <p className={`ft-pulse-value mt-0.5 text-sm font-extrabold tabular-nums ${/^[A-Za-z]/.test(value) ? "ft-pulse-word" : ""} ${className}`}>
+      {cut >= 0 ? (
+        <>
+          {value.slice(0, cut)} <span className="ft-pulse-suffix">vs previous period</span>
+        </>
+      ) : (
+        value
+      )}
+    </p>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
@@ -27,10 +27,14 @@ export function AuthForms({
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Synchronous guard: blocks repeat submits (held Enter, double clicks) before
+  // React re-renders the disabled button, and while the post-login route loads.
+  const inFlight = useRef(false);
   const page = variant === "page";
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (inFlight.current) return;
     setError(null);
     if (mode === "signup") {
       if (fullName.trim().length < 2) {
@@ -46,7 +50,9 @@ export function AuthForms({
         return;
       }
     }
+    inFlight.current = true;
     setPending(true);
+    let navigating = false;
     try {
       if (mode === "signup") await signUp(fullName.trim(), email.trim(), password);
       else await signIn(email.trim(), password);
@@ -54,13 +60,18 @@ export function AuthForms({
       if (pathname === "/" || pathname === "/login" || pathname === "/register") {
         const next = searchParams.get("next");
         const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+        navigating = true;
         router.push(safeNext);
       }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Something went wrong. Try again.";
       setError(message.toLowerCase().includes("failed to fetch") ? "Can't reach the FinTwin API. Start the backend and try again." : message);
     } finally {
-      setPending(false);
+      // Stay locked while the dashboard route loads; this form unmounts on arrival.
+      if (!navigating) {
+        inFlight.current = false;
+        setPending(false);
+      }
     }
   }
 

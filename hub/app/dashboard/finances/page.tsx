@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
+  ChevronRight,
   Bell,
   type LucideIcon,
   Filter,
@@ -13,7 +14,6 @@ import {
   Plus,
   Scale,
   Search,
-  Send,
   Sparkles,
   Store,
   Tags,
@@ -34,6 +34,7 @@ import { api, type ImportPreviewResponse, type OverviewResponse, type Txn } from
 import { formatINR, moneyToneClass } from "@/lib/money";
 import { FINANCE_TAB_MOBILE, FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
+import { Select } from "@/components/ui/select";
 
 const TAB_ITEMS = [
   { label: "Transactions", icon: ArrowLeftRight },
@@ -56,7 +57,6 @@ export default function FinancesPage() {
   const [tab, setTab] = useState<(typeof FINANCE_TABS)[number]>("Transactions");
   const [ledger, setLedger] = useState<(typeof LEDGER_TABS)[number]>("Recent Transactions");
   const [query, setQuery] = useState("");
-  const [ask, setAsk] = useState("");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [range, setRange] = useState<{ start: string; end: string } | null>(null);
   const [openImportPicker, setOpenImportPicker] = useState(false);
@@ -164,15 +164,9 @@ export default function FinancesPage() {
               expenseSeries={expenseSeries}
               netSeries={netSeries}
               rateSeries={rateSeries}
-              ask={ask}
               onLedger={setLedger}
               onQuery={setQuery}
               onToggle={(id) => setChecked((current) => ({ ...current, [id]: !current[id] }))}
-              onAsk={setAsk}
-              onSubmitAsk={() => {
-                if (!ask.trim()) return;
-                router.push(`/dashboard/intelligence?q=${encodeURIComponent(ask.trim())}`);
-              }}
               onViewInsights={() => router.push("/dashboard/intelligence")}
               onJump={(next) => {
                 setTab(next);
@@ -222,12 +216,9 @@ function TransactionsView({
   expenseSeries,
   netSeries,
   rateSeries,
-  ask,
   onLedger,
   onQuery,
   onToggle,
-  onAsk,
-  onSubmitAsk,
   onViewInsights,
   onJump,
 }: {
@@ -240,12 +231,9 @@ function TransactionsView({
   expenseSeries: number[];
   netSeries: number[];
   rateSeries: number[];
-  ask: string;
   onLedger: (value: (typeof LEDGER_TABS)[number]) => void;
   onQuery: (value: string) => void;
   onToggle: (id: string) => void;
-  onAsk: (value: string) => void;
-  onSubmitAsk: () => void;
   onViewInsights: () => void;
   onJump: (tab: (typeof FINANCE_TABS)[number]) => void;
 }) {
@@ -336,7 +324,7 @@ function TransactionsView({
           <HealthRing score={data.health.score} label={data.health.label} />
           <ul className="mt-2 flex flex-1 flex-col justify-evenly gap-2 text-sm">
             {data.health.flags.map((flag) => (
-              <li key={flag.label} className="flex items-center gap-2 rounded-xl bg-violet-50/80 px-2.5 py-2 text-slate-600 dark:bg-white/5 dark:text-zinc-300">
+              <li key={flag.label} className="ft-health-flag flex items-center gap-2 rounded-xl bg-violet-50/80 px-2.5 py-2 text-slate-600 dark:bg-white/5 dark:text-zinc-300">
                 <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
                 {flag.label}
               </li>
@@ -354,20 +342,19 @@ function TransactionsView({
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="ft-card flex h-full min-h-[520px] flex-col overflow-hidden">
           <div className="ft-ledger-toolbar flex flex-wrap items-center gap-2 border-b border-violet-50 dark:border-white/5 px-4 py-3">
-            <label className="ft-ledger-mobile-select hidden w-full">
-              <span className="sr-only">Ledger section</span>
-              <select
+            <div className="ft-ledger-mobile-select hidden w-full">
+              <Select
+                aria-label="Ledger section"
+                variant="soft"
                 value={ledger}
-                onChange={(event) => onLedger(event.target.value as (typeof LEDGER_TABS)[number])}
-                className="w-full appearance-none rounded-xl bg-violet-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none dark:bg-white/5 dark:text-zinc-100"
-              >
-                {LEDGER_TABS.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={onLedger}
+                options={LEDGER_TABS.map((item) => ({
+                  value: item,
+                  label: item === "Anomalies" && data.anomalies.length ? `${item} (${data.anomalies.length})` : item,
+                  text: item,
+                }))}
+              />
+            </div>
             {LEDGER_TABS.map((item) => (
               <button
                 key={item}
@@ -393,20 +380,21 @@ function TransactionsView({
                 {rows.slice(0, 8).map((txn) => {
                   const amount = Number(txn.amount);
                   return (
-                    <li key={txn.id} className="flex items-center gap-3 px-4 py-3">
-                      <i
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                    <li key={txn.id} className="ft-fin-txn-row flex items-center gap-3 px-4 py-3">
+                      <span
+                        className="ft-fin-txn-avatar inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold not-italic text-white"
                         style={{ background: txn.category_color || "#7c3aed" }}
+                        aria-hidden="true"
                       >
-                        {(txn.merchant ?? txn.description).slice(0, 1)}
-                      </i>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
-                        <p className="text-xs text-slate-400 dark:text-zinc-500">
+                        {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="ft-fin-txn-copy min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</span>
+                        <span className="block truncate text-xs text-slate-400 dark:text-zinc-500">
                           {prettyDate(txn.date)} · {txn.category}
-                        </p>
-                      </div>
-                      <p className={`shrink-0 text-sm font-extrabold tabular-nums ${moneyToneClass(amount)}`}>{formatINR(txn.amount)}</p>
+                        </span>
+                      </span>
+                      <span className={`ft-fin-txn-amount shrink-0 text-sm font-extrabold tabular-nums ${moneyToneClass(amount)}`}>{formatINR(txn.amount)}</span>
                     </li>
                   );
                 })}
@@ -582,12 +570,12 @@ function TransactionsView({
           </div>
           <ul className="mt-3 flex flex-1 flex-col justify-evenly gap-3">
             {data.insights.map((insight) => (
-              <li key={insight.title} className="flex gap-3 rounded-2xl bg-violet-50/80 p-2.5 text-sm dark:bg-white/5">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-600 dark:bg-[#0c0c0e] dark:text-violet-400 dark:ring-1 dark:ring-white/8">
+              <li key={insight.title} className="ft-insight-row flex items-start gap-3 rounded-2xl bg-violet-50/80 p-2.5 text-sm dark:bg-white/5">
+                <span className="ft-insight-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600 dark:bg-[#0c0c0e] dark:text-violet-400 dark:ring-1 dark:ring-white/8">
                   {insight.kind === "anomaly" ? <Bell className="h-4 w-4" /> : insight.kind === "suggestion" ? <Lightbulb className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
                 </span>
-                <span>
-                  <span className="font-semibold text-slate-800 dark:text-zinc-100">{insight.title}</span>
+                <span className="ft-insight-copy min-w-0 flex-1">
+                  <span className="block font-semibold text-slate-800 dark:text-zinc-100">{insight.title}</span>
                   <span className="mt-0.5 block text-slate-500 dark:text-zinc-400">{insight.body}</span>
                 </span>
               </li>
@@ -596,29 +584,45 @@ function TransactionsView({
         </div>
       </div>
 
-      <form
-        className="flex flex-col gap-4 rounded-[28px] border border-violet-100 bg-gradient-to-r from-violet-100 via-violet-50 to-white p-4 dark:border-white/10 dark:bg-none dark:bg-[#111113] md:flex-row md:items-center"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSubmitAsk();
-        }}
-      >
-        <div className="flex items-center gap-3 md:max-w-sm">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm dark:bg-[#0c0c0e] dark:text-violet-400 dark:ring-1 dark:ring-white/10">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="font-extrabold text-slate-900 dark:text-zinc-50">Let FinTwin AI do the heavy lifting!</p>
-            <p className="text-sm text-slate-500 dark:text-zinc-400">Ask questions, analyze trends, and get personalized insights about your finances.</p>
+      <section className="ft-next-steps ft-card p-4 sm:p-5" aria-labelledby="ft-next-steps-title">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h3 id="ft-next-steps-title" className="font-extrabold text-slate-900 dark:text-zinc-50">Keep your twin sharp</h3>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-zinc-400">A few quick steps make every forecast and insight more accurate.</p>
           </div>
+          <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+            {data.accounts.length} account{data.accounts.length === 1 ? "" : "s"} linked
+          </span>
         </div>
-        <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-3 ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/10">
-          <input value={ask} onChange={(event) => onAsk(event.target.value)} placeholder='Ask something like "How much did I spend on food this month?"' className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-zinc-500" />
-          <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-white" aria-label="Ask FinTwin">
-            <Send className="h-4 w-4" />
-          </button>
-        </label>
-      </form>
+        <div className="ft-next-steps-grid mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {(
+            [
+              [Upload, "Import statements", "Add a CSV or bank export to refresh your ledger.", "Import"],
+              [PiggyBank, "Set a budget", "Cap a category and get alerts before you overspend.", "Budgets"],
+              [Target, "Track a goal", "Plan an emergency fund, trip or big purchase.", "Goals"],
+              [Landmark, "Review accounts", "Check balances and mark which money is liquid.", "Accounts"],
+            ] as const
+          ).map(([Icon, title, body, target]) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => onJump(target)}
+              className="ft-next-step group flex w-full items-start gap-3 rounded-2xl border border-violet-100 bg-violet-50/50 p-3 text-left transition hover:-translate-y-0.5 hover:border-violet-200 hover:bg-violet-50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-violet-500/30 dark:hover:bg-white/[0.06]"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-violet-600 shadow-sm ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:text-violet-400 dark:ring-white/10">
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800 dark:text-zinc-100">
+                  {title}
+                  <ChevronRight className="h-4 w-4 shrink-0 text-violet-400 transition group-hover:translate-x-0.5" aria-hidden />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-zinc-400">{body}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -645,42 +649,6 @@ function KpiStrip({
         </div>
       ))}
     </div>
-  );
-}
-
-function AskStrip({ prompt }: { prompt: string }) {
-  const router = useRouter();
-  const [ask, setAsk] = useState("");
-  return (
-    <form
-      className="flex flex-col gap-4 rounded-[28px] border border-violet-100 bg-gradient-to-r from-violet-100 via-violet-50 to-white p-4 dark:border-white/10 dark:bg-none dark:bg-[#111113] md:flex-row md:items-center"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const q = ask.trim() || prompt;
-        router.push(`/dashboard/intelligence?q=${encodeURIComponent(q)}`);
-      }}
-    >
-      <div className="flex items-center gap-3 md:max-w-sm">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm dark:bg-[#0c0c0e] dark:text-violet-400 dark:ring-1 dark:ring-white/10">
-          <Sparkles className="h-5 w-5" />
-        </span>
-        <div>
-          <p className="text-base font-extrabold text-slate-900 dark:text-zinc-50">Ask FinTwin about this section</p>
-          <p className="text-xs leading-relaxed text-slate-500 dark:text-zinc-400">Answers stay grounded in your twin — balances are never invented.</p>
-        </div>
-      </div>
-      <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-3 ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/10">
-        <input
-          value={ask}
-          onChange={(event) => setAsk(event.target.value)}
-          placeholder={prompt}
-          className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-        />
-        <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-white" aria-label="Ask FinTwin">
-          <Send className="h-4 w-4" />
-        </button>
-      </label>
-    </form>
   );
 }
 
@@ -806,7 +774,7 @@ function AccountsPanel({ data }: { data: OverviewResponse }) {
           <h3 className="font-bold text-slate-900 dark:text-zinc-50">Health flags</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-zinc-300">
             {data.health.flags.map((flag) => (
-              <li key={flag.label} className="flex items-center gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
+              <li key={flag.label} className="ft-health-flag flex items-center gap-2 rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">
                 <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
                 {flag.label}
               </li>
@@ -814,7 +782,6 @@ function AccountsPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <AskStrip prompt='Ask "Which accounts are liquid enough for a 30-day salary delay?"' />
     </div>
   );
 }
@@ -1047,7 +1014,6 @@ function IncomeExpensesPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <AskStrip prompt='Ask "Why did expenses rise versus the prior period?"' />
     </div>
   );
 }
@@ -1262,7 +1228,6 @@ function MerchantsPanel({
           </ul>
         </section>
       </div>
-      <AskStrip prompt='Ask "Which merchants drove dining spend?"' />
     </div>
   );
 }
@@ -1372,7 +1337,6 @@ function CategoriesPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <AskStrip prompt='Ask "Which category increased the most?"' />
     </div>
   );
 }
@@ -1662,7 +1626,6 @@ function BudgetsPanel({ data }: { data: OverviewResponse }) {
           ) : null}
         </section>
       </div>
-      <AskStrip prompt='Ask "Suggest a food budget based on this period."' />
     </div>
   );
 }
@@ -1771,7 +1734,7 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
             <HealthRing score={data.health.score} label={data.health.label} />
             <ul className="min-w-[180px] space-y-2 text-sm">
               {data.health.flags.slice(0, 4).map((flag) => (
-                <li key={flag.label} className="flex items-center gap-2 text-slate-600 dark:text-zinc-300">
+                <li key={flag.label} className="ft-health-flag flex items-center gap-2 text-slate-600 dark:text-zinc-300">
                   <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
                   {flag.label}
                 </li>
@@ -1875,7 +1838,6 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
           </dl>
         </section>
       </div>
-      <AskStrip prompt='Ask "How much runway do my liquid assets cover?"' />
     </div>
   );
 }
@@ -2052,7 +2014,7 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
             <HealthRing score={data.health.score} label={data.health.label} />
             <ul className="min-w-[140px] space-y-1.5 text-[12px] text-slate-600 dark:text-zinc-300">
               {data.health.flags.slice(0, 3).map((flag) => (
-                <li key={flag.label} className="flex items-center gap-2">
+                <li key={flag.label} className="ft-health-flag flex items-center gap-2">
                   <span className={`h-2 w-2 rounded-full ${flag.ok ? "bg-emerald-500" : "bg-amber-400"}`} />
                   {flag.label}
                 </li>
@@ -2072,7 +2034,6 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <AskStrip prompt='Ask "Which goal should I prioritize this month?"' />
     </div>
   );
 }
@@ -2244,21 +2205,26 @@ function ImportPanel({
           <div className="mt-5 space-y-4">
             <div className="flex flex-wrap items-end gap-3">
               {preview.kind !== "twin_pack" ? (
-                <label className="min-w-[220px] flex-1 text-xs font-semibold text-slate-600 dark:text-zinc-300">
-                  Save into account
-                  <select
-                    className="mt-1 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-sm text-slate-800 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
-                    value={accountId}
-                    onChange={(event) => setAccountId(event.target.value)}
-                  >
-                    {data.accounts.length === 0 ? <option value="">Auto-create Cash wallet</option> : null}
-                    {data.accounts.map((account) => (
-                      <option key={account.id} value={account.id}>
-                        {account.name} · {formatINR(account.current_balance)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div className="min-w-[220px] flex-1 text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                  <span id="ft-import-account-label">Save into account</span>
+                  <div className="mt-1">
+                    <Select
+                      aria-labelledby="ft-import-account-label"
+                      value={accountId}
+                      onChange={setAccountId}
+                      placeholder="Choose an account"
+                      options={[
+                        ...(data.accounts.length === 0 ? [{ value: "", label: "Auto-create Cash wallet" }] : []),
+                        ...data.accounts.map((account) => ({
+                          value: account.id,
+                          label: account.name,
+                          text: account.name,
+                          description: `Balance ${formatINR(account.current_balance)}`,
+                        })),
+                      ]}
+                    />
+                  </div>
+                </div>
               ) : (
                 <p className="flex-1 text-sm text-slate-600 dark:text-zinc-300">
                   Twin pack detected — will fill <span className="font-semibold">Goals</span>,{" "}

@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     rate_limit_ai: int = 40
     rate_limit_general: int = 120
     redis_url: str = ""
+    # Comma-separated emails that can read and answer all user feedback.
+    admin_emails: str = ""
+    feedback_threads_per_hour: int = 5
+    feedback_messages_per_hour: int = 30
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {item.strip().lower() for item in self.admin_emails.split(",") if item.strip()}
 
     @property
     def cors_origin_list(self) -> list[str]:

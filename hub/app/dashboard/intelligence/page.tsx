@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Bell,
-  Bot,
   CalendarClock,
   Download,
   FileText,
@@ -17,12 +16,11 @@ import {
   Sparkles,
   Target,
   TrendingUp,
-  UserRound,
   Utensils,
   BarChart3,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
@@ -35,18 +33,12 @@ import { formatINR } from "@/lib/money";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { INTELLIGENCE_TAB_MOBILE, INTELLIGENCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
+import { useFinTwinChat } from "@/components/chat/fintwin-chat";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const SUGGESTIONS = [
-  { label: "Why did it increase?", question: "How much did I spend on food last month?" },
-  { label: "Show category breakup", question: "How much did I spend on food last month by merchant?" },
-  { label: "Compare last 3 months", question: "How much money was saved last month?" },
-  { label: "Suggest a budget", question: "What happens if my salary is delayed by 30 days?" },
-];
-
 const TABS: { label: (typeof INTELLIGENCE_TABS)[number]; icon: typeof MessageCircle }[] = [
-  { label: "AI Assistant", icon: MessageCircle },
+  { label: "Smart Insights", icon: MessageCircle },
   { label: "Analytics", icon: BarChart3 },
   { label: "Anomalies", icon: AlertTriangle },
   { label: "Recurring Payments", icon: RefreshCw },
@@ -56,8 +48,6 @@ const TABS: { label: (typeof INTELLIGENCE_TABS)[number]; icon: typeof MessageCir
 
 const MERCHANT_COLORS = ["#f97316", "#e11d48", "#7c3aed", "#0ea5e9", "#94a3b8"];
 
-type ChatMessage = { role: "user" | "assistant"; text: string; at: string; payload?: ChatResponse };
-
 function rangeChip(start: string, end: string) {
   const fmt = (iso: string) => {
     const [year, month, day] = iso.split("-").map(Number);
@@ -66,16 +56,9 @@ function rangeChip(start: string, end: string) {
   return `${fmt(start)} – ${fmt(end)}`;
 }
 
-function clockLabel() {
-  return new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-}
-
 export default function IntelligencePage() {
   useQuery({ queryKey: ["seed"], queryFn: () => api.seed(), staleTime: Infinity });
-  const [tab, setTab] = useState<(typeof INTELLIGENCE_TABS)[number]>("AI Assistant");
-  const [question, setQuestion] = useState("");
-  const [conversationId, setConversationId] = useState<string>();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [tab, setTab] = useState<(typeof INTELLIGENCE_TABS)[number]>("Smart Insights");
   const [range, setRange] = useState<{ start: string; end: string } | null>(null);
   const overview = useOverview("last_month", range);
   const merchantsPeriod =
@@ -89,40 +72,22 @@ export default function IntelligencePage() {
       }>,
     enabled: Boolean(overview.data),
   });
-  const chat = useMutation({
-    mutationFn: (value: string) => api.chat(value, conversationId),
-    onSuccess: (payload, sent) => {
-      const at = clockLabel();
-      setConversationId(payload.conversation_id);
-      setMessages((current) => [
-        ...current,
-        { role: "user", text: sent, at },
-        { role: "assistant", text: payload.answer, at, payload },
-      ]);
-    },
-  });
+  const { ask, latest } = useFinTwinChat();
   const data = overview.data;
 
-  function ask(value: string) {
-    const trimmed = value.trim();
-    if (!trimmed || chat.isPending) return;
-    chat.mutate(trimmed);
-    setQuestion("");
-  }
-
   return (
-    <div className="ft-violet-surface space-y-5">
-      <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_45%,#f3edff_100%)] p-5 shadow-[var(--ft-shadow)] ring-1 ring-violet-100/80 dark:bg-none dark:bg-transparent dark:p-0 dark:shadow-none dark:ring-0 sm:p-6 dark:sm:p-0">
+    <div className="@container ft-intel ft-violet-surface space-y-5">
+      <div className="ft-intel-hero relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_45%,#f3edff_100%)] p-5 shadow-[var(--ft-shadow)] ring-1 ring-violet-100/80 dark:bg-none dark:bg-transparent dark:p-0 dark:shadow-none dark:ring-0 sm:p-6 dark:sm:p-0">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(167,139,250,0.34),transparent_58%),radial-gradient(ellipse_at_70%_40%,rgba(124,58,237,0.18),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_35%_10%,rgba(139,92,246,0.42),transparent_52%),radial-gradient(ellipse_at_75%_50%,rgba(76,29,149,0.28),transparent_60%),linear-gradient(90deg,rgba(8,9,10,0.2),transparent_55%)]"
         />
-        <div className="relative flex flex-wrap items-end justify-between gap-4 px-1 py-2">
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm ring-1 ring-violet-100 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10 dark:shadow-[0_0_24px_rgba(139,92,246,0.25)]">
+        <div className="ft-intel-head relative flex flex-wrap items-end justify-between gap-4 px-1 py-2">
+          <div className="ft-intel-title flex min-w-0 items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm ring-1 ring-violet-100 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10 dark:shadow-[0_0_24px_rgba(139,92,246,0.25)]">
               <Sparkles className="h-5 w-5" />
             </span>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">Intelligence</h1>
               <p className="text-sm text-slate-500 dark:text-zinc-400">AI-powered financial analysis, insights, detections, forecasts, and reports.</p>
             </div>
@@ -148,14 +113,11 @@ export default function IntelligencePage() {
 
       {data ? <ProvenanceBanner provenance={data.provenance} limitations={data.data_limitations} /> : null}
 
-      {tab === "AI Assistant" ? (
+      {tab === "Smart Insights" ? (
         <AssistantView
           data={data}
-          messages={messages}
-          pending={chat.isPending}
-          question={question}
+          latest={latest}
           merchants={merchants.data?.items ?? []}
-          onQuestion={setQuestion}
           onAsk={ask}
           onReports={() => setTab("Reports")}
         />
@@ -172,25 +134,18 @@ export default function IntelligencePage() {
 
 function AssistantView({
   data,
-  messages,
-  pending,
-  question,
+  latest,
   merchants,
-  onQuestion,
   onAsk,
   onReports,
 }: {
   data?: OverviewResponse;
-  messages: ChatMessage[];
-  pending: boolean;
-  question: string;
+  latest?: ChatResponse;
   merchants: { name: string; amount: string; share: number }[];
-  onQuestion: (value: string) => void;
   onAsk: (value: string) => void;
   onReports: () => void;
 }) {
   const food = data?.spending_by_category.find((item) => /food/i.test(item.name));
-  const latest = [...messages].reverse().find((item) => item.payload)?.payload;
   const trend = useMemo(
     () =>
       (data?.cashflow_trend ?? []).map((point) => ({
@@ -203,165 +158,28 @@ function AssistantView({
   const maxMerchant = Math.max(...topMerchants.map((item) => Number(item.amount)), 1);
   const insight = data?.insights[0];
   const change = data?.kpis.expense_change_pct;
-  const threadRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const thread = threadRef.current;
-    if (!thread) return;
-    thread.scrollTop = thread.scrollHeight;
-  }, [messages, pending]);
 
   return (
-    <div className="ft-assistant-grid grid items-start gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.35fr)_minmax(240px,0.72fr)]">
-      <section className="ft-assistant-chat ft-card flex h-[34rem] max-h-[34rem] min-h-0 flex-col overflow-hidden p-4 xl:row-start-1">
-        <div className="flex shrink-0 items-center gap-3">
-          <RobotIcon />
-          <div>
-            <h2 className="font-bold">Ask FinTwin AI</h2>
-            <p className="flex items-center gap-1.5 text-xs text-emerald-600">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Online · Your Financial Intelligence Partner
-            </p>
-          </div>
-        </div>
-
-        <div ref={threadRef} className="ft-scroll-hide mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
-          {messages.length === 0 ? (
-            <div className="space-y-3">
-              <AssistantBubble at="">
-                <p className="font-semibold text-slate-800 dark:text-zinc-100">Hi — I&apos;m your FinTwin assistant.</p>
-                <p className="mt-1.5 text-slate-600 dark:text-zinc-300">
-                  I read your live twin: income, expenses, merchants, bills, and anomalies. Numbers stay grounded in your ledger — balances are never invented.
-                </p>
-              </AssistantBubble>
-              <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
-                <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Try asking</p>
-                <ul className="mt-2 space-y-2">
-                  {[
-                    { q: "How much did I spend on food last month?", hint: "Category total + vs prior period" },
-                    { q: "Which merchants drove dining spend?", hint: "Breakup by restaurant & delivery" },
-                    { q: "How much money was saved last month?", hint: "Surplus, savings rate, runway" },
-                    { q: "What happens if my salary is delayed by 30 days?", hint: "Liquidity stress test" },
-                  ].map((item) => (
-                    <li key={item.q}>
-                      <button
-                        type="button"
-                        onClick={() => onAsk(item.q)}
-                        className="w-full rounded-xl bg-white px-3 py-2.5 text-left text-sm ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-[#161618] dark:ring-white/8 dark:hover:ring-violet-500/40"
-                      >
-                        <span className="font-semibold text-slate-800 dark:text-zinc-100">{item.q}</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-zinc-400">{item.hint}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {data ? (
-                <AssistantBubble at="">
-                  <p className="text-slate-600 dark:text-zinc-300">
-                    For <span className="font-semibold text-slate-800 dark:text-zinc-100">{data.period.label}</span>, expenses are{" "}
-                    <span className="font-semibold text-slate-800 dark:text-zinc-100">{formatINR(data.kpis.expenses)}</span>
-                    {change !== null && change !== undefined
-                      ? `, ${change > 0 ? "up" : "down"} ${Math.abs(change).toFixed(1)}% vs the previous period`
-                      : ""}
-                    {food ? (
-                      <>
-                        . Food & dining alone is <span className="font-semibold text-slate-800 dark:text-zinc-100">{formatINR(food.amount)}</span> ({food.share}% of spend).
-                      </>
-                    ) : (
-                      "."
-                    )}
-                  </p>
-                </AssistantBubble>
-              ) : null}
-            </div>
-          ) : null}
-          {messages.map((message, index) =>
-            message.role === "user" ? (
-              <UserBubble key={`${message.role}-${index}`} at={message.at} text={message.text} />
-            ) : (
-              <AssistantBubble key={`${message.role}-${index}`} at={message.at}>
-                <p>{message.text}</p>
-                {message.payload?.insights?.length ? (
-                  <div className="mt-3">
-                    <p className="font-semibold">Key takeaways:</p>
-                    <ul className="mt-1 space-y-1 text-slate-600 dark:text-zinc-300">
-                      {message.payload.insights.map((item) => (
-                        <li key={item} className="flex gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </AssistantBubble>
-            ),
-          )}
-          {pending ? (
-            <AssistantBubble at="">
-              <span className="inline-flex items-center gap-2 text-slate-500 dark:text-zinc-400">
-                Analyzing your transactions
-                <span className="inline-flex gap-1">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:0ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:120ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:240ms]" />
-                </span>
-              </span>
-            </AssistantBubble>
-          ) : null}
-        </div>
-
-        <div className="mt-3 flex shrink-0 flex-wrap gap-2">
-          {SUGGESTIONS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className="rounded-full bg-violet-50 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 ring-1 ring-violet-100 dark:ring-white/10"
-              onClick={() => onAsk(item.question)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <form
-          className="mt-3 flex shrink-0 items-center gap-2 rounded-full bg-violet-50 dark:bg-white/5 p-1.5 ring-1 ring-violet-100 dark:ring-white/10"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onAsk(question);
-          }}
-        >
-          <Sparkles className="ml-2 h-4 w-4 shrink-0 text-violet-500" />
-          <input
-            value={question}
-            onChange={(event) => onQuestion(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm outline-none"
-            placeholder="Ask anything about your finances..."
-          />
-          <button type="submit" aria-label="Send" className="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-white">
-            <ArrowUpRight className="h-4 w-4" />
-          </button>
-        </form>
-      </section>
-
-      <section className="ft-card p-5 xl:row-start-1">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-violet-50 dark:bg-white/5 text-violet-600 dark:text-violet-400">
+    <div className="ft-assistant-grid grid items-start gap-4 @5xl:grid-cols-[minmax(0,1.6fr)_minmax(260px,0.8fr)]">
+      <section className="@container ft-card p-5 @5xl:row-start-1">
+        <div className="ft-intel-card-head flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-[1_1_15rem] items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-violet-50 dark:bg-white/5 text-violet-600 dark:text-violet-400">
               <Utensils className="h-5 w-5" />
             </span>
-            <div>
+            <div className="min-w-0">
               <h2 className="font-bold">{latest?.visualization.title || "Food Spending Analysis"}</h2>
               <p className="text-xs text-slate-500 dark:text-zinc-400">A detailed comparison and insights for your food and dining expenses.</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="ft-intel-card-actions ml-auto flex shrink-0 items-center gap-2">
             <button type="button" className="inline-flex items-center gap-1 rounded-full bg-violet-50 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300" onClick={onReports}>
               <Download className="h-3.5 w-3.5" /> Export
             </button>
             <button
               type="button"
               aria-label="Copy insight"
-              className="grid h-8 w-8 place-items-center rounded-full bg-violet-50 dark:bg-white/5 text-violet-700 dark:text-violet-300"
+              className="ft-intel-icon-btn grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-50 dark:bg-white/5 text-violet-700 dark:text-violet-300"
               onClick={() => {
                 const text = insight ? `${insight.title}. ${insight.body}` : "Food spending insight";
                 void navigator.clipboard?.writeText(text);
@@ -372,7 +190,7 @@ function AssistantView({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="ft-intel-metrics mt-4 grid grid-cols-2 gap-3 @2xl:grid-cols-4">
           <Metric accent="violet" label="This period" value={food ? formatINR(food.amount) : "—"} hint={food ? food.name : "Food"} />
           <Metric accent="sky" label="Total spend" value={data ? formatINR(data.kpis.expenses) : "—"} />
           <Metric
@@ -384,7 +202,7 @@ function AssistantView({
           <Metric accent="pink" label="of total spend" value={food ? `${food.share}%` : "—"} />
         </div>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
+        <div className="mt-5 grid gap-4 @2xl:grid-cols-[1.4fr_0.9fr]">
           <div>
             <p className="text-sm font-semibold">Monthly Spending Trend</p>
             <div className="h-48">
@@ -452,7 +270,7 @@ function AssistantView({
 
         <div className="mt-4">
           <p className="text-sm font-bold">Recommended Actions</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="ft-intel-actions mt-3 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
             <Action
               icon={Target}
               title="Adjust Food Budget"
@@ -481,17 +299,17 @@ function AssistantView({
         </div>
       </section>
 
-      <div className="space-y-4 xl:row-span-2 xl:row-start-1 xl:col-start-3">
+      <div className="ft-intel-side space-y-4 @3xl:@max-5xl:grid @3xl:@max-5xl:grid-cols-2 @3xl:@max-5xl:items-start @3xl:@max-5xl:gap-4 @3xl:@max-5xl:space-y-0 @5xl:col-start-2 @5xl:row-span-2 @5xl:row-start-1">
         <section className="ft-card p-5">
           <h2 className="font-bold">Financial Health</h2>
           {data ? <HealthRing score={data.health.score} label={data.health.label} /> : null}
           <ul className="mt-2 space-y-2">
             {(data?.health.flags ?? []).map((flag) => (
-              <li key={flag.label} className="flex items-center gap-2 text-sm">
-                <span className={cn("grid h-4 w-4 place-items-center rounded-full text-[10px] text-white", flag.ok ? "bg-emerald-500" : "bg-amber-500")}>
+              <li key={flag.label} className="ft-intel-flag flex items-center gap-2.5 text-sm">
+                <span className={cn("ft-intel-flag-dot inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white", flag.ok ? "bg-emerald-500" : "bg-amber-500")}>
                   {flag.ok ? "✓" : "!"}
                 </span>
-                {flag.label}
+                <span className="min-w-0 flex-1">{flag.label}</span>
               </li>
             ))}
           </ul>
@@ -502,9 +320,9 @@ function AssistantView({
           <ul className="mt-3 space-y-2">
             {(data?.insights ?? []).slice(0, 4).map((item) => (
               <li key={item.title} className="flex items-start justify-between gap-2 rounded-2xl bg-violet-50/70 px-3 py-2 text-sm dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
-                <span className="flex gap-2">
+                <span className="flex min-w-0 flex-1 gap-2">
                   <InsightGlyph kind={item.kind} />
-                  <span>
+                  <span className="min-w-0">
                     <span className="font-semibold">{item.title}.</span> {item.body}
                   </span>
                 </span>
@@ -514,7 +332,7 @@ function AssistantView({
           </ul>
         </section>
 
-        <section className="ft-card p-5">
+        <section className="@container ft-card p-5">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             <h2 className="font-bold">Generate a Report</h2>
@@ -530,21 +348,21 @@ function AssistantView({
               <button
                 key={item.label}
                 type="button"
-                className="flex items-center justify-between rounded-2xl bg-violet-50 px-3 py-2.5 text-left text-sm font-semibold text-slate-700 dark:bg-[#0c0c0e] dark:text-zinc-200 dark:ring-1 dark:ring-white/8"
+                className="ft-intel-report-btn flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 text-left text-xs font-semibold leading-snug text-slate-700 dark:bg-[#0c0c0e] dark:text-zinc-200 dark:ring-1 dark:ring-white/8 @lg:py-2.5 @lg:text-sm"
                 onClick={onReports}
               >
-                <span className="inline-flex items-center gap-2">
-                  <item.icon className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                  {item.label}
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <item.icon className="h-3.5 w-3.5 shrink-0 text-violet-600 dark:text-violet-400 @lg:h-4 @lg:w-4" />
+                  <span className="min-w-0">{item.label}</span>
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                <ArrowUpRight className="h-3 w-3 shrink-0 text-slate-400 dark:text-zinc-500 @lg:h-3.5 @lg:w-3.5" />
               </button>
             ))}
           </div>
         </section>
       </div>
 
-      <section className="ft-card space-y-4 p-5 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+      <section className="@container ft-card space-y-4 p-5 @5xl:col-start-1 @5xl:row-start-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-bold">Cash flow pulse</h2>
@@ -568,7 +386,7 @@ function AssistantView({
         </div>
         {data ? <CashflowBars data={data.cashflow_trend} /> : <p className="text-sm text-slate-500 dark:text-zinc-400">Loading twin cash flow…</p>}
 
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5">
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Watch flags</p>
             <ul className="mt-3 space-y-2 text-sm">
@@ -599,7 +417,7 @@ function AssistantView({
               ) : null}
             </ul>
           </div>
-          <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5 md:col-span-2 xl:col-span-1">
+          <div className="rounded-2xl bg-violet-50 p-4 dark:bg-white/5 @2xl:col-span-2 @5xl:col-span-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">Ask next</p>
             <ul className="mt-3 space-y-2">
               {[
@@ -611,9 +429,9 @@ function AssistantView({
                   <button
                     type="button"
                     onClick={() => onAsk(q)}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-[#0c0c0e] dark:text-zinc-100 dark:ring-white/8"
+                    className="ft-intel-ask-next flex w-full items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 text-left text-sm font-semibold leading-snug text-slate-800 ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-[#0c0c0e] dark:text-zinc-100 dark:ring-white/8"
                   >
-                    <span className="min-w-0 truncate">{q}</span>
+                    <span className="min-w-0 flex-1 whitespace-normal break-words">{q}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-violet-500" />
                   </button>
                 </li>
@@ -622,48 +440,6 @@ function AssistantView({
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function RobotIcon() {
-  return (
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-violet-600 text-white shadow-sm" aria-hidden>
-      <Bot className="h-5 w-5" />
-    </span>
-  );
-}
-
-function HumanIcon() {
-  return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-700 ring-2 ring-white dark:ring-white/20" aria-label="You">
-      <UserRound className="h-5 w-5" />
-    </span>
-  );
-}
-
-function AssistantBubble({ children, at }: { children: ReactNode; at: string }) {
-  return (
-    <div className="flex items-start gap-2">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-violet-600 text-white" aria-label="FinTwin AI">
-        <Bot className="h-5 w-5" />
-      </span>
-      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/8">
-        {children}
-        {at ? <p className="mt-1 text-right text-[10px] text-slate-400 dark:text-zinc-500">{at}</p> : null}
-      </div>
-    </div>
-  );
-}
-
-function UserBubble({ text, at }: { text: string; at: string }) {
-  return (
-    <div className="flex items-start gap-2">
-      <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md bg-violet-50 px-3 py-2 text-sm text-slate-800 dark:bg-[#161618] dark:text-zinc-100 dark:ring-1 dark:ring-white/8">
-        {text}
-        {at ? <p className="mt-1 text-right text-[10px] text-slate-400 dark:text-zinc-500">{at}</p> : null}
-      </div>
-      <HumanIcon />
     </div>
   );
 }
@@ -703,7 +479,7 @@ function Metric({
   accent?: keyof typeof METRIC_PASTELS;
 }) {
   return (
-    <div className={cn("ft-stat p-3.5", METRIC_PASTELS[accent])}>
+    <div className={cn("ft-intel-metric ft-stat p-3.5", METRIC_PASTELS[accent])}>
       <p
         className={cn(
           "text-lg font-extrabold tracking-tight",
@@ -734,7 +510,7 @@ function Action({
   onClick: () => void;
 }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-2xl bg-violet-50/80 p-3 text-left ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/8">
+    <button type="button" onClick={onClick} className="ft-intel-action rounded-2xl bg-violet-50/80 p-3 text-left ring-1 ring-violet-100 dark:bg-[#0c0c0e] dark:ring-white/8">
       <Icon className="h-4 w-4 text-violet-600 dark:text-violet-400" />
       <p className="mt-2 text-xs font-bold">{title}</p>
       <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">{body}</p>
@@ -761,7 +537,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
         <Metric accent="rose" label="Total expenses" value={formatINR(data.kpis.expenses)} hint={data.period.label} />
         <Metric
           accent="amber"
@@ -777,7 +553,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
         <Metric accent="emerald" label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={Number(data.kpis.net_cash_flow) >= 0 ? "emerald" : "rose"} />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
+      <div className="grid gap-4 @5xl:grid-cols-2 @6xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <section className="ft-card p-5">
           <h2 className="font-bold">Spend trend</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Income vs expenses across {data.period.label}.</p>
@@ -834,7 +610,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
         </section>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
         <section className="ft-card p-5">
           <h2 className="font-bold">Budget pressure</h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Twin budget lines vs analytics categories.</p>
@@ -901,7 +677,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
 
       <section className="ft-card p-5">
         <h2 className="font-bold">AI reading</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <div className="mt-3 grid gap-3 @2xl:grid-cols-2">
           {(data.insights.length ? data.insights : [{ title: "No insight yet", body: "Ask the assistant for a deeper category reading.", kind: "info" }]).slice(0, 4).map((item) => {
             const Icon = insightIcon(item);
             return (
@@ -925,7 +701,7 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
   const topSpend = [...data.spending_by_category].sort((a, b) => Number(b.amount) - Number(a.amount))[0];
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
         <Metric accent="amber" label="Flagged this period" value={String(data.anomalies.length)} />
         <Metric accent="rose" label="High severity" value={String(high)} tone={high ? "rose" : "emerald"} />
         <Metric
@@ -950,7 +726,7 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
             No anomalies in this range. Spending looks consistent with your recent twin.
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          <ul className="mt-4 grid gap-3 @2xl:grid-cols-2">
             {data.anomalies.map((item) => (
               <li key={item.id} className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10 dark:ring-1 dark:ring-amber-500/20">
                 <div className="flex h-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -972,7 +748,7 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
         )}
       </section>
 
-      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
         <section className="ft-card flex h-full flex-col p-5">
           <h2 className="font-bold">Context from the twin</h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Period totals that frame the flags above.</p>
@@ -1019,12 +795,12 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
 
-        <section className="ft-card flex h-full flex-col p-5 md:col-span-2 xl:col-span-1">
+        <section className="ft-card flex h-full flex-col p-5 @3xl:col-span-2 @6xl:col-span-1">
           <h2 className="font-bold">How to act</h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">Next steps without inventing balances.</p>
           <ul className="mt-4 flex flex-1 flex-col gap-2 text-[12px] leading-snug text-slate-600 dark:text-zinc-300">
             <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Confirm or dismiss after checking the merchant and category.</li>
-            <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Ask AI Assistant why a charge spiked versus the prior period.</li>
+            <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Ask FinTwin why a charge spiked versus the prior period.</li>
             <li className="rounded-2xl bg-violet-50 px-3 py-2.5 dark:bg-white/5">Generate an Anomaly Report for a shareable evidence pack.</li>
           </ul>
         </section>
@@ -1047,13 +823,13 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
   const largest = ranked[0];
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
         <Metric accent="violet" label="Upcoming bills" value={String(data.upcoming_bills.length)} />
         <Metric accent="rose" label="Expected outflow" value={formatINR(total)} />
         <Metric accent="amber" label="Largest bill" value={largest ? formatINR(largest.expected_amount) : "—"} hint={largest?.name} />
         <Metric accent="sky" label="Coverage" value={data.kpis.runway_months ? `${data.kpis.runway_months} mo runway` : "n/a"} hint={`Liquid ${formatINR(data.kpis.liquid_savings)}`} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_0.9fr]">
+      <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1.2fr)_0.9fr]">
         <section className="ft-card p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -1069,7 +845,7 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
               {data.upcoming_bills.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-9 w-9 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-white/5 dark:text-violet-300">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-white/5 dark:text-violet-300">
                       <CalendarClock className="h-4 w-4" />
                     </span>
                     <div>
@@ -1093,7 +869,7 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
               {ranked.map((item, index) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 text-sm dark:bg-white/5">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">{index + 1}</span>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">{index + 1}</span>
                     <span className="truncate font-semibold">{item.name}</span>
                   </span>
                   <span className="shrink-0 font-bold tabular-nums">{formatINR(item.expected_amount)}</span>
@@ -1124,7 +900,7 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
           </section>
         </aside>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 @3xl:grid-cols-2">
         <section className="ft-card p-5">
           <h2 className="font-bold">Cash-flow backdrop</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Whether recurring drag sits inside a surplus or deficit month.</p>
@@ -1146,7 +922,7 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
               </li>
             ))}
             {!data.insights.length && !data.anomalies.length ? (
-              <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">Ask AI Assistant which recurring payment to review first.</li>
+              <li className="rounded-2xl bg-violet-50 px-3 py-2 dark:bg-white/5">Ask FinTwin which recurring payment to review first.</li>
             ) : null}
           </ul>
         </section>
@@ -1170,13 +946,13 @@ function ForecastPanel({ data }: { data: OverviewResponse }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
         <Metric accent="emerald" label="Liquid savings" value={formatINR(forecastData?.available_cash ?? data.kpis.liquid_savings)} />
         <Metric accent="sky" label="Runway" value={(forecastData?.runway_months ?? data.kpis.runway_months) ? `${forecastData?.runway_months ?? data.kpis.runway_months} months` : "n/a"} />
         <Metric accent="violet" label="Net cash flow" value={formatINR(data.kpis.net_cash_flow)} tone={surplus >= 0 ? "emerald" : "rose"} />
         <Metric accent="amber" label="Monthly burn" value={forecastData ? formatINR(forecastData.total_monthly) : formatINR(data.kpis.expenses)} hint={forecastData ? "forecast total" : data.period.label} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr_0.9fr]">
+      <div className="grid gap-4 @5xl:grid-cols-2 @6xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <section className="ft-card p-5">
           <h2 className="font-bold">Cash-flow momentum</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">Recent net flow used as the baseline for near-term outlook.</p>
@@ -1245,7 +1021,7 @@ function ForecastPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 @3xl:grid-cols-3">
         <section className="ft-card p-5">
           <h2 className="font-bold">Burn breakdown</h2>
           <dl className="mt-3 space-y-2 text-sm">
@@ -1306,13 +1082,13 @@ function ReportsPanel({ data }: { data: OverviewResponse }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
         <Metric accent="indigo" label="Period" value={data.period.label} />
         <Metric accent="rose" label="Expenses" value={formatINR(data.kpis.expenses)} />
         <Metric accent="amber" label="Anomalies" value={String(data.anomalies.length)} />
         <Metric accent="emerald" label="Health" value={`${data.health.score}`} hint={data.health.label} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_0.95fr]">
+      <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1.15fr)_0.95fr]">
         <section className="ft-card p-5">
           <div className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-violet-600 dark:text-violet-400" />
@@ -1321,7 +1097,7 @@ function ReportsPanel({ data }: { data: OverviewResponse }) {
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
             Generate evidence-backed reports from the same Python totals the dashboard uses. AI writes narrative, not the numbers.
           </p>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 grid gap-3 @2xl:grid-cols-2">
             {reports.map((item) => {
               const active = kind === item.id;
               return (
@@ -1385,7 +1161,7 @@ function ReportsPanel({ data }: { data: OverviewResponse }) {
           </ul>
         </section>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 @3xl:grid-cols-3">
         <section className="ft-card p-5">
           <h2 className="font-bold">Category preview</h2>
           <div className="mt-3">

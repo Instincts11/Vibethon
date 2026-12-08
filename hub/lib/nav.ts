@@ -30,7 +30,7 @@ export const FINANCE_TAB_MOBILE: Record<(typeof FINANCE_TABS)[number], string> =
 };
 
 export const INTELLIGENCE_TABS = [
-  "AI Assistant",
+  "Smart Insights",
   "Analytics",
   "Anomalies",
   "Recurring Payments",
@@ -39,7 +39,7 @@ export const INTELLIGENCE_TABS = [
 ] as const;
 
 export const INTELLIGENCE_TAB_MOBILE: Record<(typeof INTELLIGENCE_TABS)[number], string> = {
-  "AI Assistant": "Assistant",
+  "Smart Insights": "Insights",
   Analytics: "Analytics",
   Anomalies: "Anomalies",
   "Recurring Payments": "Recurring",

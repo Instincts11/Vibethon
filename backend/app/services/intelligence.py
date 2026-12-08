@@ -1,13 +1,21 @@
 import json
+import math
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
 from app.models.intelligence import Conversation, ConversationMessage
 from app.models.user import User
+from app.core.periods import resolve_period
+from app.models.enums import TransactionType
 from app.services.finance import (
+    _category_breakdown,
+    _previous_window,
+    _txns,
     compare_periods,
     compute_overview,
+    period_totals,
     spending_by_category,
     spending_by_merchant,
 )
@@ -79,6 +87,16 @@ def detect_intent(question: str) -> tuple[str, str]:
 
     if "delay" in text or "job loss" in text or "what happens if" in text:
         return "scenario_simulation", period
+    if "budget" in text:
+        return "budget_suggestion", "last_month" if period == "last_3_months" else period
+    if ("3 month" in text or "three month" in text) and any(w in text for w in ("compare", "trend", "last")):
+        return "trend_comparison", "last_month"
+    if any(w in text for w in ("increase", "went up", "rise", "rose", "higher")) and any(
+        w in text for w in ("why", "expense", "spend", "spent", "cost")
+    ):
+        return "expense_change", period
+    if any(w in text for w in ("breakup", "break-up", "breakdown", "break down", "by category", "category split")):
+        return "category_breakdown", period
     if "report" in text:
         return "report_generation", period
     if "food" in text or "dining" in text or "swiggy" in text or "zomato" in text:
@@ -111,6 +129,14 @@ def execute_tool(db: Session, user: User, intent: str, period: str, question: st
         return {"merchants": merchants, "categories": categories, "focus_category": category}
     if intent == "merchant_analysis":
         return spending_by_merchant(db, user, period)
+    if intent == "expense_change":
+        return {"overview": compute_overview(db, user, period), "changes": _category_changes(db, user, period)}
+    if intent == "category_breakdown":
+        return {"categories": spending_by_category(db, user, period)}
+    if intent == "trend_comparison":
+        return compute_overview(db, user, period)
+    if intent == "budget_suggestion":
+        return {"overview": compute_overview(db, user, period)}
     if intent == "period_comparison":
         return compare_periods(db, user, "last_month", "this_month")
     if intent == "cash_flow":
@@ -123,6 +149,42 @@ def execute_tool(db: Session, user: User, intent: str, period: str, question: st
     if intent in {"anomaly_investigation", "recurring_payments", "financial_health", "report_generation"}:
         return compute_overview(db, user, period)
     return compute_overview(db, user, period)
+
+
+_ESSENTIAL_HINTS = ("health", "medical", "utilit", "rent", "housing", "grocer", "insurance", "education", "emi", "loan", "transport", "fuel")
+
+
+def _rupees(value: object) -> str:
+    return f"₹{float(value):,.0f}"
+
+
+def _round_up(value: Decimal, step: int = 500) -> Decimal:
+    return Decimal(math.ceil(float(value) / step) * step)
+
+
+def _category_changes(db: Session, user: User, period: str) -> list[dict]:
+    """Per-category spend for the period vs the window just before it."""
+    tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
+    start, end, _ = resolve_period(period, tz)
+    prev_start, prev_end = _previous_window(start, end)
+
+    def by_category(lo, hi) -> dict[str, Decimal]:
+        txns = [t for t in db.scalars(_txns(db, user.id, lo, hi)) if t.transaction_type == TransactionType.debit]
+        _, total = period_totals(txns)
+        return {item["name"]: Decimal(item["amount"]) for item in _category_breakdown(txns, total)}
+
+    current, previous = by_category(start, end), by_category(prev_start, prev_end)
+    changes = [
+        {
+            "name": name,
+            "previous": previous.get(name, Decimal("0")),
+            "current": current.get(name, Decimal("0")),
+            "delta": current.get(name, Decimal("0")) - previous.get(name, Decimal("0")),
+        }
+        for name in set(current) | set(previous)
+    ]
+    changes.sort(key=lambda item: item["delta"], reverse=True)
+    return changes
 
 
 def _compose_response(question: str, intent: str, period: str, result: dict) -> dict:
@@ -201,6 +263,96 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
             {"label": "Saved", "value": saved},
         ]
         visualization = {"type": "bar", "title": "Income vs expenses", "data": result["cashflow_trend"]}
+    elif intent == "expense_change":
+        overview = result["overview"]
+        kpis = overview["kpis"]
+        label = overview["period"]["label"].lower()
+        pct = kpis.get("expense_change_pct")
+        risers = [c for c in result["changes"] if c["delta"] > 0][:3]
+        fallers = [c for c in reversed(result["changes"]) if c["delta"] < 0][:1]
+        if pct is None:
+            answer = f"Expenses were {_rupees(kpis['expenses'])} in {label}; there is no earlier spend to compare against."
+        else:
+            direction = "up" if pct >= 0 else "down"
+            answer = f"Expenses were {_rupees(kpis['expenses'])} in {label}, {direction} {abs(pct):.1f}% vs the previous period."
+            if risers:
+                names = " and ".join(
+                    f"{c['name']} (+{_rupees(c['delta'])})" for c in risers[:2]
+                )
+                answer += f" The biggest increases came from {names}."
+        insights = [
+            f"{c['name']}: {_rupees(c['previous'])} → {_rupees(c['current'])} (+{_rupees(c['delta'])})" for c in risers
+        ] + [f"{c['name']} fell by {_rupees(-c['delta'])}." for c in fallers]
+        metrics = [
+            {"label": "Expenses", "value": kpis["expenses"]},
+            {"label": "Change", "value": f"{pct:+.1f}%" if pct is not None else "—"},
+        ]
+        visualization = {
+            "type": "bar",
+            "title": "Category change vs previous period",
+            "data": [{"name": c["name"], "delta": c["delta"]} for c in result["changes"][:6]],
+        }
+        result = overview
+    elif intent == "category_breakdown":
+        categories = result["categories"]
+        items = categories["items"]
+        label = categories["period"]["label"].lower()
+        if items:
+            answer = f"You spent {_rupees(categories['total'])} across {len(items)} categories in {label}. Here's the breakup:"
+            insights = [f"{item['name']} — {_rupees(item['amount'])} ({item['share']}%)" for item in items[:6]]
+            if len(items) > 6:
+                rest = sum(Decimal(item["amount"]) for item in items[6:])
+                insights.append(f"Other categories — {_rupees(rest)}")
+        else:
+            answer = f"No spending recorded in {label}."
+        metrics = [{"label": "Total spend", "value": categories["total"]}]
+        visualization = {"type": "donut", "title": "Spending by category", "data": items}
+        result = categories
+    elif intent == "trend_comparison":
+        trend = result["cashflow_trend"][-3:]
+        if trend:
+            path = " → ".join(f"{p['month']} {_rupees(p['expenses'])}" for p in trend)
+            avg = sum(Decimal(p["expenses"]) for p in trend) / len(trend)
+            peak = max(trend, key=lambda p: Decimal(p["expenses"]))
+            answer = f"Over the last {len(trend)} months, spending went {path}. That's an average of {_rupees(avg)} a month."
+            insights = [f"Highest month was {peak['month']} at {_rupees(peak['expenses'])}."] + [
+                f"{p['month']}: saved {_rupees(Decimal(p['income']) - Decimal(p['expenses']))} of {_rupees(p['income'])} income"
+                for p in trend
+            ]
+            metrics = [{"label": "Avg monthly spend", "value": str(avg.quantize(Decimal('1')))}]
+        else:
+            answer = "There isn't enough history yet to compare the last 3 months."
+        visualization = {"type": "bar", "title": "Last 3 months", "data": trend}
+    elif intent == "budget_suggestion":
+        overview = result["overview"]
+        items = overview["spending_by_category"]
+        label = overview["period"]["label"].lower()
+        if items:
+            lines = []
+            planned = Decimal("0")
+            for item in items[:6]:
+                spent = Decimal(item["amount"])
+                essential = any(hint in item["name"].lower() for hint in _ESSENTIAL_HINTS)
+                cap = _round_up(spent if essential else spent * Decimal("0.85"))
+                planned += cap
+                tag = "keep" if essential else "trim 15%"
+                lines.append(f"{item['name']}: {_rupees(cap)} ({tag}; spent {_rupees(spent)})")
+            spent_total = sum(Decimal(i["amount"]) for i in items[:6])
+            saving = max(spent_total - planned, Decimal("0"))
+            answer = (
+                f"Based on {label}, a monthly budget of about {_rupees(planned)} for your main categories keeps essentials "
+                f"steady and trims discretionary spend by ~15%"
+                + (f", freeing roughly {_rupees(saving)} a month." if saving > 0 else ".")
+            )
+            insights = lines
+            metrics = [
+                {"label": "Suggested budget", "value": str(planned)},
+                {"label": "Last period spend", "value": str(spent_total)},
+            ]
+        else:
+            answer = f"No spending in {label} yet, so there's nothing to base a budget on."
+        visualization = {"type": "bar", "title": "Suggested budget", "data": items[:6]}
+        result = overview
     elif intent == "scenario_simulation":
         answer = (
             f"If salary is delayed, projected lowest balance is ₹{float(result['lowest_balance']):,.0f} "

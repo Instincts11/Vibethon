@@ -21,6 +21,7 @@ from app.models.finance import (
     Transaction,
     TransactionCategory,
 )
+from app.models.feedback import FeedbackMessage, FeedbackThread
 from app.models.household import HouseholdGroup, HouseholdMember
 from app.models.intelligence import (
     AnomalyEvent,
@@ -44,6 +45,8 @@ __all__ = [
     "Conversation",
     "ConversationMessage",
     "DataProvenance",
+    "FeedbackMessage",
+    "FeedbackThread",
     "FinancialAccount",
     "FinancialGoal",
     "FinancialReport",
