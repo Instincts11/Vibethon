@@ -7,17 +7,7 @@ import { Pager } from "@/components/ui/pager";
 import { usePagination } from "@/hooks/use-pagination";
 import { cn } from "@/lib/cn";
 
-export const TOUR_QUESTION = "How do I test the new features?";
-
-/** Questions answered by the local tour instead of the finance engine. */
-export function isTourQuestion(text: string) {
-  const value = text.toLowerCase();
-  return (
-    /\b(test|try|check|demo)\b.*\b(new )?features?\b/.test(value) ||
-    /\bwhat'?s new\b/.test(value) ||
-    /\bnew features?\b/.test(value)
-  );
-}
+export { isTourQuestion, TOUR_QUESTION } from "@/lib/tour";
 
 type Step = {
   id: string;

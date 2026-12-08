@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 export type Theme = "light" | "dark";
 
@@ -20,30 +20,31 @@ function applyTheme(theme: Theme) {
   root.dataset.theme = theme;
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
+/** The <html> "dark" class is the single source of truth; React subscribes to it. */
+function subscribeToThemeClass(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
+const readTheme = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribeToThemeClass, readTheme, () => "light" as Theme);
+
+  // Sync the DOM with the saved preference (external system only, no React state).
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    const next: Theme =
-      stored === "dark" || stored === "light"
-        ? stored
-        : document.documentElement.classList.contains("dark")
-          ? "dark"
-          : "light";
-    setThemeState(next);
-    applyTheme(next);
+    if (stored === "dark" || stored === "light") applyTheme(stored);
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
     applyTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const current = document.documentElement.classList.contains("dark") ? "dark" : "light";
-    setTheme(current === "dark" ? "light" : "dark");
+    setTheme(readTheme() === "dark" ? "light" : "dark");
   }, [setTheme]);
 
   const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [theme, setTheme, toggleTheme]);

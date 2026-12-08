@@ -88,6 +88,37 @@
   --breakpoint-md: 2px;
   --breakpoint-lg: 3px;
   --breakpoint-xl: 4px;
+
+  /* WCAG AA text contrast (4.5:1) on white and lavender cards. Tailwind's stock
+     shades are too light for the small text they colour here (slate-400 was
+     2.6:1, emerald-600 3.7:1), so light mode uses deeper tokens. */
+  --color-slate-400: oklch(50% 0.045 257);
+  --color-slate-500: oklch(45% 0.045 257);
+  --color-emerald-600: oklch(50.8% 0.118 165.612);
+  --color-rose-500: oklch(56% 0.24 17);
+  --color-violet-500: oklch(53% 0.25 293);
+  --color-rose-600: oklch(51% 0.22 17);
+}
+
+/* Text in a data-driven colour (see lib/ink.ts): darkened in light mode,
+   lightened in dark mode, so any category colour stays readable. */
+.ft-ink {
+  color: color-mix(in oklab, var(--ink, #7c3aed) 55%, #000);
+}
+.dark .ft-ink {
+  color: color-mix(in oklab, var(--ink, #a78bfa) 55%, #fff);
+}
+
+/* Dark surfaces need the original lighter shades for the same contrast. */
+.dark {
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(65% 0.043 257);
+  --color-emerald-600: oklch(69.6% 0.17 162.48);
+  --color-rose-500: oklch(64.5% 0.246 16.439);
+  /* Secondary text in dark mode: lifted so it clears 4.5:1 on every card. */
+  --color-zinc-500: oklch(66% 0.014 286);
+  --color-violet-500: oklch(70.2% 0.183 293.541);
+  --color-rose-600: oklch(58.6% 0.253 17.585);
 }
 
 @theme inline {

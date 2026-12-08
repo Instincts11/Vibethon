@@ -1,6 +1,10 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_SECRET_KEY = "dev-only-change-me"
+MIN_PRODUCTION_SECRET_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -8,11 +12,13 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # Never echo setting values (API keys, SECRET_KEY) in validation errors/logs.
+        hide_input_in_errors=True,
     )
 
     app_name: str = "FinTwin AI"
     app_env: str = "development"
-    secret_key: str = "dev-only-change-me"
+    secret_key: str = DEV_SECRET_KEY
     database_url: str = "sqlite:///./fintwin.db"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     auth_mode: str = "demo"
@@ -58,6 +64,19 @@ class Settings(BaseSettings):
     log_format: str = "json"
     log_level: str = "INFO"
     metrics_token: str = ""
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
+    @model_validator(mode="after")
+    def _require_real_secret_in_production(self) -> "Settings":
+        """Refuse to boot production with the published dev key: tokens would be forgeable."""
+        if self.is_production and (self.secret_key == DEV_SECRET_KEY or len(self.secret_key) < MIN_PRODUCTION_SECRET_LENGTH):
+            raise ValueError(
+                f"SECRET_KEY must be set to a random value of at least {MIN_PRODUCTION_SECRET_LENGTH} characters when APP_ENV=production."
+            )
+        return self
 
     @property
     def admin_email_set(self) -> set[str]:

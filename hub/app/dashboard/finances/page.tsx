@@ -34,6 +34,7 @@ import { Pager } from "@/components/ui/pager";
 import { TabFromUrl } from "@/components/ui/tab-from-url";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ImportPreviewResponse, type OverviewResponse, type Txn } from "@/lib/api";
+import { inkStyle } from "@/lib/ink";
 import { formatINR, moneyToneClass } from "@/lib/money";
 import { FINANCE_TAB_MOBILE, FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
@@ -275,7 +276,7 @@ function TransactionsView({
               <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">{item.value}</p>
               <Sparkline values={item.series} color={item.color} />
             </div>
-            {item.hint ? <p className="mt-2 text-xs font-semibold" style={{ color: item.color }}>{item.hint}</p> : null}
+            {item.hint ? <p className="ft-ink mt-2 text-xs font-semibold" style={inkStyle(item.color)}>{item.hint}</p> : null}
           </div>
         ))}
       </div>
@@ -339,7 +340,7 @@ function TransactionsView({
           {data.anomalies[0] ? (
             <div className="mt-2 rounded-xl bg-amber-50/80 p-2.5 text-[12px] dark:bg-amber-500/10">
               <p className="font-semibold text-amber-900 dark:text-amber-200">{data.anomalies[0].title}</p>
-              <p className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">{data.anomalies[0].explanation}</p>
+              <p className="mt-0.5 text-amber-800 dark:text-amber-200/80">{data.anomalies[0].explanation}</p>
             </div>
           ) : null}
         </div>
@@ -369,7 +370,7 @@ function TransactionsView({
                 className={`ft-ledger-tab-chip rounded-full px-3 py-1.5 text-sm font-semibold ${ledger === item ? "bg-violet-600 text-white" : "text-slate-500 hover:bg-violet-50 dark:text-zinc-400 dark:hover:bg-white/5"}`}
               >
                 {item}
-                {item === "Anomalies" && data.anomalies.length ? <span className="ml-1 rounded-full bg-rose-500 px-1.5 text-[10px] text-white">{data.anomalies.length}</span> : null}
+                {item === "Anomalies" && data.anomalies.length ? <span className="ml-1 rounded-full bg-rose-600 px-1.5 text-[10px] text-white">{data.anomalies.length}</span> : null}
               </button>
             ))}
             <label className="ml-auto flex min-w-0 flex-1 items-center gap-2 rounded-full bg-violet-50 dark:bg-white/5 px-3 py-1.5 text-sm text-slate-500 dark:text-zinc-400 sm:flex-none">
@@ -438,7 +439,7 @@ function TransactionsView({
                           </span>
                         </td>
                         <td>
-                          <span className="rounded-full px-2 py-1 text-xs font-semibold" style={{ background: `${txn.category_color}22`, color: txn.category_color }}>
+                          <span className="ft-ink rounded-full px-2 py-1 text-xs font-semibold" style={inkStyle(txn.category_color, true)}>
                             {txn.category}
                           </span>
                         </td>
@@ -648,7 +649,7 @@ function KpiStrip({
             <Sparkline values={item.series} color={item.color} />
           </div>
           {item.hint ? (
-            <p className="mt-2 text-xs font-semibold" style={{ color: item.color }}>
+            <p className="ft-ink mt-2 text-xs font-semibold" style={inkStyle(item.color)}>
               {item.hint}
             </p>
           ) : null}
@@ -843,7 +844,7 @@ function IncomeExpensesPanel({ data }: { data: OverviewResponse }) {
                   <div className="flex justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-emerald-700/70 dark:text-emerald-300/70">{item.provenance}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-emerald-700 dark:text-emerald-300/70">{item.provenance}</p>
                     </div>
                     <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{formatINR(item.monthly_amount)}</span>
                   </div>
@@ -1675,7 +1676,7 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-[15px] font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300">{formatINR(item.current_value)}</p>
-                      <p className="text-[10px] font-semibold text-emerald-600/80 dark:text-emerald-300/80">{share.toFixed(1)}% of assets</p>
+                      <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-300/80">{share.toFixed(1)}% of assets</p>
                     </div>
                   </div>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10">
@@ -1706,7 +1707,7 @@ function AssetsLiabilitiesPanel({ data }: { data: OverviewResponse }) {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-[15px] font-extrabold tabular-nums text-rose-600 dark:text-rose-300">{formatINR(item.outstanding_amount)}</p>
-                      <p className="text-[10px] font-semibold text-rose-600/80 dark:text-rose-300/80">{share.toFixed(1)}% of liabilities</p>
+                      <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-300/80">{share.toFixed(1)}% of liabilities</p>
                     </div>
                   </div>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10">
@@ -2035,7 +2036,7 @@ function GoalsPanel({ data }: { data: OverviewResponse }) {
             {data.anomalies.slice(0, 2).map((item) => (
               <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
                 <p className="font-semibold text-amber-900 dark:text-amber-200">{item.title}</p>
-                <p className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">{item.explanation}</p>
+                <p className="mt-0.5 text-amber-800 dark:text-amber-200/80">{item.explanation}</p>
               </li>
             ))}
             {data.anomalies.length === 0 ? (
@@ -2061,14 +2062,12 @@ function ImportPanel({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
-  const [accountId, setAccountId] = useState(data.accounts[0]?.id ?? "");
+  const [pickedAccountId, setAccountId] = useState("");
+  // Default to the first account until the user picks one (derived, not synced in an effect).
+  const accountId = pickedAccountId || data.accounts[0]?.id || "";
   const [busy, setBusy] = useState<"preview" | "commit" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (data.accounts[0]?.id && !accountId) setAccountId(data.accounts[0].id);
-  }, [data.accounts, accountId]);
 
   useEffect(() => {
     if (!openFilePicker) return;

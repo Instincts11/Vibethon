@@ -101,14 +101,33 @@ alembic upgrade head   # applies 0001_platform_engineering (background_jobs, acc
 ## Tests
 
 ```bash
+# Backend: 66 tests with a coverage report (pytest-cov is in requirements-dev.txt)
 cd backend
-pytest -q   # 59 tests; tests/test_engineering.py covers rate limits, lockout, idempotency,
-            # optimistic locking, audit immutability, breakers/retry, LLM guardrails,
-            # detectors, IDOR, risk, subscriptions, compare, jobs/dead-letter, metrics
+pip install -r requirements-dev.txt
+pytest -q   # rate limits, lockout, idempotency, optimistic locking, audit immutability,
+            # breakers/retry, LLM guardrails, detectors, IDOR, risk, subscriptions,
+            # compare, jobs/dead-letter, metrics, production guards
+
+# Hub: Node's built-in test runner, no extra dependencies
+cd hub
+npm test               # pagination, money formatting, chat tour
+npm run test:coverage  # same, with line coverage
+npm run typecheck && npm run lint
 ```
+
+## Deploy (Google Cloud Run)
+
+`PROJECT_ID=my-project ./deploy/cloudrun.sh` builds both images and deploys two Cloud Run services (API and web), stores `SECRET_KEY` in Secret Manager, and locks CORS to the web URL. See [`docs/deployment.md`](docs/deployment.md).
+
+## Accessibility
+
+- Every page has a `main` landmark, labelled controls and visible focus rings.
+- Text colours are tuned to WCAG AA (4.5:1) in both light and dark themes; colours that come from data (category chips) go through `lib/ink.ts`, which darkens or lightens them for the active theme.
 
 ## Security notes
 
 - Financial rows are scoped by authenticated `user_id`.
 - Copilot blocks prompt-injection style prompts and only answers via deterministic tools.
 - Passwords, tokens, and OTPs are never written to audit metadata.
+- With `APP_ENV=production` the API refuses to start with the default or a short `SECRET_KEY`, ignores the `X-Demo-User` header, and blocks demo-data resets.
+- Secrets live in `.env` (git-ignored) locally and in Secret Manager on Cloud Run; settings errors never echo their values.

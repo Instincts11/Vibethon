@@ -25,14 +25,14 @@ type Column = {
 };
 
 const AVATARS: [string, string][] = [
-  ["priya", "/audience/freelancer.jpg"],
-  ["arjun", "/audience/professional.jpg"],
-  ["amal", "/audience/student.jpg"],
+  ["priya", "/audience/freelancer.webp"],
+  ["arjun", "/audience/professional.webp"],
+  ["amal", "/audience/student.webp"],
 ];
 
 function avatarFor(name: string) {
   const lower = name.toLowerCase();
-  return AVATARS.find(([needle]) => lower.includes(needle))?.[1] ?? "/audience/family.jpg";
+  return AVATARS.find(([needle]) => lower.includes(needle))?.[1] ?? "/audience/family.webp";
 }
 
 export function ThreadBoard() {
@@ -88,7 +88,7 @@ function buildMessages(data: OverviewResponse | undefined, home: HouseholdRespon
     goal ? `${goal.name} is ${goal.progress}% of the way there.` : "Shared goals are on Household.",
   ];
   if (members.length === 0) {
-    return [{ name: "Household", time: "", avatar: "/audience/family.jpg", body: bodies[0] }];
+    return [{ name: "Household", time: "", avatar: "/audience/family.webp", body: bodies[0] }];
   }
   return members.slice(0, 3).map((member, index) => ({
     name: member.name,
@@ -270,9 +270,9 @@ function ColumnView({ column }: { column: Column }) {
 function StatusMark({ status, count }: { status: Column["status"]; count: number }) {
   const tone =
     status === "progress"
-      ? "bg-amber-400 text-white"
+      ? "bg-amber-400 text-amber-950"
       : status === "done"
-        ? "bg-violet-500 text-white"
+        ? "bg-violet-600 text-white"
         : "border border-slate-300 text-slate-500";
   return <span className={`grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold ${tone}`}>{count}</span>;
 }

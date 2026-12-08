@@ -29,11 +29,13 @@ export default function HomePage() {
   return (
     <div className="ft-app ft-page text-slate-800 dark:text-zinc-100">
       <AppHeader />
+      {/* role="main" (not <main>): the dashboard's ".ft-app main" phone rules must not apply here. */}
+      <div role="main" id="main-content">
 
       <section className="ft-hero flex flex-col justify-center lg:min-h-[calc(100svh/var(--ft-zoom,1)-61px)]">
         <div aria-hidden className="ft-hero-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero-mountains.jpg" alt="" className="ft-hero-light" />
+          <img src="/hero-mountains.webp" alt="" className="ft-hero-light" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero-dark-aurora.svg?v=5" alt="" className="ft-hero-dark" />
           <div className="ft-hero-scrim" />
@@ -135,10 +137,10 @@ export default function HomePage() {
         <div className="ft-audience-row mt-10 grid grid-cols-4 gap-5">
           {(
             [
-              ["/audience/professional.jpg", "Professionals", "Understand your spending, build savings, and plan bigger goals."],
-              ["/audience/freelancer.jpg", "Freelancers", "Track variable income, manage taxes, and stay financially stable."],
-              ["/audience/family.jpg", "Families", "Manage shared expenses, plan for big milestones, and build long-term security."],
-              ["/audience/student.jpg", "Students", "Build good money habits, track spending, and plan for your future."],
+              ["/audience/professional.webp", "Professionals", "Understand your spending, build savings, and plan bigger goals."],
+              ["/audience/freelancer.webp", "Freelancers", "Track variable income, manage taxes, and stay financially stable."],
+              ["/audience/family.webp", "Families", "Manage shared expenses, plan for big milestones, and build long-term security."],
+              ["/audience/student.webp", "Students", "Build good money habits, track spending, and plan for your future."],
             ] as const
           ).map(([src, title, body]) => (
             <div key={title} className="ft-audience-card ft-card flex min-h-0 flex-row items-center gap-5 p-6 xl:max-2xl:gap-4 xl:max-2xl:p-5">
@@ -193,7 +195,7 @@ export default function HomePage() {
                   <span className="ft-step-icon grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
                     <Icon className="h-5 w-5" strokeWidth={2} />
                   </span>
-                  <span className="text-sm font-bold text-violet-300 dark:text-violet-400">{step}</span>
+                  <span className="text-sm font-bold text-violet-700 dark:text-violet-400">{step}</span>
                 </div>
                 <h3 className="mt-4 font-bold text-slate-900 dark:text-zinc-50">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{body}</p>
@@ -223,6 +225,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      </div>
       <SiteFooter />
     </div>
   );

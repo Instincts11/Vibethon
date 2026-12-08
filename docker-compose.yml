@@ -1,13 +1,16 @@
+# Local Postgres for development. Credentials come from your shell or a .env file
+# next to this compose file, never from source control:
+#   POSTGRES_PASSWORD=<choose-one> docker compose up -d
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: fintwin
-      POSTGRES_PASSWORD: fintwin
-      POSTGRES_DB: fintwin
+      POSTGRES_USER: ${POSTGRES_USER:-fintwin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting}
+      POSTGRES_DB: ${POSTGRES_DB:-fintwin}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - fintwin_pg:/var/lib/postgresql/data
 

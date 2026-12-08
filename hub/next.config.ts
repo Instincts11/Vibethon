@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Self-contained server bundle for the Cloud Run container (see Dockerfile).
+  output: "standalone",
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
   },

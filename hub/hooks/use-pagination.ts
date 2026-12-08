@@ -1,16 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { paginate, type PageSlice } from "@/lib/pagination";
 
-export type Pagination<T> = {
-  page: number;
-  pageCount: number;
-  pageSize: number;
-  total: number;
-  /** 1-based index of the first and last row shown ("Showing 11–20 of 52"). */
-  from: number;
-  to: number;
-  pageItems: T[];
+export type Pagination<T> = PageSlice<T> & {
   setPage: (page: number) => void;
   setPageSize: (size: number) => void;
 };
@@ -31,21 +24,10 @@ export function usePagination<T>(items: readonly T[], initialPageSize = 10, rese
     setPageState(1);
   }
 
-  const total = items.length;
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const current = Math.min(Math.max(1, page), pageCount);
-  const start = (current - 1) * pageSize;
-  const pageItems = items.slice(start, start + pageSize);
-
+  const slice = paginate(items, page, pageSize);
   return {
-    page: current,
-    pageCount,
-    pageSize,
-    total,
-    from: total === 0 ? 0 : start + 1,
-    to: start + pageItems.length,
-    pageItems,
-    setPage: (next) => setPageState(Math.min(Math.max(1, next), pageCount)),
+    ...slice,
+    setPage: (next) => setPageState(Math.min(Math.max(1, next), slice.pageCount)),
     setPageSize: (size) => {
       setPageSizeState(size);
       setPageState(1);

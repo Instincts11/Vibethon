@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/hooks/use-is-client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, Sparkles, X } from "lucide-react";
@@ -18,14 +19,10 @@ export function AppHeader() {
   const { status, user, signOut } = useAuth();
   const signedIn = status === "authenticated" && user;
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<(TwinAnswer & { question: string }) | null>(null);
   const searchRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!answer) return;

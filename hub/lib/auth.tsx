@@ -22,16 +22,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
 
   useEffect(() => {
+    // Resolve the stored session asynchronously in both cases, so state is only
+    // ever set from a promise callback (no synchronous setState in the effect).
     const token = getAuthToken();
-    if (!token) {
-      setStatus("anonymous");
-      return;
-    }
     let active = true;
-    api
-      .me()
+    (token ? api.me() : Promise.resolve(null))
       .then((profile) => {
         if (!active) return;
+        if (!profile) {
+          setStatus("anonymous");
+          return;
+        }
         setUser({ id: profile.id, email: profile.email, full_name: profile.full_name, is_demo: profile.is_demo });
         setStatus("authenticated");
       })

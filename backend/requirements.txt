@@ -1,3 +1,4 @@
+# Runtime dependencies only (kept small for fast Cloud Run cold starts).
 fastapi>=0.165.0
 uvicorn[standard]>=0.32.0
 sqlalchemy>=2.0.36
@@ -6,11 +7,8 @@ pydantic>=2.10.0
 pydantic-settings>=2.6.0
 python-multipart>=0.0.12
 httpx>=0.27.0
-pytest>=8.3.0
-scikit-learn>=1.5.0
-rapidfuzz>=3.10.0
 python-dateutil>=2.9.0
 email-validator>=2.2.0
-pandas>=2.2.0
 numpy>=2.0.0
-python-dotenv>=1.0.1
+# Optional: scikit-learn speeds up Isolation Forest; a NumPy implementation is used without it.
+# Optional: redis enables shared rate limits across instances (set REDIS_URL).

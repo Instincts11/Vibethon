@@ -110,6 +110,9 @@ def health() -> dict:
 
 @router.post("/demo/seed")
 def seed(force: bool = False, db: Session = Depends(get_db)) -> dict:
+    """Idempotently create the demo twin. ``force`` (wipe and rebuild) is dev-only."""
+    if force and get_settings().is_production:
+        raise HTTPException(status_code=403, detail="Resetting demo data is disabled in production.")
     user = seed_demo(db, force=force)
     return {"user_id": user.id, "email": user.email, "name": user.full_name, "is_demo": user.is_demo}
 

@@ -178,7 +178,7 @@ export function FeedbackCenter({ email, isAdmin }: { email?: string; isAdmin: bo
             <span className="ft-feedback-tab-short hidden">{tab.short}</span>
             {tab.key === "list" && total ? <span className="text-xs font-medium opacity-70">({total})</span> : null}
             {tab.badge ? (
-              <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-bold leading-4 text-white" aria-label={`${tab.badge} unread`}>
+              <span className="rounded-full bg-rose-600 px-1.5 text-[10px] font-bold leading-4 text-white" aria-label={`${tab.badge} unread`}>
                 {tab.badge}
               </span>
             ) : null}
@@ -760,7 +760,7 @@ function UserThread({ id, onBack }: { id: string; onBack: () => void }) {
             ))}
           </div>
           {data.status === "resolved" ? (
-            <p className="mt-2 text-xs text-emerald-700/80 dark:text-emerald-300/80">Still stuck? Reply below and we&apos;ll reopen it.</p>
+            <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300/80">Still stuck? Reply below and we&apos;ll reopen it.</p>
           ) : null}
         </div>
       ) : null}

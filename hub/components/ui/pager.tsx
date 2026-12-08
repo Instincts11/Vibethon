@@ -3,44 +3,19 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import type { Pagination } from "@/hooks/use-pagination";
+import { metaFromServer, pageWindow } from "@/lib/pagination";
 import { cn } from "@/lib/cn";
 
 export type PagerState = Omit<Pagination<unknown>, "pageItems">;
 
 /** Adapt a server `pagination` block ({page, page_size, total, pages}) for <Pager>. */
 export function serverPager(
-  meta: { page: number; page_size: number; total: number; pages: number } | undefined,
+  meta: Parameters<typeof metaFromServer>[0],
   shown: number,
   setPage: (page: number) => void,
   setPageSize: (size: number) => void = () => undefined,
 ): PagerState {
-  const page = meta?.page ?? 1;
-  const pageSize = meta?.page_size ?? 10;
-  const from = meta && meta.total ? (page - 1) * pageSize + 1 : 0;
-  return {
-    page,
-    pageCount: meta?.pages ?? 1,
-    pageSize,
-    total: meta?.total ?? 0,
-    from,
-    to: from ? from + shown - 1 : 0,
-    setPage,
-    setPageSize,
-  };
-}
-
-/** How many page numbers are visible at once. */
-const WINDOW = 3;
-
-/**
- * A sliding window of at most 3 page numbers that follows the current page:
- * 1 2 3 → (on 4) 3 4 5 → (on 6) 5 6 7. It keeps the current page centred and
- * pins to the start/end so the window is always full when there are ≥3 pages.
- */
-function pageList(page: number, count: number): (number | "gap")[] {
-  const size = Math.min(WINDOW, count);
-  const start = Math.min(Math.max(1, page - Math.floor(size / 2)), count - size + 1);
-  return Array.from({ length: size }, (_, index) => start + index);
+  return { ...metaFromServer(meta, shown), setPage, setPageSize };
 }
 
 /**
@@ -102,12 +77,7 @@ export function Pager({
           <ChevronLeft className="h-4 w-4" />
         </button>
         <span className={cn("ft-pager-numbers items-center gap-1", compact ? "hidden" : "flex")}>
-          {pageList(page, pageCount).map((value, index) =>
-            value === "gap" ? (
-              <span key={`gap-${index}`} className="px-1" aria-hidden>
-                …
-              </span>
-            ) : (
+          {pageWindow(page, pageCount).map((value) => (
               <button
                 key={value}
                 type="button"

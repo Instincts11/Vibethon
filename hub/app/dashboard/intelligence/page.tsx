@@ -324,7 +324,7 @@ function AssistantView({
           <ul className="mt-2 space-y-2">
             {(data?.health.flags ?? []).map((flag) => (
               <li key={flag.label} className="ft-intel-flag flex items-center gap-2.5 text-sm">
-                <span className={cn("ft-intel-flag-dot inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white", flag.ok ? "bg-emerald-500" : "bg-amber-500")}>
+                <span className={cn("ft-intel-flag-dot inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white", flag.ok ? "bg-emerald-700" : "bg-amber-700")}>
                   {flag.ok ? "✓" : "!"}
                 </span>
                 <span className="min-w-0 flex-1">{flag.label}</span>
@@ -411,7 +411,7 @@ function AssistantView({
               {(data?.anomalies ?? []).slice(0, 2).map((item) => (
                 <li key={item.id} className="rounded-xl bg-amber-50 px-3 py-2 dark:bg-amber-500/10">
                   <p className="font-semibold text-amber-900 dark:text-amber-200">{item.title}</p>
-                  <p className="mt-0.5 text-[11px] text-amber-800/80 dark:text-amber-200/80 line-clamp-2">{item.explanation}</p>
+                  <p className="mt-0.5 text-[11px] text-amber-800 dark:text-amber-200/80 line-clamp-2">{item.explanation}</p>
                 </li>
               ))}
               {!data?.anomalies.length ? (

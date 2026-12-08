@@ -166,7 +166,7 @@ export function InActionSection() {
         <div className="ft-partner-card relative isolate overflow-hidden rounded-[32px] text-white shadow-[0_24px_60px_rgba(76,29,149,0.28)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/partner-banner.jpg"
+            src="/partner-banner.webp"
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-[12%_center] dark:brightness-90 dark:contrast-110"
           />

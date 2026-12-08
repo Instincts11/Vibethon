@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/hooks/use-is-client";
 import { ChevronDown, ChevronLeft, ChevronRight, CalendarRange } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
@@ -43,15 +44,11 @@ export function DateRangePicker({
   const titleId = useId();
   const compact = useCompactDatePicker();
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const [draftStart, setDraftStart] = useState(applied.start);
   const [draftEnd, setDraftEnd] = useState(applied.end);
   const [active, setActive] = useState<"start" | "end">("start");
   const [view, setView] = useState(() => monthOf(applied.start));
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!open) return;

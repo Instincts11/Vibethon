@@ -32,7 +32,10 @@ def get_current_user(
     if settings.auth_mode != "demo":
         raise HTTPException(status_code=401, detail="Sign in required.")
 
-    external_id = x_demo_user or settings.demo_user_external_id
+    # Production demo mode exposes exactly one shared showcase account: the
+    # X-Demo-User override (handy for local multi-user testing) would let any
+    # caller act as any demo user, so it is ignored there.
+    external_id = settings.demo_user_external_id if settings.is_production else (x_demo_user or settings.demo_user_external_id)
     user = (
         db.query(User)
         .options(joinedload(User.preferences))

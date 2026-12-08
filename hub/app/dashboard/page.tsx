@@ -24,6 +24,7 @@ import { AnomalyAlerts } from "@/components/intelligence/anomaly-alerts";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api, type OverviewResponse, type Txn } from "@/lib/api";
+import { inkStyle } from "@/lib/ink";
 import { formatCompactINR, formatINR, moneyToneClass } from "@/lib/money";
 import { useOverview } from "@/hooks/use-overview";
 import { useAuth } from "@/lib/auth";
@@ -218,7 +219,7 @@ export default function OverviewPage() {
                           <span className="min-w-0 flex-1">
                             <span className="block font-semibold leading-snug text-slate-700 dark:text-zinc-200">{item.name}</span>
                             {item.hint ? (
-                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
+                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-emerald-700 dark:text-emerald-300/60">
                                 {item.hint}
                               </span>
                             ) : null}
@@ -248,7 +249,7 @@ export default function OverviewPage() {
                           <span className="min-w-0 flex-1">
                             <span className="block font-semibold leading-snug text-slate-700 dark:text-zinc-200">{item.name}</span>
                             {item.emi_amount ? (
-                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-rose-700/60 dark:text-rose-300/60">
+                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-rose-700 dark:text-rose-300/60">
                                 EMI {formatCompactINR(item.emi_amount)}
                               </span>
                             ) : null}
@@ -329,7 +330,7 @@ export default function OverviewPage() {
                           <span className="min-w-0 flex-1 truncate">
                             <span className="font-semibold text-slate-700 dark:text-zinc-200">{bill.name}</span>
                             {bill.next_date ? (
-                              <span className="ml-1.5 text-[10px] uppercase tracking-wide text-rose-700/60 dark:text-rose-300/60">
+                              <span className="ml-1.5 text-[10px] uppercase tracking-wide text-rose-700 dark:text-rose-300/60">
                                 {bill.next_date}
                               </span>
                             ) : null}
@@ -599,7 +600,7 @@ export default function OverviewPage() {
               <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-emerald-800 dark:text-emerald-200">
                 {formatINR(incomeSeries.reduce((sum, value) => sum + value, 0))}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+              <p className="mt-0.5 truncate text-[11px] text-emerald-700 dark:text-emerald-300/80">
                 Avg {formatCompactINR(seriesAvg(incomeSeries))} / mo
               </p>
             </div>
@@ -608,7 +609,7 @@ export default function OverviewPage() {
               <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-rose-800 dark:text-rose-200">
                 {formatINR(expenseSeries.reduce((sum, value) => sum + value, 0))}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-rose-700/80 dark:text-rose-300/80">
+              <p className="mt-0.5 truncate text-[11px] text-rose-700 dark:text-rose-300/80">
                 Peak {formatCompactINR(seriesPeak(expenseSeries))}
               </p>
             </div>
@@ -870,7 +871,7 @@ export default function OverviewPage() {
                 {label}
                 <span
                   className={`rounded-full px-1.5 text-[10px] font-bold ${
-                    activityTab === key ? "bg-white/20 text-white" : "bg-violet-100 text-violet-700 dark:bg-white/10 dark:text-violet-300"
+                    activityTab === key ? "bg-white text-violet-700" : "bg-violet-100 text-violet-700 dark:bg-white/10 dark:text-violet-300"
                   }`}
                 >
                   {count}
@@ -908,7 +909,7 @@ export default function OverviewPage() {
                     >
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{source.name}</p>
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-emerald-700/70 dark:text-emerald-300/70">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-300/70">
                           {source.provenance}
                         </p>
                       </div>
@@ -1160,7 +1161,7 @@ export default function OverviewPage() {
                 <li key={asset.id} className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50/70 px-3 py-2.5 dark:bg-emerald-500/10">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{asset.name}</p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-emerald-700/70 dark:text-emerald-300/70">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-300/70">
                       {asset.asset_type} · {asset.provenance}
                     </p>
                   </div>
@@ -1190,7 +1191,7 @@ export default function OverviewPage() {
                 <li key={item.id} className="flex items-center justify-between gap-3 rounded-2xl bg-rose-50/70 px-3 py-2.5 dark:bg-rose-500/10">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-rose-700/70 dark:text-rose-300/70">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-rose-700 dark:text-rose-300/70">
                       {item.liability_type}
                       {item.emi_amount ? ` · EMI ${formatINR(item.emi_amount)}` : ""}
                     </p>
@@ -1240,7 +1241,7 @@ export default function OverviewPage() {
                 <li key={bill.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50/90 px-3 py-2 dark:bg-white/5">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{bill.name}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-violet-500/80 dark:text-violet-300/70">
+                    <p className="text-[10px] uppercase tracking-wide text-violet-500 dark:text-violet-300/70">
                       {bill.frequency}
                       {bill.next_date ? ` · ${bill.next_date}` : ""}
                     </p>
@@ -1466,11 +1467,8 @@ function LedgerTable({ rows, loading }: { rows: Txn[]; loading?: boolean }) {
                   </td>
                   <td>
                     <span
-                      className="rounded-full px-2 py-1 text-xs font-semibold"
-                      style={{
-                        background: `${txn.category_color || "#7c3aed"}22`,
-                        color: txn.category_color || "#6d28d9",
-                      }}
+                      className="ft-ink rounded-full px-2 py-1 text-xs font-semibold"
+                      style={inkStyle(txn.category_color || "#7c3aed", true)}
                     >
                       {txn.category}
                     </span>

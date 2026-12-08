@@ -34,7 +34,7 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
 
   return (
     <div className={`${display.variable} ft-app ft-auth-shell ${signup ? "ft-auth-shell--signup" : "ft-auth-shell--signin"}`}>
-      <div className={`ft-auth-stage ${signup ? "ft-auth-stage--flip" : ""}`}>
+      <div role="main" className={`ft-auth-stage ${signup ? "ft-auth-stage--flip" : ""}`}>
         <section className="ft-auth-panel" aria-label={signup ? "Sign up" : "Sign in"}>
           <header className="ft-auth-top">
             <Link href="/" className="ft-auth-brand" aria-label="FinTwin AI home">
@@ -65,7 +65,7 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
           {/* Whole illustration on its own white background: no crop, no dark overlay. */}
           <div className="ft-auth-visual-art">
             <Image
-              src="/Work_7.jpg"
+              src="/Work_7.webp"
               alt="Person working at a laptop"
               fill
               priority
