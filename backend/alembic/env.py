@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.database.session import Base
-from app.models import finance, household, intelligence, user  # noqa: F401
+from app.models import feedback, finance, household, intelligence, platform, user  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

@@ -29,11 +29,15 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { SpendDonut } from "@/components/charts/spend-donut";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
+import { AnomalyAlerts } from "@/components/intelligence/anomaly-alerts";
+import { Pager } from "@/components/ui/pager";
+import { TabFromUrl } from "@/components/ui/tab-from-url";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ImportPreviewResponse, type OverviewResponse, type Txn } from "@/lib/api";
 import { formatINR, moneyToneClass } from "@/lib/money";
 import { FINANCE_TAB_MOBILE, FINANCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
+import { usePagination } from "@/hooks/use-pagination";
 import { Select } from "@/components/ui/select";
 
 const TAB_ITEMS = [
@@ -139,6 +143,7 @@ export default function FinancesPage() {
       </div>
 
       <div id="finance-workspace" className="ft-finances-tabs-bar">
+        <TabFromUrl tabs={FINANCE_TABS} onTab={setTab} />
         <WorkspaceTabs
           tabs={TAB_ITEMS}
           value={tab}
@@ -237,6 +242,7 @@ function TransactionsView({
   onViewInsights: () => void;
   onJump: (tab: (typeof FINANCE_TABS)[number]) => void;
 }) {
+  const ledgerPage = usePagination(rows, 10, `${query}|${data.period.start}|${data.period.end}`);
   const kpis = [
     { label: "Total Income", value: formatINR(data.kpis.income), hint: pct(data.kpis.income_change_pct), series: incomeSeries, color: "#059669", wash: "bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
     { label: "Total Expenses", value: formatINR(data.kpis.expenses), hint: pct(data.kpis.expense_change_pct), series: expenseSeries, color: "#e11d48", wash: "bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20" },
@@ -377,7 +383,7 @@ function TransactionsView({
           {ledger === "Recent Transactions" ? (
             <div className="overflow-x-auto">
               <ul className="ft-mobile-txn-list hidden divide-y divide-violet-50 dark:divide-white/5">
-                {rows.slice(0, 8).map((txn) => {
+                {ledgerPage.pageItems.map((txn) => {
                   const amount = Number(txn.amount);
                   return (
                     <li key={txn.id} className="ft-fin-txn-row flex items-center gap-3 px-4 py-3">
@@ -414,7 +420,7 @@ function TransactionsView({
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.slice(0, 8).map((txn) => {
+                  {ledgerPage.pageItems.map((txn) => {
                     const amount = Number(txn.amount);
                     return (
                       <tr key={txn.id} className="border-t border-violet-50 dark:border-white/5">
@@ -459,6 +465,14 @@ function TransactionsView({
               </table>
             </div>
           ) : null}
+          {ledger === "Recent Transactions" && rows.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">
+              {query ? `No transactions match “${query}”.` : "No transactions in this period."}
+            </p>
+          ) : null}
+          {ledger === "Recent Transactions" ? (
+            <Pager pagination={ledgerPage} label="transactions" pageSizes={[10, 25, 50]} className="ft-ledger-pager border-t border-violet-50 px-4 pb-3 dark:border-white/5" />
+          ) : null}
           {ledger === "Upcoming Bills" || ledger === "Recurring Payments" ? (
             <ul className="divide-y divide-violet-50 dark:divide-white/5">
               {data.upcoming_bills.length === 0 ? (
@@ -478,15 +492,7 @@ function TransactionsView({
             </ul>
           ) : null}
           {ledger === "Anomalies" ? (
-            <ul className="divide-y divide-violet-50 dark:divide-white/5">
-              {data.anomalies.map((item) => (
-                <li key={item.id} className="px-5 py-3">
-                  <p className="font-semibold text-slate-800 dark:text-zinc-100">{item.title}</p>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400">{item.explanation}</p>
-                </li>
-              ))}
-              {data.anomalies.length === 0 ? <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No anomalies in this period.</li> : null}
-            </ul>
+            <AnomalyAlerts items={data.anomalies} pageSize={5} variant="rows" empty="No anomalies in this period." />
           ) : null}
           {ledger === "Import History" ? <p className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">Statement imports stay in preview until you confirm them. Open Import Statement to start a CSV upload.</p> : null}
         </div>
@@ -1039,6 +1045,8 @@ function MerchantsPanel({
   const merchantTxnHits = data.recent_transactions.filter((txn) =>
     merchants.some((merchant) => (txn.merchant ?? txn.description).toLowerCase() === merchant.name.toLowerCase()),
   );
+  const merchantPage = usePagination(merchants, 8);
+  const hitsPage = usePagination(merchantTxnHits.length ? merchantTxnHits : data.recent_transactions, 8);
   return (
     <div className="space-y-4">
       <KpiStrip
@@ -1064,11 +1072,11 @@ function MerchantsPanel({
             <p className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No merchant debits in this period.</p>
           ) : (
             <ul className="flex flex-1 flex-col justify-evenly divide-y divide-violet-50 dark:divide-white/5">
-              {merchants.map((item, index) => (
+              {merchantPage.pageItems.map((item, index) => (
                 <li key={item.name} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet-600 text-[11px] font-bold text-white">
-                      {index + 1}
+                      {merchantPage.from + index}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">{item.name}</p>
@@ -1085,6 +1093,7 @@ function MerchantsPanel({
               ))}
             </ul>
           )}
+          <Pager pagination={merchantPage} label="merchants" className="border-t border-violet-50 px-5 pb-3 dark:border-white/5" />
         </section>
         <section className="ft-card flex h-full flex-col overflow-hidden">
           <div className="border-b border-violet-50 px-5 py-4 dark:border-white/5">
@@ -1094,7 +1103,7 @@ function MerchantsPanel({
             </p>
           </div>
           <ul className="flex flex-1 flex-col justify-evenly divide-y divide-violet-50 dark:divide-white/5">
-            {(merchantTxnHits.length ? merchantTxnHits : data.recent_transactions).slice(0, 8).map((txn) => (
+            {hitsPage.pageItems.map((txn) => (
               <li key={txn.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
@@ -1109,6 +1118,7 @@ function MerchantsPanel({
               <li className="px-5 py-6 text-sm text-slate-500 dark:text-zinc-400">No recent transactions to cross-check.</li>
             ) : null}
           </ul>
+          <Pager pagination={hitsPage} label="transactions" className="border-t border-violet-50 px-5 pb-3 dark:border-white/5" />
         </section>
         <SectionAside
           title="Merchant habits"
@@ -1215,7 +1225,7 @@ function MerchantsPanel({
                 Budget {item.name}: {Math.round(item.progress)}% used ({formatINR(item.spent)} / {formatINR(item.limit)}).
               </li>
             ))}
-            {data.anomalies.map((item) => (
+            {data.anomalies.slice(0, 3).map((item) => (
               <li key={item.id} className="rounded-2xl bg-amber-50 px-3 py-2.5 dark:bg-amber-500/10">
                 <span className="font-semibold">{item.title}.</span> {item.explanation}
               </li>
@@ -2110,7 +2120,8 @@ function ImportPanel({
   }
 
   const expenseSeries = data.cashflow_trend.map((p) => Number(p.expenses));
-  const sampleRows = preview?.records.slice(0, 8) ?? [];
+  const previewPage = usePagination(preview?.records ?? [], 10, preview);
+  const sampleRows = previewPage.pageItems;
 
   return (
     <div className="space-y-4">
@@ -2295,10 +2306,8 @@ function ImportPanel({
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
-              Showing {sampleRows.length} of {preview.row_count} mapped rows from {preview.filename}
-              {preview.kind === "twin_pack" ? " (twin pack)" : ""}.
-            </p>
+            <Pager pagination={previewPage} label={`rows from ${preview.filename ?? "this file"}${preview.kind === "twin_pack" ? " (twin pack)" : ""}`} pageSizes={[10, 25, 50]} className="pt-0" />
+            <p className="text-xs text-slate-500 dark:text-zinc-400">Page through every row before you commit. Nothing is saved until you click Commit.</p>
           </div>
         ) : null}
       </section>

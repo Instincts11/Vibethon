@@ -33,7 +33,7 @@ from app.models.intelligence import (
     ImportBatch,
     ScenarioResult,
 )
-from app.models.platform import AuditEvent, IdempotencyRecord
+from app.models.platform import AuditEvent, IdempotencyRecord, JobRecord
 from app.models.user import User, UserFinancialPreference
 
 __all__ = [
@@ -64,6 +64,7 @@ __all__ = [
     "AnomalyEvent",
     "AuditEvent",
     "IdempotencyRecord",
+    "JobRecord",
     "ScenarioResult",
     "ScenarioType",
     "Transaction",

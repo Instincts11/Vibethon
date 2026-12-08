@@ -38,35 +38,73 @@ Finances → **Import Statement** → upload → Commit.
 
 ## Platform docs
 
-- [`docs/ARCHITECTURE_PLATFORM.md`](docs/ARCHITECTURE_PLATFORM.md) — production path  
-- [`docs/adr/0001-platform-hardening.md`](docs/adr/0001-platform-hardening.md) — hardening ADR  
-- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — page workflows  
-- OpenAPI: http://127.0.0.1:8081/docs  
+- [`docs/FEATURES_GUIDE.md`](docs/FEATURES_GUIDE.md) — **how to use every intelligence & platform feature (UI + API)**
+- [`docs/ARCHITECTURE_PLATFORM.md`](docs/ARCHITECTURE_PLATFORM.md) — production path
+- [`docs/adr/0001-platform-hardening.md`](docs/adr/0001-platform-hardening.md) — hardening ADR
+- [`docs/adr/0002-resilience-jobs-ai-guardrails.md`](docs/adr/0002-resilience-jobs-ai-guardrails.md) — breakers, jobs, locking, LLM guardrails
+- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — page workflows
+- OpenAPI (interactive, every schema): http://127.0.0.1:8081/docs
 
-## New intelligence & hardening APIs
+## Where the features live in the hub
+
+| Page → tab | Feature |
+|---|---|
+| Intelligence → Anomalies | Detection lab (ensemble / MAD / z-score / Isolation Forest, background scans, review queue) and risk scores with signal breakdown |
+| Intelligence → Recurring | Subscription intelligence: upcoming charges, price rises, forgotten and stopped subscriptions |
+| Simulations → Compare Scenarios | Up to 4 what-ifs on one chart plus a comparison table |
+| Simulations → What-If Lab | New scenarios: income −20%, income +10%, expenses +15% |
+| FinTwin chat | Answer badge: AI-worded and verified, computed, or safety-filtered |
+| Settings → Platform health | Admin-only metrics, circuit breakers, job queue and dead-letter requeue |
+
+## Intelligence & platform APIs (v0.3.0)
 
 | Endpoint | Purpose |
 |----------|---------|
 | `GET /api/v1/forecasts` | Runway + explainable projections + shortage alerts |
 | `POST /api/v1/scenarios` | What-if engine (persists history) |
-| `GET /api/v1/scenarios/history` | Saved scenario results |
-| `POST /api/v1/anomalies/detect` | MAD / robust z-score scan |
-| `POST /api/v1/anomalies/{id}/review` | Confirm / dismiss |
-| `GET /api/v1/subscriptions/intelligence` | Recurring, price rises, forgotten candidates |
-| `GET /api/v1/risk/transactions` | Explainable risk scores (not confirmed fraud) |
-| `POST /api/v1/imports/commit` | Idempotent with `Idempotency-Key` header |
+| `POST /api/v1/scenarios/compare` | Compare 1–4 scenarios on one baseline (not persisted) |
+| `GET /api/v1/scenarios/history?page=&page_size=` | Saved scenario results, newest first, paginated (`page_size` ≤ 100) |
+| `GET /api/v1/transactions` | Paginated ledger: `q`, `type`, `category`, `min_amount`, `max_amount`, `sort`, `page`, `page_size` |
+| `POST /api/v1/anomalies/detect?method=` | `ensemble` \| `mad` \| `zscore` \| `isolation_forest` scan with votes and reasons |
+| `GET /api/v1/anomalies?status=` | Review queue (`open` / `confirmed` / `dismissed`) |
+| `POST /api/v1/anomalies/{id}/review` | Confirm / dismiss / reopen |
+| `GET /api/v1/subscriptions/intelligence` | Recurring, upcoming, price rises, forgotten, stopped, 30-day forecast |
+| `GET /api/v1/risk/transactions?limit=&min_band=` | Explainable 0–100 risk scores (not confirmed fraud) |
+| `POST /api/v1/jobs` · `GET /api/v1/jobs[/{id}]` | Background jobs (202 Accepted, retries, dead-letter) |
+| `GET /api/v1/admin/platform/health` | Admin only (404 otherwise) |
+| `POST /api/v1/admin/jobs/{id}/requeue` | Admin only; requeue a dead-letter job |
+| `POST /api/v1/imports/commit` | Idempotent with the `Idempotency-Key` header |
+| `GET /metrics` | Prometheus metrics (Bearer `METRICS_TOKEN` if set) |
+| `GET /ready` | DB + job-worker readiness |
 
-Also: request IDs, security headers, rate limits (429), audit events, standardized error JSON, `/ready` DB check.
+Errors always use `{"error": {"code", "message", "request_id"}}`: 409 `conflict` (stale edit), 413 `payload_too_large`, 429 rate limit / `login_locked` with `Retry-After`.
 
 ## Environment
 
-See `backend/.env.example` for `RATE_LIMIT_*`, `REDIS_URL` (reserved), AI provider keys, and auth mode.
+All variables are listed with comments in [`backend/.env.example`](backend/.env.example). The main groups:
+
+- **Auth / admin:** `AUTH_MODE`, `SECRET_KEY`, `ADMIN_EMAILS`
+- **AI narration (optional):** `AI_PROVIDER` (`none|openai|groq|gemini|anthropic`), the matching `*_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_SECONDS`, `AI_MAX_OUTPUT_TOKENS`, `AI_INPUT_COST_PER_1K`, `AI_OUTPUT_COST_PER_1K`
+- **Hardening:** `RATE_LIMIT_*`, `REDIS_URL` (shared limits; `pip install redis`), `MAX_REQUEST_BYTES`, `LOGIN_MAX_FAILURES`, `LOGIN_LOCKOUT_SECONDS`
+- **Jobs:** `JOB_WORKERS` (0 disables), `JOB_MAX_ATTEMPTS`
+- **Observability:** `LOG_FORMAT` (`json|text`), `LOG_LEVEL`, `METRICS_TOKEN`
+
+## Database migrations
+
+Dev SQLite databases are upgraded automatically on startup (`ensure_schema`). For Postgres or any managed DB:
+
+```bash
+cd backend
+alembic upgrade head   # applies 0001_platform_engineering (background_jobs, account version, indexes)
+```
 
 ## Tests
 
 ```bash
 cd backend
-pytest -q
+pytest -q   # 59 tests; tests/test_engineering.py covers rate limits, lockout, idempotency,
+            # optimistic locking, audit immutability, breakers/retry, LLM guardrails,
+            # detectors, IDOR, risk, subscriptions, compare, jobs/dead-letter, metrics
 ```
 
 ## Security notes

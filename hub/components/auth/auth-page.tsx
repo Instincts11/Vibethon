@@ -62,15 +62,17 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
         </section>
 
         <aside className="ft-auth-visual">
-          <Image
-            src="/Work_7.jpg"
-            alt="Person working at a laptop"
-            fill
-            priority
-            sizes="(max-width: 680px) 100vw, 50vw"
-            className="ft-auth-visual-img"
-          />
-          <div className="ft-auth-visual-shade" />
+          {/* Whole illustration on its own white background: no crop, no dark overlay. */}
+          <div className="ft-auth-visual-art">
+            <Image
+              src="/Work_7.jpg"
+              alt="Person working at a laptop"
+              fill
+              priority
+              sizes="(max-width: 680px) 100vw, 50vw"
+              className="ft-auth-visual-img"
+            />
+          </div>
           <div className="ft-auth-visual-content">
             <p className="ft-auth-visual-brand">{copy.panelTitle}</p>
             <p className="ft-auth-visual-copy">{copy.panelBody}</p>

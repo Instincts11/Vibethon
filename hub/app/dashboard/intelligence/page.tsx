@@ -30,9 +30,15 @@ import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api, type ChatResponse, type ForecastResponse, type OverviewResponse } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/money";
+import { Pager } from "@/components/ui/pager";
+import { TabFromUrl } from "@/components/ui/tab-from-url";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { INTELLIGENCE_TAB_MOBILE, INTELLIGENCE_TABS } from "@/lib/nav";
 import { useOverview } from "@/hooks/use-overview";
+import { usePagination } from "@/hooks/use-pagination";
+import { DetectionLab } from "@/components/intelligence/detection-lab";
+import { RiskScores } from "@/components/intelligence/risk-scores";
+import { SubscriptionIntel } from "@/components/intelligence/subscription-intel";
 import { useFinTwinChat } from "@/components/chat/fintwin-chat";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -104,6 +110,7 @@ export default function IntelligencePage() {
         </div>
       </div>
 
+      <TabFromUrl tabs={INTELLIGENCE_TABS} onTab={setTab} />
       <WorkspaceTabs
         tabs={TABS}
         value={tab}
@@ -124,8 +131,19 @@ export default function IntelligencePage() {
       ) : null}
 
       {tab === "Analytics" && data ? <AnalyticsPanel data={data} /> : null}
-      {tab === "Anomalies" && data ? <AnomaliesPanel data={data} /> : null}
-      {tab === "Recurring Payments" && data ? <RecurringPanel data={data} /> : null}
+      {tab === "Anomalies" && data ? (
+        <div className="space-y-4">
+          <DetectionLab />
+          <RiskScores />
+          <AnomaliesPanel data={data} />
+        </div>
+      ) : null}
+      {tab === "Recurring Payments" && data ? (
+        <div className="space-y-4">
+          <SubscriptionIntel />
+          <RecurringPanel data={data} />
+        </div>
+      ) : null}
       {tab === "Forecast" && data ? <ForecastPanel data={data} /> : null}
       {tab === "Reports" && data ? <ReportsPanel data={data} /> : null}
     </div>
@@ -698,6 +716,7 @@ function AnalyticsPanel({ data }: { data: OverviewResponse }) {
 
 function AnomaliesPanel({ data }: { data: OverviewResponse }) {
   const high = data.anomalies.filter((item) => item.severity.toLowerCase() === "high").length;
+  const anomalyPage = usePagination(data.anomalies, 6, data.period.key + data.period.start);
   const topSpend = [...data.spending_by_category].sort((a, b) => Number(b.amount) - Number(a.amount))[0];
   return (
     <div className="space-y-4">
@@ -727,7 +746,7 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
           </p>
         ) : (
           <ul className="mt-4 grid gap-3 @2xl:grid-cols-2">
-            {data.anomalies.map((item) => (
+            {anomalyPage.pageItems.map((item) => (
               <li key={item.id} className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10 dark:ring-1 dark:ring-amber-500/20">
                 <div className="flex h-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex min-w-0 items-start gap-2">
@@ -746,6 +765,7 @@ function AnomaliesPanel({ data }: { data: OverviewResponse }) {
             ))}
           </ul>
         )}
+        <Pager pagination={anomalyPage} label="anomalies" />
       </section>
 
       <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
@@ -821,6 +841,8 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
   const total = data.upcoming_bills.reduce((sum, bill) => sum + Number(bill.expected_amount || 0), 0);
   const ranked = [...data.upcoming_bills].sort((a, b) => Number(b.expected_amount) - Number(a.expected_amount));
   const largest = ranked[0];
+  const billPage = usePagination(data.upcoming_bills, 8, data.period.key + data.period.start);
+  const rankPage = usePagination(ranked, 6, data.period.key + data.period.start);
   return (
     <div className="space-y-4">
       <div className="ft-intel-metrics grid gap-3 @3xl:grid-cols-4 @lg:grid-cols-2">
@@ -842,7 +864,7 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
             <p className="mt-4 text-sm text-slate-500 dark:text-zinc-400">No recurring payments scheduled in this window.</p>
           ) : (
             <ul className="mt-4 divide-y divide-violet-50 dark:divide-white/5">
-              {data.upcoming_bills.map((item) => (
+              {billPage.pageItems.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div className="flex items-center gap-3">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-white/5 dark:text-violet-300">
@@ -861,21 +883,23 @@ function RecurringPanel({ data }: { data: OverviewResponse }) {
               ))}
             </ul>
           )}
+          <Pager pagination={billPage} label="bills" />
         </section>
         <aside className="space-y-4">
           <section className="ft-card p-5">
             <h2 className="font-bold">Outflow ranking</h2>
             <ul className="mt-3 space-y-2">
-              {ranked.map((item, index) => (
+              {rankPage.pageItems.map((item, index) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-violet-50 px-3 py-2 text-sm dark:bg-white/5">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">{index + 1}</span>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">{rankPage.from + index}</span>
                     <span className="truncate font-semibold">{item.name}</span>
                   </span>
                   <span className="shrink-0 font-bold tabular-nums">{formatINR(item.expected_amount)}</span>
                 </li>
               ))}
             </ul>
+            <Pager pagination={rankPage} label="bills" />
           </section>
           <section className="ft-card p-5">
             <h2 className="font-bold">Affordability check</h2>

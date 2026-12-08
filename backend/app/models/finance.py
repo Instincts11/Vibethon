@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import uuid4
 
-from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, Index, Numeric, String, Text, func
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, Integer, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
@@ -22,6 +22,11 @@ class FinancialAccount(Base):
     is_liquid: Mapped[bool] = mapped_column(Boolean, default=True)
     provenance: Mapped[DataProvenance] = mapped_column(Enum(DataProvenance), default=DataProvenance.manual)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Optimistic lock: every UPDATE checks and bumps this, so two writers that
+    # read the same balance can't both commit (the loser gets StaleDataError → 409).
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+
+    __mapper_args__ = {"version_id_col": version}
 
 
 class TransactionCategory(Base):
@@ -58,6 +63,9 @@ class Transaction(Base):
     __table_args__ = (
         Index("ix_txn_user_date", "user_id", "txn_date"),
         Index("ix_txn_user_merchant", "user_id", "merchant_id"),
+        Index("ix_txn_user_category", "user_id", "category_id"),
+        CheckConstraint("debit >= 0", name="ck_txn_debit_non_negative"),
+        CheckConstraint("credit >= 0", name="ck_txn_credit_non_negative"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))

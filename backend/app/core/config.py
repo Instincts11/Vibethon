@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     gemini_api_key: str = ""
     openai_api_key: str = ""
+    anthropic_api_key: str = ""
     rate_limit_window_seconds: int = 60
     rate_limit_auth: int = 30
     rate_limit_financial: int = 60
@@ -36,6 +37,27 @@ class Settings(BaseSettings):
     admin_emails: str = ""
     feedback_threads_per_hour: int = 5
     feedback_messages_per_hour: int = 30
+
+    # Security
+    max_request_bytes: int = 5 * 1024 * 1024  # 5 MiB (CSV uploads included)
+    login_max_failures: int = 5
+    login_lockout_seconds: int = 300
+
+    # AI copilot (optional LLM narration over deterministic facts)
+    ai_model: str = ""
+    ai_timeout_seconds: float = 12.0
+    ai_max_output_tokens: int = 400
+    ai_input_cost_per_1k: float = 0.0
+    ai_output_cost_per_1k: float = 0.0
+
+    # Background jobs
+    job_workers: int = 1
+    job_max_attempts: int = 3
+
+    # Observability
+    log_format: str = "json"
+    log_level: str = "INFO"
+    metrics_token: str = ""
 
     @property
     def admin_email_set(self) -> set[str]:

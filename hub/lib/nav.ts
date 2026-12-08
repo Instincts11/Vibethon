@@ -52,6 +52,7 @@ export const SIMULATION_TABS = [
   "What-If Lab",
   "Cash Flow Forecast",
   "Financial Runway",
+  "Compare Scenarios",
   "Scenario History",
 ] as const;
 
@@ -60,5 +61,6 @@ export const SIMULATION_TAB_MOBILE: Record<(typeof SIMULATION_TABS)[number], str
   "What-If Lab": "What-If",
   "Cash Flow Forecast": "Cash Flow",
   "Financial Runway": "Runway",
+  "Compare Scenarios": "Compare",
   "Scenario History": "History",
 };

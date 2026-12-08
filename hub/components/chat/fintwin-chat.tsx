@@ -24,12 +24,15 @@ import {
   type ReactNode,
 } from "react";
 import { useOverview } from "@/hooks/use-overview";
+import { FeatureTour, isTourQuestion, TOUR_QUESTION } from "@/components/chat/feature-tour";
 import { api, type ChatResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatINR } from "@/lib/money";
 
 type ChatMessage = {
   error?: boolean;
+  /** "tour" renders the local feature self-test guide instead of text. */
+  kind?: "tour";
   role: "user" | "assistant";
   text: string;
   at: string;
@@ -47,14 +50,18 @@ type ChatContextValue = {
 
 const ChatContext = createContext<ChatContextValue | null>(null);
 
+// Exactly three quick chips, shown on one row above the input.
 const SUGGESTIONS = [
-  { label: "Why did it increase?", question: "Why did my expenses increase versus the previous period?" },
-  { label: "Show category breakup", question: "Show my spending breakup by category" },
-  { label: "Compare last 3 months", question: "Compare my spending over the last 3 months" },
-  { label: "Suggest a budget", question: "Suggest a monthly budget based on my spending" },
+  { label: "Test features", question: TOUR_QUESTION },
+  { label: "Why it increased", question: "Why did my expenses increase versus the previous period?" },
+  { label: "Category breakup", question: "Show my spending breakup by category" },
 ];
 
 const STARTERS = [
+  {
+    q: TOUR_QUESTION,
+    hint: "Step-by-step self-test with links",
+  },
   {
     q: "How much did I spend on food last month?",
     hint: "Category total + vs prior period",
@@ -139,8 +146,18 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
       const trimmed = value.trim();
       setOpen(true);
       if (!signedIn || !trimmed || chat.isPending) return;
-      chat.mutate(trimmed);
       setDraft("");
+      if (isTourQuestion(trimmed)) {
+        // Answered locally: a guided checklist, not a finance query.
+        const at = clockLabel();
+        setMessages((current) => [
+          ...current,
+          { role: "user", text: trimmed, at },
+          { role: "assistant", text: "", at, kind: "tour" },
+        ]);
+        return;
+      }
+      chat.mutate(trimmed);
     },
     [chat, signedIn],
   );
@@ -426,7 +443,11 @@ function ChatPanel({
           ) : null}
 
           {messages.map((message, index) =>
-            message.role === "user" ? (
+            message.kind === "tour" ? (
+              <AssistantBubble key={`tour-${index}`} at={message.at}>
+                <FeatureTour onAsk={onAsk} onNavigate={fullscreen ? onClose : undefined} />
+              </AssistantBubble>
+            ) : message.role === "user" ? (
               <UserBubble
                 key={`${message.role}-${index}`}
                 at={message.at}
@@ -448,6 +469,7 @@ function ChatPanel({
                     </ul>
                   </div>
                 ) : null}
+                {message.payload?.ai ? <AnswerProvenance ai={message.payload.ai} /> : null}
               </AssistantBubble>
             ),
           )}
@@ -578,5 +600,34 @@ function UserBubble({ text, at }: { text: string; at: string }) {
         <UserRound className="h-4 w-4" />
       </span>
     </div>
+  );
+}
+
+
+/** Small badge telling the user where an answer came from and how it was checked. */
+function AnswerProvenance({ ai }: { ai: NonNullable<ChatResponse["ai"]> }) {
+  const label =
+    ai.mode === "llm"
+      ? `Worded by ${ai.provider ?? "AI"} · figures verified`
+      : ai.mode === "blocked"
+        ? "Safety filter · instructions ignored"
+        : "Computed from your records";
+  const tone =
+    ai.mode === "llm"
+      ? "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/30"
+      : ai.mode === "blocked"
+        ? "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"
+        : "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30";
+  const title =
+    ai.mode === "llm"
+      ? `Every number was checked against your data before display.${ai.usage ? ` ${ai.usage.input_tokens + ai.usage.output_tokens} tokens.` : ""}`
+      : ai.reason ?? "Deterministic answer from FinTwin's own calculations.";
+  return (
+    <p className="mt-3">
+      <span title={title} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ${tone}`}>
+        <span aria-hidden>{ai.mode === "llm" ? "✦" : ai.mode === "blocked" ? "!" : "✓"}</span>
+        {label}
+      </span>
+    </p>
   );
 }

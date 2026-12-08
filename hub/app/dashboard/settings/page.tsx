@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FeedbackCenter } from "@/components/settings/feedback-center";
+import { PlatformHealthCard } from "@/components/settings/platform-health";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -86,6 +87,7 @@ export default function SettingsPage() {
       </div>
 
       {status === "authenticated" ? <FeedbackCenter email={profile?.email} isAdmin={Boolean(profile?.is_admin)} /> : null}
+      {status === "authenticated" && profile?.is_admin ? <PlatformHealthCard /> : null}
 
       <section className="ft-card p-6">
         <div className="flex items-center gap-2">

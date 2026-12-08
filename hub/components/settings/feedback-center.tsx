@@ -29,7 +29,9 @@ import {
   type FeedbackThread,
 } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { Pager } from "@/components/ui/pager";
 import { Select } from "@/components/ui/select";
+import { usePagination } from "@/hooks/use-pagination";
 
 const SUBJECT_MIN = 4;
 const SUBJECT_MAX = 140;
@@ -501,14 +503,23 @@ function ConversationList({
         </button>
       </div>
     );
+  return <PagedThreads items={items} onOpen={onOpen} />;
+}
+
+/** Thread list, 8 per page; shared by "My conversations" and the admin inbox. */
+function PagedThreads({ items, onOpen, admin, resetKey }: { items: FeedbackSummary[]; onOpen: (id: string) => void; admin?: boolean; resetKey?: unknown }) {
+  const page = usePagination(items, 8, resetKey);
   return (
-    <ul className="ft-feedback-list divide-y divide-violet-50 overflow-hidden rounded-2xl ring-1 ring-violet-100 dark:divide-white/5 dark:ring-white/10">
-      {items.map((item) => (
-        <li key={item.id}>
-          <ThreadRow item={item} onOpen={onOpen} />
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="ft-feedback-list divide-y divide-violet-50 overflow-hidden rounded-2xl ring-1 ring-violet-100 dark:divide-white/5 dark:ring-white/10">
+        {page.pageItems.map((item) => (
+          <li key={item.id}>
+            <ThreadRow item={item} onOpen={onOpen} admin={admin} />
+          </li>
+        ))}
+      </ul>
+      <Pager pagination={page} label="conversations" />
+    </div>
   );
 }
 
@@ -855,13 +866,7 @@ function AdminInbox({ onOpen }: { onOpen: (id: string) => void }) {
       ) : inbox.error ? (
         <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{errorText(inbox.error)}</p>
       ) : inbox.data?.items.length ? (
-        <ul className="ft-feedback-list divide-y divide-violet-50 overflow-hidden rounded-2xl ring-1 ring-violet-100 dark:divide-white/5 dark:ring-white/10">
-          {inbox.data.items.map((item) => (
-            <li key={item.id}>
-              <ThreadRow item={item} onOpen={onOpen} admin />
-            </li>
-          ))}
-        </ul>
+        <PagedThreads items={inbox.data.items} onOpen={onOpen} admin />
       ) : (
         <p className="rounded-2xl border border-dashed border-violet-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:text-zinc-400">
           Nothing here — inbox zero.

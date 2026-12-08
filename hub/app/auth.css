@@ -16,21 +16,28 @@
   color: var(--ft-auth-ink);
   background-color: var(--ft-auth);
   background-image:
-    radial-gradient(ellipse 80% 50% at 0% 0%, rgba(15, 118, 110, 0.12), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(13, 148, 136, 0.08), transparent 50%);
+    radial-gradient(ellipse 80% 50% at 0% 0%, rgba(124, 58, 237, 0.08), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139, 92, 246, 0.06), transparent 50%);
 }
 
 .ft-auth-shell--signup {
   background-color: var(--ft-auth-alt);
   background-image:
-    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(15, 118, 110, 0.14), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(124, 58, 237, 0.09), transparent 55%),
     radial-gradient(ellipse 55% 40% at 0% 100%, rgba(11, 31, 28, 0.06), transparent 50%);
 }
 
 .dark .ft-auth-shell,
 .dark .ft-auth-shell--signup {
   background-color: #08090a;
-  background-image: radial-gradient(ellipse 70% 50% at 10% 0%, rgba(45, 212, 191, 0.1), transparent 55%);
+  background-image: radial-gradient(ellipse 70% 50% at 10% 0%, rgba(139, 92, 246, 0.12), transparent 55%);
+}
+
+/* The root fit-zoom (app/layout.tsx) scales the page; divide by it so the
+   auth screen still fills exactly one viewport at every width. */
+.ft-auth-shell,
+.ft-auth-stage {
+  min-height: calc(100dvh / var(--ft-zoom, 1)) !important;
 }
 
 .ft-auth-stage {
@@ -177,11 +184,11 @@
 
 .ft-auth-input:focus {
   border-color: var(--ft-auth-accent);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
 }
 
 .dark .ft-auth-input:focus {
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
 }
 
 .ft-auth-error {
@@ -203,20 +210,33 @@
   margin-top: 0.25rem;
   border: 0;
   border-radius: 0.9rem;
-  background: var(--ft-auth-accent);
+  /* Same violet as the app's primary buttons (violet-500 → violet-700). */
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
   color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(109, 40, 217, 0.55);
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .dark .ft-auth-submit {
-  background: var(--ft-auth-accent);
-  color: #042f2e;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #ffffff;
 }
 
 .ft-auth-submit:hover:not(:disabled) {
-  background: var(--ft-auth-accent-strong);
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  box-shadow: 0 12px 28px -12px rgba(109, 40, 217, 0.7);
+}
+
+.ft-auth-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ft-auth-submit:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.35);
+  outline-offset: 2px;
 }
 
 .ft-auth-submit:disabled {
@@ -250,38 +270,39 @@
   color: var(--ft-auth-muted);
 }
 
-.ft-auth-visual {
+/* Illustration panel: always a clean light surface (the art is drawn on white). */
+.ft-auth-visual,
+.ft-auth-shell--signup .ft-auth-visual,
+.dark .ft-auth-visual {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   min-height: 100%;
   overflow: hidden;
-  background: var(--ft-auth-panel);
+  background: #ffffff;
+  border-inline: 1px solid rgba(124, 58, 237, 0.08);
 }
 
-.ft-auth-shell--signup .ft-auth-visual {
-  background: var(--ft-auth-panel-alt);
+.ft-auth-visual-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) 0;
 }
 
 .ft-auth-visual-img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
-.ft-auth-visual-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(11, 31, 28, 0.2) 0%, rgba(11, 31, 28, 0.78) 58%, rgba(11, 31, 28, 0.94) 100%);
-}
-
 .ft-auth-visual-content {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 2;
-  padding: 2rem 2.25rem 2.35rem;
-  color: #f4f7f5;
+  flex: 0 0 auto;
+  padding: 0.5rem 2.25rem 2.35rem;
+  color: #0b1f1c;
+  text-align: center;
 }
 
 .ft-auth-visual-brand {
@@ -291,14 +312,15 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.05;
+  color: #0b1f1c;
 }
 
 .ft-auth-visual-copy {
-  margin: 0.7rem 0 0;
-  max-width: 22rem;
+  margin: 0.6rem auto 0;
+  max-width: 24rem;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: rgba(244, 247, 245, 0.82);
+  color: #5b6b66;
 }
 
 @media (max-width: 900px) {
@@ -315,7 +337,12 @@
   .ft-auth-visual,
   .ft-auth-stage--flip .ft-auth-visual {
     order: 1 !important;
-    min-height: 13rem;
-    max-height: 15rem;
+    min-height: 22rem;
+    max-height: none;
+  }
+
+  .ft-auth-visual-art {
+    flex-basis: 15rem;
+    min-height: 15rem;
   }
 }

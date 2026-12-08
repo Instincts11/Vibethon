@@ -33,3 +33,23 @@ def get_db() -> Generator[Session, None, None]:
         yield db
     finally:
         db.close()
+
+
+def ensure_schema() -> None:
+    """Idempotent, additive schema upgrades for databases created by older builds.
+
+    ``Base.metadata.create_all`` creates missing tables but never alters existing
+    ones. These statements mirror ``alembic/versions/0001_platform_engineering.py``
+    so dev SQLite files upgrade in place; production should run Alembic.
+    """
+    inspector = inspect(engine)
+    tables = set(inspector.get_table_names())
+    with engine.begin() as connection:
+        if "financial_accounts" in tables:
+            names = {column["name"] for column in inspector.get_columns("financial_accounts")}
+            if "version" not in names:
+                connection.execute(text("ALTER TABLE financial_accounts ADD COLUMN version INTEGER NOT NULL DEFAULT 1"))
+        if "transactions" in tables:
+            indexes = {index["name"] for index in inspector.get_indexes("transactions")}
+            if "ix_txn_user_category" not in indexes:
+                connection.execute(text("CREATE INDEX IF NOT EXISTS ix_txn_user_category ON transactions (user_id, category_id)"))

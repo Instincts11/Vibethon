@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
@@ -6,7 +7,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import router as auth_router
-from app.core.dependencies import get_current_user
+from app.core import metrics
+from app.core.config import get_settings
+from app.core.dependencies import get_current_user, require_admin
+from app.core.rate_limit import limiter
+from app.core.resilience import breaker_snapshots
 from app.database.session import get_db
 from app.ingestion.csv_parser import parse_csv_text
 from app.models.user import User
@@ -26,7 +31,8 @@ from app.services.idempotency import complete_idempotent, lookup_or_start
 from app.services.intelligence import chat, generate_report
 from app.services.risk import score_transactions
 from app.services.seed import seed_demo
-from app.services.simulations import list_scenarios, liquidity_payload, run_scenario
+from app.services import jobs as jobs_service
+from app.services.simulations import compare_scenarios, list_scenarios, liquidity_payload, run_scenario
 from app.services.subscriptions import subscription_intelligence
 from app.services.writes import commit_import
 
@@ -40,9 +46,19 @@ class ChatRequest(BaseModel):
 
 
 class ScenarioRequest(BaseModel):
-    scenario_type: str
-    delay_days: int = 30
-    expense_amount: str | None = None
+    scenario_type: str = Field(description="salary_delay | job_loss | emergency_expense | rent_increase | salary_increase | income_reduction | expense_increase | new_emi | major_purchase")
+    delay_days: int = Field(default=30, ge=0, le=180)
+    expense_amount: str | None = Field(default=None, pattern=r"^\d{1,10}(\.\d{1,2})?$")
+    change_pct: float | None = Field(default=None, ge=0, le=100)
+
+
+class ScenarioCompareRequest(BaseModel):
+    scenarios: list[ScenarioRequest] = Field(min_length=1, max_length=4)
+
+
+class JobRequest(BaseModel):
+    job_type: str = Field(description="anomaly_scan | risk_scan | subscription_scan | report")
+    params: dict[str, Any] = Field(default_factory=dict)
 
 
 class ReportRequest(BaseModel):
@@ -134,6 +150,14 @@ def transactions(
     period: str = Query(default="last_3_months"),
     start: date | None = Query(default=None),
     end: date | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=100, description="Search description or merchant"),
+    type: str | None = Query(default=None, pattern="^(debit|credit)$"),
+    category: str | None = Query(default=None, max_length=64),
+    min_amount: Decimal | None = Query(default=None, ge=0),
+    max_amount: Decimal | None = Query(default=None, ge=0),
+    sort: str = Query(default="date_desc", pattern="^(date|amount)_(asc|desc)$"),
+    page: int | None = Query(default=None, ge=1),
+    page_size: int | None = Query(default=None, ge=1, le=200),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> dict:
@@ -141,7 +165,21 @@ def transactions(
         raise HTTPException(status_code=400, detail="Provide both start and end dates.")
     if start and end and end < start:
         raise HTTPException(status_code=400, detail="End date must be on or after the start date.")
-    return list_transactions(db, user, period, start, end)
+    return list_transactions(
+        db,
+        user,
+        period,
+        start,
+        end,
+        q=q,
+        txn_type=type,
+        category=category,
+        min_amount=min_amount,
+        max_amount=max_amount,
+        sort=sort,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get("/accounts")
@@ -223,7 +261,17 @@ def scenarios(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> dict:
-    return run_scenario(db, user, payload.scenario_type, payload.delay_days, payload.expense_amount)
+    return run_scenario(db, user, payload.scenario_type, payload.delay_days, payload.expense_amount, payload.change_pct)
+
+
+@router.post("/scenarios/compare")
+def scenarios_compare(
+    payload: ScenarioCompareRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Run up to four what-ifs against one shared baseline (not persisted)."""
+    return compare_scenarios(db, user, [item.model_dump() for item in payload.scenarios])
 
 
 @router.get("/goals")
@@ -245,13 +293,22 @@ def recurring(db: Session = Depends(get_db), user: User = Depends(get_current_us
 
 
 @router.get("/anomalies")
-def anomalies(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return list_anomalies(db, user)
+def anomalies(
+    status: str | None = Query(default=None, pattern="^(open|confirmed|dismissed)$"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    return list_anomalies(db, user, status)
 
 
 @router.post("/anomalies/detect")
-def anomalies_detect(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return detect_amount_anomalies(db, user, persist=True)
+def anomalies_detect(
+    method: str = Query(default="ensemble", pattern="^(mad|zscore|isolation_forest|ensemble)$"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Scan the user's debits; flags are persisted as open anomalies for review."""
+    return detect_amount_anomalies(db, user, method=method, persist=True)
 
 
 @router.post("/anomalies/{anomaly_id}/review")
@@ -270,13 +327,90 @@ def subscriptions(db: Session = Depends(get_db), user: User = Depends(get_curren
 
 
 @router.get("/risk/transactions")
-def risk_transactions(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return score_transactions(db, user)
+def risk_transactions(
+    limit: int = Query(default=25, ge=1, le=200),
+    min_band: str | None = Query(default=None, pattern="^(low|medium|high)$"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    return score_transactions(db, user, limit=limit, min_band=min_band)
+
+
+# ── Background jobs ────────────────────────────────────────────────────────
+
+
+@router.post("/jobs", status_code=202)
+def jobs_enqueue(
+    payload: JobRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Queue a read-only analytics job; poll GET /jobs/{id} for the result."""
+    job = jobs_service.enqueue(db, user, payload.job_type, payload.params)
+    write_audit(
+        db,
+        action="job.enqueue",
+        resource_type="job",
+        resource_id=job["id"],
+        user_id=user.id,
+        metadata={"job_type": payload.job_type},
+        request_id=getattr(request.state, "request_id", None),
+        commit=True,
+    )
+    return job
+
+
+@router.get("/jobs")
+def jobs_list(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return jobs_service.list_jobs(db, user)
+
+
+@router.get("/jobs/{job_id}")
+def jobs_get(job_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    return jobs_service.get_job(db, user, job_id)
+
+
+# ── Operator endpoints (ADMIN_EMAILS only) ─────────────────────────────────
+
+
+@router.get("/admin/platform/health")
+def admin_platform_health(db: Session = Depends(get_db), _: User = Depends(require_admin)) -> dict:
+    settings = get_settings()
+    return {
+        "metrics": metrics.summary(),
+        "circuit_breakers": breaker_snapshots(),
+        "jobs": jobs_service.admin_overview(db),
+        "rate_limit_backend": limiter.backend,
+        "ai_provider": settings.ai_provider,
+        "environment": settings.app_env,
+    }
+
+
+@router.post("/admin/jobs/{job_id}/requeue")
+def admin_job_requeue(job_id: str, request: Request, db: Session = Depends(get_db), admin: User = Depends(require_admin)) -> dict:
+    job = jobs_service.requeue(db, job_id)
+    write_audit(
+        db,
+        action="job.requeue",
+        resource_type="job",
+        resource_id=job_id,
+        user_id=admin.id,
+        actor="admin",
+        request_id=getattr(request.state, "request_id", None),
+        commit=True,
+    )
+    return job
 
 
 @router.get("/scenarios/history")
-def scenarios_history(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return list_scenarios(db, user)
+def scenarios_history(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    return list_scenarios(db, user, page=page, page_size=page_size)
 
 
 @router.get("/household")
@@ -312,7 +446,11 @@ async def imports(
         raise HTTPException(status_code=400, detail="A file is required.")
     if not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV import is enabled in this stage. PDF lands next.")
-    raw = (await file.read()).decode("utf-8", errors="replace")
+    limit = get_settings().max_request_bytes
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(status_code=413, detail="File is too large.")
+    raw = data.decode("utf-8", errors="replace")
     try:
         parsed = parse_csv_text(raw)
     except ValueError as exc:

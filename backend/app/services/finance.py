@@ -15,7 +15,7 @@ from app.core.money import (
     savings_rate,
 )
 from app.core.periods import month_bounds, resolve_period
-from app.models.enums import TransactionType
+from app.models.enums import AnomalyStatus, TransactionType
 from app.models.finance import (
     Asset,
     Budget,
@@ -131,7 +131,7 @@ def compute_overview(
         "upcoming_bills": [_recurring_payload(item) for item in recurring],
         "budgets": [_budget_payload(budget, transactions) for budget in budgets],
         "goals": [_goal_payload(goal) for goal in goals],
-        "anomalies": [_anomaly_payload(item) for item in anomalies[:6]],
+        "anomalies": _alert_payloads(db, anomalies),
         "insights": _insights(income, expenses, prev_expenses, recurring, anomalies),
         "income_sources": [
             {"id": src.id, "name": src.name, "monthly_amount": dec(src.monthly_amount), "provenance": src.provenance.value}
@@ -155,26 +155,83 @@ def compute_overview(
     }
 
 
+TXN_SORTS = {
+    "date_desc": lambda txn: (txn.txn_date, str(txn.created_at or "")),
+    "date_asc": lambda txn: (txn.txn_date, str(txn.created_at or "")),
+    "amount_desc": lambda txn: (txn.debit or txn.credit),
+    "amount_asc": lambda txn: (txn.debit or txn.credit),
+}
+
+
 def list_transactions(
     db: Session,
     user: User,
     period_key: str = "last_3_months",
     range_start: date | None = None,
     range_end: date | None = None,
+    *,
+    q: str | None = None,
+    txn_type: str | None = None,
+    category: str | None = None,
+    min_amount: Decimal | None = None,
+    max_amount: Decimal | None = None,
+    sort: str = "date_desc",
+    page: int | None = None,
+    page_size: int | None = None,
 ) -> dict:
+    """List the user's transactions for a period with optional filters.
+
+    Totals always cover the whole filtered set. Pagination is opt-in: without
+    ``page_size`` every row is returned (the hub's original behaviour).
+    """
     tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
     if range_start and range_end:
         start, end = range_start, range_end
         label = _format_range_label(start, end)
     else:
         start, end, label = resolve_period(period_key, tz)
-    transactions = db.scalars(_txns(db, user.id, start, end)).all()
+    transactions = list(db.scalars(_txns(db, user.id, start, end)).all())
+    if q:
+        needle = q.strip().lower()
+        transactions = [
+            txn
+            for txn in transactions
+            if needle in txn.description.lower() or (txn.merchant and needle in txn.merchant.canonical_name.lower())
+        ]
+    if txn_type in ("debit", "credit"):
+        transactions = [txn for txn in transactions if txn.transaction_type.value == txn_type]
+    if category:
+        wanted = category.strip().lower()
+        transactions = [txn for txn in transactions if txn.category and txn.category.name.lower() == wanted]
+    if min_amount is not None:
+        transactions = [txn for txn in transactions if (txn.debit or txn.credit) >= min_amount]
+    if max_amount is not None:
+        transactions = [txn for txn in transactions if (txn.debit or txn.credit) <= max_amount]
+    key = TXN_SORTS.get(sort, TXN_SORTS["date_desc"])
+    transactions.sort(key=key, reverse=sort.endswith("_desc"))
+
     income, expenses = period_totals(transactions)
-    return {
+    total = len(transactions)
+    payload: dict = {
         "period": {"label": label, "start": start.isoformat(), "end": end.isoformat()},
         "totals": {"income": dec(income), "expenses": dec(expenses), "net_cash_flow": dec(net_cash_flow(income, expenses))},
-        "items": [_txn_payload(txn) for txn in transactions],
     }
+    if page_size:
+        page = max(page or 1, 1)
+        offset = (page - 1) * page_size
+        window = transactions[offset : offset + page_size]
+        payload["pagination"] = {
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "pages": max((total + page_size - 1) // page_size, 1),
+            "has_next": offset + page_size < total,
+        }
+    else:
+        window = transactions
+        payload["pagination"] = {"page": 1, "page_size": total, "total": total, "pages": 1, "has_next": False}
+    payload["items"] = [_txn_payload(txn) for txn in window]
+    return payload
 
 
 def spending_by_category(db: Session, user: User, period_key: str = "last_month") -> dict:
@@ -450,6 +507,21 @@ def _txn_payload(txn: Transaction) -> dict:
     }
 
 
+def _alert_payloads(db: Session, anomalies: list[AnomalyEvent], limit: int = 30) -> list[dict]:
+    """Alerts for the overview: newest first, dismissed (false positives) left out,
+    each with its transaction date so repeat charges (e.g. monthly rent) are distinguishable."""
+    shown = [item for item in anomalies if item.status != AnomalyStatus.dismissed][:limit]
+    ids = [item.transaction_id for item in shown if item.transaction_id]
+    dates = dict(db.execute(select(Transaction.id, Transaction.txn_date).where(Transaction.id.in_(ids))).all()) if ids else {}
+    payloads = []
+    for item in shown:
+        payload = _anomaly_payload(item)
+        txn_date = dates.get(item.transaction_id)
+        payload["transaction_date"] = txn_date.isoformat() if txn_date else None
+        payloads.append(payload)
+    return payloads
+
+
 def _anomaly_payload(item: AnomalyEvent) -> dict:
     return {
         "id": item.id,
@@ -462,6 +534,8 @@ def _anomaly_payload(item: AnomalyEvent) -> dict:
         "baseline_amount": dec(item.baseline_amount),
         "deviation_amount": dec(item.deviation_amount),
         "confidence": float(item.confidence),
+        "transaction_id": item.transaction_id,
+        "created_at": item.created_at.isoformat() if getattr(item, "created_at", None) else None,
     }
 
 

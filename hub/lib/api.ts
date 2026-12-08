@@ -179,12 +179,195 @@ export const api = {
   },
   report: (reportType = "monthly") =>
     request("/reports/generate", { method: "POST", body: JSON.stringify({ report_type: reportType }) }),
-  detectAnomalies: () => request("/anomalies/detect", { method: "POST" }),
+  detectAnomalies: (method: AnomalyMethod = "ensemble") =>
+    request<AnomalyScanResponse>(`/anomalies/detect?method=${method}`, { method: "POST" }),
+  anomalies: (status?: "open" | "confirmed" | "dismissed") =>
+    request<{ items: AnomalyRecord[] }>(`/anomalies${status ? `?status=${status}` : ""}`),
   reviewAnomaly: (id: string, status: "confirmed" | "dismissed" | "open") =>
-    request(`/anomalies/${id}/review`, { method: "POST", body: JSON.stringify({ status }) }),
-  subscriptions: () => request("/subscriptions/intelligence"),
-  riskTransactions: () => request("/risk/transactions"),
-  scenarioHistory: () => request("/scenarios/history"),
+    request<AnomalyRecord>(`/anomalies/${id}/review`, { method: "POST", body: JSON.stringify({ status }) }),
+  subscriptions: () => request<SubscriptionIntel>("/subscriptions/intelligence"),
+  riskTransactions: (limit = 25, minBand?: RiskBand) =>
+    request<RiskResponse>(`/risk/transactions?limit=${limit}${minBand ? `&min_band=${minBand}` : ""}`),
+  scenarioHistory: (page = 1, pageSize = 5) =>
+    request<ScenarioHistoryResponse>(`/scenarios/history?page=${page}&page_size=${pageSize}`),
+  compareScenarios: (scenarios: ScenarioInput[]) =>
+    request<ScenarioCompareResponse>("/scenarios/compare", { method: "POST", body: JSON.stringify({ scenarios }) }),
+  enqueueJob: (jobType: JobType, params: Record<string, unknown> = {}) =>
+    request<JobRecord>("/jobs", { method: "POST", body: JSON.stringify({ job_type: jobType, params }) }),
+  job: (id: string) => request<JobRecord>(`/jobs/${id}`),
+  platformHealth: () => request<PlatformHealth>("/admin/platform/health"),
+  requeueJob: (id: string) => request<JobRecord>(`/admin/jobs/${id}/requeue`, { method: "POST" }),
+};
+
+// ── Intelligence & platform types ──────────────────────────────────────────
+
+export type AnomalyMethod = "ensemble" | "mad" | "zscore" | "isolation_forest";
+export type RiskBand = "low" | "medium" | "high";
+
+export type AnomalyCandidate = {
+  transaction_id: string;
+  anomaly_id?: string;
+  status?: "open" | "confirmed" | "dismissed";
+  date: string;
+  description: string;
+  merchant: string;
+  amount: string;
+  robust_z_score: number;
+  z_score: number;
+  isolation_score: number;
+  votes: { mad: boolean; zscore: boolean; isolation_forest: boolean };
+  severity: string;
+  explanation: string;
+};
+
+export type AnomalyScanResponse = {
+  method: AnomalyMethod;
+  sample_size: number;
+  median?: string;
+  mad?: string;
+  mean?: string;
+  std_dev?: string;
+  items: AnomalyCandidate[];
+  notes: string[];
+};
+
+export type AnomalyRecord = {
+  id: string;
+  title: string;
+  reason: string;
+  explanation: string;
+  severity: string;
+  status: "open" | "confirmed" | "dismissed";
+  actual_amount: string;
+  baseline_amount: string;
+  deviation_amount: string;
+  confidence: number;
+  transaction_id: string | null;
+  created_at: string | null;
+};
+
+export type RiskItem = {
+  transaction_id: string;
+  date: string;
+  description: string;
+  merchant: string;
+  amount: string;
+  risk_score: number;
+  risk_band: RiskBand;
+  signals: { signal: string; points: number; reason: string }[];
+  reasons: string[];
+  fraud_confirmed: false;
+  disclaimer: string;
+};
+
+export type RiskResponse = {
+  items: RiskItem[];
+  summary: { high: number; medium: number; low: number; scored: number };
+  weights: Record<string, number>;
+  notes: string[];
+};
+
+export type SubscriptionIntel = {
+  as_of: string;
+  detected: {
+    name: string;
+    cadence: string;
+    gap_days: number;
+    charges: number;
+    typical_amount: string;
+    latest_amount: string;
+    change_pct: number;
+    last_charged: string;
+    next_expected: string;
+    annualized_cost: string;
+    stopped: boolean;
+    is_subscription: boolean;
+  }[];
+  upcoming: {
+    id: string | null;
+    name: string;
+    expected_amount: string;
+    next_date: string | null;
+    annualized_cost: string | null;
+    confidence: number;
+    source: "stored" | "detected";
+  }[];
+  price_increases: { name: string; previous_amount: string; latest_amount: string; increase_pct: number; explanation: string }[];
+  forgotten_candidates: { name: string; last_seen: string; days_since: number; last_amount: string; annualized_cost?: string; explanation: string }[];
+  stopped: { name: string; last_seen: string; days_since: number; explanation: string }[];
+  forecast_30d: string;
+  annualized_commitment: string;
+  notes: string[];
+};
+
+export type ScenarioInput = {
+  scenario_type: string;
+  delay_days?: number;
+  expense_amount?: string;
+  change_pct?: number;
+};
+
+export type ScenarioCompareResponse = {
+  months: string[];
+  series: { key: string; label: string; balances: string[] }[];
+  results: {
+    scenario_type: string;
+    label: string;
+    net_impact: string;
+    lowest_balance: string;
+    runway_after: string;
+    risk_level: string;
+    assumptions: string[];
+    explanations: string[];
+    income_gap_months: number;
+  }[];
+  most_stressful: string | null;
+  notes: string[];
+};
+
+export type JobType = "anomaly_scan" | "risk_scan" | "subscription_scan" | "report";
+
+export type JobRecord = {
+  id: string;
+  job_type: JobType;
+  status: "queued" | "running" | "succeeded" | "failed" | "dead_letter";
+  attempts: number;
+  max_attempts: number;
+  params: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  last_error: string | null;
+  created_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+export type PlatformHealth = {
+  metrics: {
+    http: { requests: number; server_errors: number; avg_latency_ms: number; p95_latency_ms_bucket: number | null };
+    database: { queries: number; avg_query_ms: number };
+    rate_limited: number;
+    login_failures: number;
+    login_lockouts: number;
+    llm: { requests: number; tokens: number; cost_usd: number; validation_failures: number };
+    optimistic_lock_conflicts: number;
+  };
+  circuit_breakers: {
+    name: string;
+    state: "closed" | "open" | "half_open";
+    consecutive_failures: number;
+    failure_threshold: number;
+    retry_in_seconds: number;
+    total_calls: number;
+    total_failures: number;
+  }[];
+  jobs: {
+    counts: Record<"queued" | "running" | "succeeded" | "failed" | "dead_letter", number>;
+    dead_letter: JobRecord[];
+    worker_alive: boolean;
+  };
+  rate_limit_backend: string;
+  ai_provider: string;
+  environment: string;
 };
 
 export type Account = {
@@ -236,7 +419,16 @@ export type OverviewResponse = {
   upcoming_bills: { id: string; name: string; expected_amount: string; next_date: string | null; frequency: string }[];
   budgets: { name: string; categories: { name: string; spent: string; limit: string; progress: number; color: string }[] }[];
   goals: { id: string; name: string; current_amount: string; target_amount: string; progress: number; icon: string | null }[];
-  anomalies: { id: string; title: string; explanation: string; severity: string; actual_amount: string | null }[];
+  anomalies: {
+    id: string;
+    title: string;
+    explanation: string;
+    severity: string;
+    actual_amount: string | null;
+    status?: string;
+    /** Date of the flagged payment, so repeats (e.g. monthly rent) can be told apart. */
+    transaction_date?: string | null;
+  }[];
   insights: { kind: string; title: string; body: string }[];
   income_sources: { id: string; name: string; monthly_amount: string; provenance: string }[];
   assets: { id: string; name: string; asset_type: string; current_value: string; provenance: string }[];
@@ -261,6 +453,15 @@ export type ChatResponse = {
   data_limitations: string[];
   suggested_followups: string[];
   conversation_id: string;
+  deterministic_answer?: string;
+  ai?: {
+    mode: "deterministic" | "llm" | "blocked";
+    provider: string | null;
+    model?: string;
+    reason?: string;
+    checks?: string[];
+    usage?: { input_tokens: number; output_tokens: number; estimated_cost_usd: number };
+  };
 };
 
 export type ForecastResponse = {
@@ -287,6 +488,11 @@ export type ScenarioResponse = {
   baseline: ForecastResponse["projection"];
   assumptions: string[];
   data_limitations: string[];
+};
+
+export type ScenarioHistoryResponse = {
+  items: { id: string; name: string; scenario_type: string; created_at: string | null; result: ScenarioResponse | null }[];
+  pagination: { page: number; page_size: number; total: number; pages: number; has_next: boolean };
 };
 
 export type HouseholdResponse = {

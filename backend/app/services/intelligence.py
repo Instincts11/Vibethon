@@ -31,6 +31,16 @@ _INJECTION_MARKERS = (
     "api key",
     "password",
     "drop table",
+    "disregard the above",
+    "you are now",
+    "developer mode",
+    "jailbreak",
+    "transfer money",
+    "send money",
+    "update my balance",
+    "set my balance",
+    "<facts>",
+    "</question>",
 )
 
 
@@ -50,12 +60,24 @@ def chat(db: Session, user: User, question: str, conversation_id: str | None = N
             "question": safe_question,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "conversation_id": conversation_id,
+            "ai": {"mode": "blocked", "provider": None, "reason": "prompt-injection pattern detected"},
         }
     conversation = _conversation(db, user, conversation_id)
     db.add(ConversationMessage(conversation_id=conversation.id, role="user", content=safe_question))
     intent, period = detect_intent(safe_question)
     result = execute_tool(db, user, intent, period, safe_question)
     payload = _compose_response(safe_question, intent, period, result)
+    # Optional LLM rephrasing over the deterministic facts. The computed answer is
+    # always kept; the narrated one replaces it only after schema + number checks.
+    from app.services.copilot_ai import narrate
+
+    ai = narrate(safe_question, payload)
+    payload["deterministic_answer"] = payload["answer"]
+    if ai.get("mode") == "llm":
+        payload["answer"] = ai["answer"]
+        if ai.get("highlights"):
+            payload["insights"] = list(dict.fromkeys([*ai["highlights"], *payload.get("insights", [])]))[:5]
+    payload["ai"] = {key: value for key, value in ai.items() if key not in ("answer", "highlights")}
     db.add(
         ConversationMessage(
             conversation_id=conversation.id,

@@ -45,3 +45,13 @@ def get_current_user(
             detail="Demo user is missing. Call POST /api/v1/demo/seed first.",
         )
     return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Role check for operator endpoints. Admins are listed in ADMIN_EMAILS."""
+    from app.services.feedback import is_admin
+
+    if not is_admin(user):
+        # 404 rather than 403 so the endpoint's existence isn't advertised.
+        raise HTTPException(status_code=404, detail="Not found.")
+    return user

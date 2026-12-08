@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 from dateutil.relativedelta import relativedelta
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.money import ZERO, financial_runway, money, net_cash_flow
@@ -24,7 +24,7 @@ def liquidity_payload(db: Session, user: User) -> dict:
     as_of = date.fromisoformat(overview["as_of"])
     essential = _essential_monthly(db, user, as_of)
     discretionary = money(expenses - essential) if expenses > essential else ZERO
-    projection = _project_balance(liquid, income, expenses, months=6)
+    projection = _project_balance(liquid, income, expenses, months=6, as_of=as_of)
     shortage_months = [point for point in projection if Decimal(point["balance"]) < Decimal("50000")]
     return {
         "available_cash": kpis["liquid_savings"],
@@ -56,12 +56,44 @@ def liquidity_payload(db: Session, user: User) -> dict:
     }
 
 
-def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 30, expense_amount: str | None = None) -> dict:
-    base = liquidity_payload(db, user)
+SCENARIO_LABELS = {
+    "salary_delay": "Salary delayed",
+    "job_loss": "Job loss (3 months)",
+    "emergency_expense": "Emergency expense",
+    "rent_increase": "Rent +₹5,000",
+    "salary_increase": "Income rises",
+    "new_emi": "New EMI",
+    "major_purchase": "Major purchase",
+    "income_reduction": "Income falls",
+    "expense_increase": "Expenses rise",
+}
+
+
+def run_scenario(
+    db: Session,
+    user: User,
+    scenario_type: str,
+    delay_days: int = 30,
+    expense_amount: str | None = None,
+    change_pct: float | None = None,
+    *,
+    persist: bool = True,
+    base: dict | None = None,
+) -> dict:
+    base = base or liquidity_payload(db, user)
+    as_of_date = date.fromisoformat(base["overview"]["as_of"])
     liquid = Decimal(base["available_cash"] or "0")
     income = Decimal(base["monthly_inflow"] or "0")
     expenses = Decimal(base["monthly_outflow"] or "0")
-    kind = ScenarioType(scenario_type)
+    try:
+        kind = ScenarioType(scenario_type)
+    except ValueError as exc:
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"scenario_type must be one of: {', '.join(t.value for t in ScenarioType)}",
+        ) from exc
     assumptions = list(base["assumptions"])
     monthly_income = income
     extra_expense = ZERO
@@ -71,7 +103,7 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
         assumptions.append(f"Next salary is delayed by {delay_days} days.")
         income_gap_months = 1 if delay_days >= 15 else 0
         delayed_income = ZERO if delay_days >= 30 else income
-        projection = _project_balance(liquid, delayed_income, expenses, months=6)
+        projection = _project_balance(liquid, delayed_income, expenses, months=6, as_of=as_of_date)
         if delay_days >= 30:
             projection[1]["income"] = dec(income)
             projection[1]["balance"] = dec(Decimal(projection[0]["balance"]) + income - expenses)
@@ -90,23 +122,37 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
     elif kind == ScenarioType.emergency_expense:
         extra_expense = money(expense_amount or "50000")
         assumptions.append(f"A one-time emergency expense of ₹{extra_expense} occurs immediately.")
-        projection = _project_balance(liquid - extra_expense, income, expenses, months=6)
+        projection = _project_balance(liquid - extra_expense, income, expenses, months=6, as_of=as_of_date)
     elif kind == ScenarioType.rent_increase:
         extra_expense = money("5000")
         assumptions.append("Rent rises by ₹5,000 per month.")
-        projection = _project_balance(liquid, income, expenses + extra_expense, months=6)
+        projection = _project_balance(liquid, income, expenses + extra_expense, months=6, as_of=as_of_date)
         expenses = expenses + extra_expense
     elif kind == ScenarioType.major_purchase:
         extra_expense = money(expense_amount or "200000")
         assumptions.append(f"A major purchase of ₹{extra_expense} is paid from liquid savings.")
-        projection = _project_balance(liquid - extra_expense, income, expenses, months=6)
+        projection = _project_balance(liquid - extra_expense, income, expenses, months=6, as_of=as_of_date)
     elif kind == ScenarioType.new_emi:
         extra_expense = money(expense_amount or "12500")
         assumptions.append(f"A new EMI of ₹{extra_expense} is added each month.")
-        projection = _project_balance(liquid, income, expenses + extra_expense, months=6)
+        projection = _project_balance(liquid, income, expenses + extra_expense, months=6, as_of=as_of_date)
         expenses = expenses + extra_expense
+    elif kind in (ScenarioType.salary_increase, ScenarioType.income_reduction):
+        pct = Decimal(str(change_pct if change_pct is not None else (10 if kind == ScenarioType.salary_increase else 20)))
+        sign = Decimal("1") if kind == ScenarioType.salary_increase else Decimal("-1")
+        monthly_income = money(income * (Decimal("1") + sign * pct / Decimal("100")))
+        verb = "rises" if sign > 0 else "falls"
+        assumptions.append(f"Monthly income {verb} by {pct}% to ₹{monthly_income} from next month.")
+        projection = _project_balance(liquid, monthly_income, expenses, months=6, as_of=as_of_date)
+        income = monthly_income
+    elif kind == ScenarioType.expense_increase:
+        pct = Decimal(str(change_pct if change_pct is not None else 15))
+        new_expenses = money(expenses * (Decimal("1") + pct / Decimal("100")))
+        assumptions.append(f"Monthly expenses rise by {pct}% to ₹{new_expenses}.")
+        projection = _project_balance(liquid, income, new_expenses, months=6, as_of=as_of_date)
+        expenses = new_expenses
     else:
-        projection = _project_balance(liquid, monthly_income, expenses, months=6)
+        projection = _project_balance(liquid, monthly_income, expenses, months=6, as_of=as_of_date)
 
     end_balance = Decimal(projection[-1]["balance"])
     lowest = min(Decimal(point["balance"]) for point in projection)
@@ -119,6 +165,8 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
 
     payload = {
         "scenario_type": kind.value,
+        "label": SCENARIO_LABELS.get(kind.value, kind.value),
+        "change_pct": change_pct,
         "delay_days": delay_days,
         "net_impact": dec(end_balance - Decimal(base["projection"][-1]["balance"])),
         "lowest_balance": dec(lowest),
@@ -139,6 +187,8 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
         "cashflow": dec(net_cash_flow(income, expenses)),
         "income_gap_months": income_gap_months,
     }
+    if not persist:
+        return payload
     scenario = FinancialScenario(
         user_id=user.id,
         name=f"{kind.value} simulation",
@@ -161,12 +211,17 @@ def run_scenario(db: Session, user: User, scenario_type: str, delay_days: int = 
     return payload
 
 
-def list_scenarios(db: Session, user: User) -> dict:
+def list_scenarios(db: Session, user: User, page: int = 1, page_size: int = 20) -> dict:
+    """Saved scenario runs, newest first, one page at a time."""
+    total = db.scalar(select(func.count()).select_from(FinancialScenario).where(FinancialScenario.user_id == user.id)) or 0
+    pages = max(1, -(-total // page_size))
+    page = min(max(1, page), pages)
     rows = db.scalars(
         select(FinancialScenario)
         .where(FinancialScenario.user_id == user.id)
-        .order_by(FinancialScenario.created_at.desc())
-        .limit(20)
+        .order_by(FinancialScenario.created_at.desc(), FinancialScenario.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     ).all()
     items = []
     for row in rows:
@@ -180,11 +235,91 @@ def list_scenarios(db: Session, user: User) -> dict:
                 "result": json.loads(latest.payload_json) if latest else None,
             }
         )
-    return {"items": items}
+    return {
+        "items": items,
+        "pagination": {"page": page, "page_size": page_size, "total": total, "pages": pages, "has_next": page < pages},
+    }
 
 
-def _project_balance(start_balance: Decimal, income: Decimal, expenses: Decimal, months: int) -> list[dict]:
-    as_of = date(2026, 11, 30)
+def compare_scenarios(db: Session, user: User, scenarios: list[dict]) -> dict:
+    """Run several what-ifs against one shared baseline and line them up.
+
+    Nothing is persisted: comparisons are exploratory. Each scenario reuses the
+    same snapshot so differences come only from the scenario assumptions.
+    """
+    if not scenarios:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=400, detail="Provide at least one scenario to compare.")
+    base = liquidity_payload(db, user)
+    results = [
+        run_scenario(
+            db,
+            user,
+            item["scenario_type"],
+            int(item.get("delay_days") or 30),
+            item.get("expense_amount"),
+            item.get("change_pct"),
+            persist=False,
+            base=base,
+        )
+        for item in scenarios[:4]
+    ]
+    months = [point["month"] for point in base["projection"]]
+    series = [{"key": "baseline", "label": "Baseline", "balances": [point["balance"] for point in base["projection"]]}]
+    for index, result in enumerate(results):
+        series.append(
+            {
+                "key": f"s{index}",
+                "label": result["label"],
+                "balances": [point["balance"] for point in result["projection"]],
+            }
+        )
+    ranked = sorted(results, key=lambda item: Decimal(item["lowest_balance"]))
+    write_audit(
+        db,
+        action="scenario.compare",
+        resource_type="scenario",
+        user_id=user.id,
+        metadata={"types": [item["scenario_type"] for item in results]},
+        commit=True,
+    )
+    return {
+        "months": months,
+        "series": series,
+        "results": [
+            {
+                key: result[key]
+                for key in (
+                    "scenario_type",
+                    "label",
+                    "net_impact",
+                    "lowest_balance",
+                    "runway_after",
+                    "risk_level",
+                    "assumptions",
+                    "explanations",
+                    "income_gap_months",
+                )
+            }
+            for result in results
+        ],
+        "most_stressful": ranked[0]["label"] if ranked else None,
+        "notes": [
+            "All scenarios share one baseline snapshot, so differences come only from their assumptions.",
+            "Deterministic Decimal math — a planning aid, not a prediction of real balances.",
+        ],
+    }
+
+
+def _project_balance(
+    start_balance: Decimal,
+    income: Decimal,
+    expenses: Decimal,
+    months: int,
+    as_of: date | None = None,
+) -> list[dict]:
+    as_of = as_of or date.today()
     points = []
     balance = start_balance
     for index in range(months):

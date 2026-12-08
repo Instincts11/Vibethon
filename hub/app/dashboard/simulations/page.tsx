@@ -1,12 +1,15 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, FlaskConical, History, Shield, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
+import { SavedRuns } from "@/components/simulations/saved-runs";
+import { ScenarioCompare } from "@/components/simulations/scenario-compare";
 import { Select } from "@/components/ui/select";
+import { TabFromUrl } from "@/components/ui/tab-from-url";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { api, type ForecastResponse, type ScenarioResponse } from "@/lib/api";
 import { formatINR } from "@/lib/money";
@@ -19,6 +22,9 @@ const SCENARIOS = [
   { id: "emergency_expense", label: "Medical Emergency", body: "One-time shock against liquid savings and monthly burn." },
   { id: "major_purchase", label: "Major Purchase", body: "Pull cash for a large buy without inventing new credit." },
   { id: "new_emi", label: "New EMI / Loan", body: "Add a recurring EMI and recompute lowest balance + risk." },
+  { id: "income_reduction", label: "Income Falls 20%", body: "Lower monthly income by 20% from next month." },
+  { id: "salary_increase", label: "Income Rises 10%", body: "A raise lifts monthly income by 10%." },
+  { id: "expense_increase", label: "Expenses Rise 15%", body: "Inflation or lifestyle creep lifts monthly spend 15%." },
 ];
 
 export default function SimulationsPage() {
@@ -27,7 +33,11 @@ export default function SimulationsPage() {
   const [scenario, setScenario] = useState("salary_delay");
   const [delay, setDelay] = useState(30);
   const liquidity = useQuery({ queryKey: ["forecasts"], queryFn: () => api.forecasts() });
-  const run = useMutation({ mutationFn: () => api.scenario(scenario, delay) });
+  const queryClient = useQueryClient();
+  const run = useMutation({
+    mutationFn: () => api.scenario(scenario, delay),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["scenario-history"] }),
+  });
   const data = liquidity.data;
   const result = run.data;
   const chart = (result?.projection ?? data?.projection ?? []).map((point) => ({
@@ -49,6 +59,7 @@ export default function SimulationsPage() {
           + Create Scenario
         </button>
       </div>
+      <TabFromUrl tabs={SIMULATION_TABS} onTab={setTab} />
       <WorkspaceTabs
         tabs={SIMULATION_TABS}
         value={tab}
@@ -85,6 +96,7 @@ export default function SimulationsPage() {
       ) : null}
 
       {tab === "Financial Runway" && data ? <RunwayPanel data={data} chart={chart} /> : null}
+      {tab === "Compare Scenarios" ? <ScenarioCompare /> : null}
       {tab === "Scenario History" ? <HistoryPanel result={result} scenario={scenario} onJump={() => setTab("What-If Lab")} /> : null}
     </div>
   );
@@ -359,7 +371,7 @@ function HistoryPanel({
           <h2 className="font-bold">Scenario history</h2>
         </div>
         <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-          Persistent history expands with saved scenario records later. This view keeps the last in-session run and the playbook of popular stresses.
+          Your latest run from this session. Every earlier run is listed under Saved runs below.
         </p>
         {result ? (
           <div className="mt-4 rounded-2xl bg-violet-50 p-4 dark:bg-white/5">
@@ -397,6 +409,7 @@ function HistoryPanel({
           Open What-If Lab
         </button>
       </section>
+      <SavedRuns />
       <section className="ft-card p-5">
         <h2 className="font-bold">Scenario playbook</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">

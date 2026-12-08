@@ -20,6 +20,7 @@ import { CashflowBars } from "@/components/charts/cashflow-bars";
 import { HealthRing } from "@/components/charts/health-ring";
 import { Sparkline } from "@/components/charts/sparkline";
 import { SpendDonut } from "@/components/charts/spend-donut";
+import { AnomalyAlerts } from "@/components/intelligence/anomaly-alerts";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { ProvenanceBanner } from "@/components/ui/provenance-banner";
 import { api, type OverviewResponse, type Txn } from "@/lib/api";
@@ -1095,29 +1096,13 @@ export default function OverviewPage() {
           <div className="ft-card p-5">
             <h2 className="flex items-center gap-2 font-bold">
               <TriangleAlert className="h-4 w-4 text-amber-500" /> Anomaly alerts
+              {data.anomalies.length ? (
+                <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                  {data.anomalies.length}
+                </span>
+              ) : null}
             </h2>
-            {data.anomalies.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500 dark:text-zinc-400">No anomalies flagged in this period.</p>
-            ) : (
-              <ul className="mt-3 space-y-3">
-            {data.anomalies.map((item) => (
-                  <li key={item.id} className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-500/10">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-800 dark:text-zinc-100">{item.title}</p>
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
-                        {item.severity}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">{item.explanation}</p>
-                    {item.actual_amount ? (
-                      <p className="mt-2 text-sm font-extrabold tabular-nums text-rose-600 dark:text-rose-300">
-                        {formatINR(item.actual_amount)}
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <AnomalyAlerts items={data.anomalies} pageSize={2} compact resetKey={data.period.start + data.period.end} />
           </div>
 
           <div className="ft-card p-5">
@@ -1577,27 +1562,7 @@ function BudgetsList({
 }
 
 function AnomaliesList({ anomalies }: { anomalies: OverviewResponse["anomalies"] }) {
-  if (anomalies.length === 0) {
-    return <p className="px-5 py-8 text-sm text-slate-500 dark:text-zinc-400">No anomalies flagged in this period.</p>;
-  }
-  return (
-    <ul className="divide-y divide-violet-50 dark:divide-white/5">
-      {anomalies.map((item) => (
-        <li key={item.id} className="px-5 py-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <p className="font-semibold text-slate-800 dark:text-zinc-100">{item.title}</p>
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
-              {item.severity}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">{item.explanation}</p>
-          {item.actual_amount ? (
-            <p className="mt-2 text-sm font-extrabold tabular-nums text-rose-600 dark:text-rose-300">{formatINR(item.actual_amount)}</p>
-          ) : null}
-        </li>
-                ))}
-              </ul>
-  );
+  return <AnomalyAlerts items={anomalies} pageSize={5} variant="rows" />;
 }
 
 const SUMMARY_PASTELS = [
