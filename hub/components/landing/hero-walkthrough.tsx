@@ -1,4 +1,5 @@
 import { Bell, Check, ChevronDown, Percent, Search, Shield, Sparkles, Wallet } from "lucide-react";
+import { BrandIcon } from "@/components/brand/logo";
 
 const PAGES = ["Overview", "Finances", "Intelligence", "Simulations"] as const;
 
@@ -22,7 +23,7 @@ export function HeroWalkthrough() {
     <div className="hero-tour relative mx-auto w-full max-w-[560px]" style={{ zoom: "var(--hero-zoom, 1)" }}>
       <div className="hero-tour-card relative rounded-[32px] bg-[var(--ft-card)] p-3 shadow-[var(--ft-shadow)] ring-1 ring-violet-100 dark:bg-[#111113] dark:ring-white/10 sm:p-4">
         <div className="mb-3 flex items-center gap-3 px-1">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">F</span>
+          <BrandIcon className="h-7 w-7" />
           <span className="text-[12px] font-extrabold text-slate-800 dark:text-zinc-100">FinTwin AI</span>
           <div className="ft-hero-mock-nav hidden flex-1 items-center justify-center gap-4 sm:flex">
             {PAGES.map((page, index) => (
