@@ -294,13 +294,18 @@ html:not(.dark) .ft-violet-surface .ft-card .bg-white {
     linear-gradient(90deg, rgba(8, 9, 10, 0.35) 0%, transparent 52%);
 }
 
-.ft-band {
+/* "Built to be trusted" proof strip under the hero. */
+.ft-proof {
   border-color: var(--ft-line);
-  background: color-mix(in srgb, var(--ft-card) 72%, transparent);
+  background:
+    radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, #8b5cf6 10%, transparent), transparent 70%),
+    color-mix(in srgb, var(--ft-card) 72%, transparent);
 }
 
-.dark .ft-band {
-  background: color-mix(in srgb, var(--ft-section) 88%, #111113);
+.dark .ft-proof {
+  background:
+    radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, #8b5cf6 14%, transparent), transparent 70%),
+    color-mix(in srgb, var(--ft-section) 88%, #111113);
 }
 
 .ft-card {
@@ -2132,45 +2137,38 @@ html[data-mobile] .ft-mobile-drawer-signup {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
-  /* Stats band: equal 2×2 cards, value over label, all centered */
-  .ft-app .ft-band {
-    padding-block: 1.35rem !important;
+  /* Proof strip: one compact card per row on phones */
+  .ft-app .ft-proof {
+    padding-block: 1.5rem !important;
   }
-  .ft-app .ft-band .ft-stats-row,
-  .ft-app .ft-band .grid {
+  .ft-app .ft-proof .ft-proof-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.75rem !important;
-    align-items: stretch !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.6rem !important;
+    margin-top: 1rem !important;
   }
-  .ft-app .ft-band .ft-stat-cell {
-    display: flex !important;
-    flex-direction: column !important;
-    flex-wrap: nowrap !important;
+  .ft-app .ft-proof .ft-proof-card {
+    padding: 0.85rem 1rem !important;
+    gap: 0.85rem !important;
     align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    gap: 0.3rem !important;
-    min-height: 5.25rem !important;
-    padding: 1rem 0.65rem !important;
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--ft-card) 88%, #ede9fe);
-    box-sizing: border-box;
+    border-radius: 1.1rem !important;
   }
-  .dark .ft-app .ft-band .ft-stat-cell {
-    background: color-mix(in srgb, var(--ft-card) 70%, #2e1065);
+  .ft-app .ft-proof .ft-proof-icon {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    border-radius: 0.85rem !important;
+    /* The phone-wide `section .grid` rule stretches items; keep the icon centred. */
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    place-items: center !important;
   }
-  .ft-app .ft-band .ft-stat-value {
-    font-size: 1.25rem !important;
-    line-height: 1.15 !important;
-    margin: 0 !important;
-    white-space: nowrap !important;
+  .ft-app .ft-proof .ft-proof-value {
+    font-size: 1.75rem !important;
   }
-  .ft-app .ft-band .ft-stat-label {
-    font-size: 0.75rem !important;
-    line-height: 1.25 !important;
-    margin: 0 !important;
-    max-width: 100%;
+  .ft-app .ft-proof .ft-proof-body {
+    margin-top: 0.2rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.3 !important;
   }
 
   /* Type */
@@ -2307,12 +2305,22 @@ html[data-mobile] .ft-mobile-drawer-signup {
     margin-top: 1.25rem !important;
   }
   .ft-hero-ctas > a,
-  .ft-hero-ctas .ft-btn {
+  .ft-hero-ctas > .ft-demo-btn-wrap,
+  .ft-hero-ctas > .ft-btn {
     flex: 1 1 0 !important;
     width: auto !important;
     min-width: 0 !important;
+  }
+  .ft-hero-ctas .ft-btn {
     padding-inline: 0.85rem !important;
     font-size: 0.88rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The demo button sits in a wrapper (for its error line); fill that share. */
+  .ft-hero-ctas > .ft-demo-btn-wrap > .ft-btn {
+    width: 100% !important;
   }
   /* Hide hero demo / walkthrough card on phones */
   .ft-hero-demo,

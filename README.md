@@ -25,7 +25,26 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 — register/sign in (demo twin for `amalvr090@gmail.com`).
+Open http://localhost:3000 and click **Watch Demo** (or **Try the demo** on the sign-in page). No sign-up is needed. Each click creates a private twin, already filled with six months of realistic data, so visitors can explore and edit without affecting each other. To start from an empty twin, register your own account and import a statement (see below).
+
+### Turn on the AI copilot
+
+Without a key, the copilot still answers, using figures computed from your ledger. To have answers written by a model, set a provider and its key in `backend/.env`:
+
+```bash
+AI_PROVIDER=anthropic          # or openai | groq | gemini
+ANTHROPIC_API_KEY=sk-ant-...   # the key variable that matches the provider
+```
+
+The model only rewords figures that were already calculated. Every number it writes is checked against the ledger before it is shown, and anything that doesn't match falls back to the computed answer.
+
+## Deploy (Google Cloud Run)
+
+```bash
+AI_PROVIDER=anthropic AI_API_KEY=sk-ant-... PROJECT_ID=my-project ./deploy/cloudrun.sh
+```
+
+This deploys the API and web app, stores the AI key in Secret Manager, and prints the public URL. Leave out `AI_PROVIDER` and `AI_API_KEY` to deploy with the AI off. Details: [`docs/deployment.md`](docs/deployment.md).
 
 ## Sample data
 

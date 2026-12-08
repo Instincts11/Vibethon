@@ -1,28 +1,10 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinTwin hub (web app)
 
-## Getting Started
+The Next.js front end for FinTwin AI: landing page, sign-in, dashboard (Overview, Finances, Intelligence, Simulations, Settings) and the floating AI copilot. It talks to the FastAPI backend in [`../backend`](../backend). For the full project overview, see the [root README](../README.md).
 
-First, run the development server:
+## Run it locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-## Run the backend
-
-The API lives in the sibling `backend` folder (FastAPI + SQLite). It seeds demo data on startup and serves OpenAPI docs at `/docs`.
-
-From the repo root:
+You need the backend running first. From the repo root:
 
 ```bash
 cd backend
@@ -39,7 +21,7 @@ Activate the virtual environment:
 source .venv/bin/activate
 ```
 
-Install dependencies, copy env, then start the server. On Windows, call pip through Python (`python -m pip`) — a direct `pip` command is often blocked by Application Control.
+Install dependencies, copy the env file, then start the API. On Windows, call pip through Python (`python -m pip`), because a direct `pip` command is often blocked by Application Control.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -47,29 +29,43 @@ copy .env.example .env
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8081
 ```
 
-On macOS / Linux, use `cp .env.example .env` instead of `copy`. Port **8000** is frequently reserved on Windows (`WinError 10013`); **8081** is the local default.
+On macOS / Linux, use `cp .env.example .env` instead of `copy`. Port **8000** is often reserved on Windows (`WinError 10013`), so **8081** is the local default.
 
-The API will be at:
+Then start the hub in a second terminal:
 
-- Root: [http://127.0.0.1:8081/](http://127.0.0.1:8081/)
-- Health: [http://127.0.0.1:8081/health](http://127.0.0.1:8081/health)
-- Docs: [http://127.0.0.1:8081/docs](http://127.0.0.1:8081/docs)
+```bash
+cd hub
+copy .env.example .env   # points at http://127.0.0.1:8081/api/v1
+npm install
+npm run dev
+```
 
-Point the hub at the API by copying `hub/.env.example` to `hub/.env` (defaults to `http://127.0.0.1:8081/api/v1`). Then run `npm run dev` in `hub` as above.
+Open http://localhost:3000 and click **Watch Demo**. You get a private twin, already filled with realistic data, without signing up.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The API is at:
 
-## Learn More
+- Health: http://127.0.0.1:8081/health
+- Interactive docs (every endpoint and schema): http://127.0.0.1:8081/docs
 
-To learn more about Next.js, take a look at the following resources:
+## Where things live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Path | What it is |
+|---|---|
+| `app/page.tsx` | Landing page |
+| `app/login`, `app/register` | Sign-in and sign-up pages |
+| `app/dashboard/*` | Overview, Finances, Intelligence, Simulations, Settings |
+| `components/chat/` | The FinTwin copilot (floating and full-screen) |
+| `components/landing/` | Landing page sections and the demo button |
+| `lib/api.ts` | Typed client for the backend API |
+| `lib/auth.tsx` | Session handling: sign in, sign up, demo, sign out |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server on port 3000 |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deployment to Google Cloud Run is covered in the [root README](../README.md#deploy-google-cloud-run).

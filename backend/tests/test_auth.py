@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.security import TokenError, create_access_token, decode_access_token, hash_password, verify_password
@@ -93,3 +93,26 @@ def test_duplicate_email_and_bad_password_are_rejected() -> None:
     else:
         raise AssertionError("wrong password was accepted")
     db.close()
+
+
+def test_demo_sessions_are_prefilled_and_private_to_each_visitor() -> None:
+    from app.services.accounts import start_demo_session
+
+    db = _db()
+    first = start_demo_session(db)
+    second = start_demo_session(db)
+
+    assert first.id != second.id
+    assert first.is_demo and second.is_demo
+    assert first.password_hash is None
+    for user in (first, second):
+        count = db.scalar(select(func.count()).select_from(Transaction).where(Transaction.user_id == user.id))
+        assert count and count > 0
+
+    # Nobody can sign into a demo twin with a password, even an empty one.
+    try:
+        authenticate(db, first.email, "anything")
+    except HTTPException as exc:
+        assert exc.status_code == 401
+    else:
+        raise AssertionError("a demo twin accepted a password")

@@ -123,6 +123,7 @@ export const api = {
     request<AuthSession>("/auth/register", { method: "POST", body: JSON.stringify(body) }),
   login: (body: { email: string; password: string }) =>
     request<AuthSession>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
+  demo: () => request<AuthSession>("/auth/demo", { method: "POST" }),
   me: () => request<SessionUser & { preferences?: { currency: string; timezone: string; financial_year_start_month: number } }>("/users/me"),
   overview: (period = "auto", range?: { start: string; end: string }) => {
     const params = new URLSearchParams({ period });

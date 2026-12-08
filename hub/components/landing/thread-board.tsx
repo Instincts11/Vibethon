@@ -13,7 +13,8 @@ import {
   Smile,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { MathUtils, Matrix4, Vector3 } from "three";
 import { api, type ForecastResponse, type HouseholdResponse, type OverviewResponse } from "@/lib/api";
 import { formatINR } from "@/lib/money";
 
@@ -45,6 +46,9 @@ export function ThreadBoard() {
   const home = household.data;
   const columns = buildColumns(data, forecast, home);
   const messages = buildMessages(data, home);
+  const columnTrackRef = useRef<HTMLDivElement>(null);
+  const columnRowRef = useRef<HTMLDivElement>(null);
+  useThreeRowSlide(columnTrackRef, columnRowRef);
 
   return (
     <div className="relative mb-12">
@@ -58,18 +62,20 @@ export function ThreadBoard() {
       </div>
       <div id="money-board">
         <div className="ft-board-desktop hidden items-start gap-3 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[392px_minmax(0,1fr)]">
-          <Thread className="h-[432px]" messages={messages} title={home?.household?.name ?? "Household"} />
+          <Thread className="h-[500px]" messages={messages} title={home?.household?.name ?? "Household"} />
           <Board columns={columns} />
         </div>
 
         <div className="ft-board-mobile lg:hidden">
-          <Thread messages={messages} title={home?.household?.name ?? "Household"} />
-          <div className="ft-board-columns mt-4 -mx-2 flex gap-3 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {columns.map((column) => (
-              <div key={column.key} className="w-[280px] shrink-0">
-                <ColumnView column={column} />
-              </div>
-            ))}
+          <Thread className="h-[480px]" messages={messages} title={home?.household?.name ?? "Household"} />
+          <div ref={columnTrackRef} className="mt-4">
+            <div ref={columnRowRef} className="ft-board-columns -mx-2 flex gap-3 overflow-x-auto px-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {columns.map((column) => (
+                <div key={column.key} className="w-[280px] shrink-0">
+                  <ColumnView column={column} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -265,6 +271,136 @@ function ColumnView({ column }: { column: Column }) {
       </div>
     </div>
   );
+}
+
+/** Phones and small tablets only (690px wide and below). */
+const ROW_SLIDE_QUERY = "(max-width: 690px)";
+const ROW_PIN_GAP_PX = 12; // space between the top bar and the pinned row
+
+/**
+ * Pinned horizontal slide for the board's column row on narrow screens, driven
+ * by Three.js. The row first scrolls up like normal content. Once it reaches
+ * the top (just under the header) it stays there, and further scrolling moves
+ * the columns straight to the left (Overview, then Runway, then Household), one
+ * pixel per pixel scrolled. Each column spans the row's full width. When Household is fully in view the row scrolls on
+ * with the page. Wider screens and reduced-motion users get the normal,
+ * swipeable row.
+ */
+function useThreeRowSlide(trackRef: RefObject<HTMLElement | null>, rowRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const track = trackRef.current;
+    const row = rowRef.current;
+    if (!track || !row) return;
+    const narrow = window.matchMedia(ROW_SLIDE_QUERY);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const matrix = new Matrix4();
+    const offset = new Vector3();
+    let distance = 0; // how far the row slides in total, in px
+    let frame = 0;
+    let running = false;
+
+    const columns = () => Array.from(row.children) as HTMLElement[];
+
+    // Where the row pins: just under the header when the header stays on screen.
+    const pinTop = () => {
+      const header = document.querySelector("header");
+      if (!header) return ROW_PIN_GAP_PX;
+      const fixed = /^(sticky|fixed)$/.test(getComputedStyle(header).position);
+      return (fixed ? header.getBoundingClientRect().height : 0) + ROW_PIN_GAP_PX;
+    };
+
+    // Size the track so the pinned row has exactly enough scroll to slide.
+    const measure = () => {
+      const list = columns();
+      const lastColumn = list[list.length - 1];
+      const padding = parseFloat(getComputedStyle(row).paddingRight) || 0;
+      distance = lastColumn ? Math.max(0, lastColumn.offsetLeft + lastColumn.offsetWidth + padding - row.clientWidth) : 0;
+      track.style.height = `${row.offsetHeight + distance}px`;
+      row.style.top = `${pinTop()}px`;
+    };
+
+    const tick = () => {
+      frame = 0;
+      const scrolled = pinTop() - track.getBoundingClientRect().top;
+      const shift = MathUtils.clamp(scrolled, 0, distance);
+      // A straight move to the left: translation only, no turn or depth.
+      matrix.makeTranslation(offset.set(-shift, 0, 0));
+      const transform = shift > 0 ? `matrix3d(${matrix.elements.join(",")})` : "";
+      for (const column of columns()) column.style.transform = transform;
+    };
+
+    function schedule() {
+      if (running && !frame) frame = window.requestAnimationFrame(tick);
+    }
+
+    const resized = new ResizeObserver(() => {
+      if (!running) return;
+      measure();
+      schedule();
+    });
+
+    const clear = () => {
+      track.style.height = "";
+      row.style.position = "";
+      row.style.top = "";
+      row.style.removeProperty("overflow-x");
+      row.style.removeProperty("margin-inline");
+      row.style.removeProperty("padding-inline");
+      for (const column of columns()) {
+        column.style.transform = "";
+        column.style.willChange = "";
+        column.style.removeProperty("flex");
+        column.style.removeProperty("width");
+      }
+    };
+
+    const sync = () => {
+      const on = narrow.matches && !calm.matches;
+      if (on === running) return;
+      running = on;
+      if (on) {
+        row.scrollLeft = 0;
+        row.style.position = "sticky";
+        // Important: the phone stylesheet forces this row to scroll sideways.
+        row.style.setProperty("overflow-x", "hidden", "important");
+        // Line the columns up with the chat card above: the same page margin
+        // on the left and the right (no edge-to-edge bleed, no side padding).
+        row.style.setProperty("margin-inline", "0", "important");
+        row.style.setProperty("padding-inline", "0", "important");
+        for (const column of columns()) {
+          // Each column spans the full width, left edge to right edge.
+          // Important: the phone stylesheet fixes columns at 82% width.
+          column.style.setProperty("flex", "0 0 100%", "important");
+          column.style.setProperty("width", "100%", "important");
+          column.style.willChange = "transform";
+        }
+        measure();
+        resized.observe(row);
+        schedule();
+      } else {
+        resized.disconnect();
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        clear();
+      }
+    };
+
+    sync();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    narrow.addEventListener("change", sync);
+    calm.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      narrow.removeEventListener("change", sync);
+      calm.removeEventListener("change", sync);
+      resized.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      clear();
+    };
+  }, [trackRef, rowRef]);
 }
 
 function StatusMark({ status, count }: { status: Column["status"]; count: number }) {

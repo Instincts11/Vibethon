@@ -16,7 +16,7 @@ export function AuthForms({
   onSuccess?: () => void;
   variant?: "popup" | "page";
 }) {
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInDemo } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -31,6 +31,23 @@ export function AuthForms({
   // React re-renders the disabled button, and while the post-login route loads.
   const inFlight = useRef(false);
   const page = variant === "page";
+
+  async function onTryDemo() {
+    if (inFlight.current) return;
+    setError(null);
+    inFlight.current = true;
+    setPending(true);
+    try {
+      await signInDemo();
+      onSuccess?.();
+      router.push("/dashboard");
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "Couldn't start the demo. Try again.";
+      setError(message.toLowerCase().includes("failed to fetch") ? "Can't reach the FinTwin API. Start the backend and try again." : message);
+      inFlight.current = false;
+      setPending(false);
+    }
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -149,6 +166,17 @@ export function AuthForms({
           {pending ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
         </button>
       </form>
+      <p className="mt-3 text-center text-sm text-slate-500 dark:text-zinc-400">
+        Just looking?{" "}
+        <button
+          type="button"
+          onClick={onTryDemo}
+          disabled={pending}
+          className="font-semibold text-violet-700 underline-offset-4 hover:underline disabled:opacity-60 dark:text-violet-300"
+        >
+          Try the demo — no sign-up
+        </button>
+      </p>
       <p className={page ? "ft-auth-note" : "mt-3 text-xs leading-5 text-slate-500 dark:text-zinc-400"}>
         This password is only for your FinTwin account. Bank passwords, UPI PINs, OTPs, and CVVs are never collected.
       </p>

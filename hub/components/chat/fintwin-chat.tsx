@@ -23,11 +23,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useOverview } from "@/hooks/use-overview";
 import { FeatureTour, isTourQuestion, TOUR_QUESTION } from "@/components/chat/feature-tour";
 import { api, type ChatResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatINR } from "@/lib/money";
 
 type ChatMessage = {
   error?: boolean;
@@ -286,13 +284,7 @@ function ChatPanel({
 }) {
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const overview = useOverview("last_month", null, { enabled: signedIn });
   const pathname = usePathname();
-  const data = overview.data;
-  const food = data?.spending_by_category.find((item) =>
-    /food/i.test(item.name),
-  );
-  const change = data?.kpis.expense_change_pct;
 
   useEffect(() => {
     const thread = threadRef.current;
@@ -388,57 +380,6 @@ function ChatPanel({
                   never invented.
                 </p>
               </AssistantBubble>
-              <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-[#0c0c0e] dark:ring-1 dark:ring-white/8">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">
-                  Try asking
-                </p>
-                <ul className="mt-2 space-y-2">
-                  {STARTERS.map((item) => (
-                    <li key={item.q}>
-                      <button
-                        type="button"
-                        onClick={() => onAsk(item.q)}
-                        className="ft-chat-starter"
-                      >
-                        <span className="block font-semibold text-slate-800 dark:text-zinc-100">
-                          {item.q}
-                        </span>
-                        <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-zinc-400">
-                          {item.hint}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {data ? (
-                <AssistantBubble at="">
-                  <p className="text-slate-600 dark:text-zinc-300">
-                    For{" "}
-                    <span className="font-semibold text-slate-800 dark:text-zinc-100">
-                      {data.period.label}
-                    </span>
-                    , expenses are{" "}
-                    <span className="font-semibold text-slate-800 dark:text-zinc-100">
-                      {formatINR(data.kpis.expenses)}
-                    </span>
-                    {change !== null && change !== undefined
-                      ? `, ${change > 0 ? "up" : "down"} ${Math.abs(change).toFixed(1)}% vs the previous period`
-                      : ""}
-                    {food ? (
-                      <>
-                        . Food &amp; dining alone is{" "}
-                        <span className="font-semibold text-slate-800 dark:text-zinc-100">
-                          {formatINR(food.amount)}
-                        </span>{" "}
-                        ({food.share}% of spend).
-                      </>
-                    ) : (
-                      "."
-                    )}
-                  </p>
-                </AssistantBubble>
-              ) : null}
             </>
           ) : null}
 
