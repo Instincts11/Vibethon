@@ -46,6 +46,18 @@ AI_PROVIDER=anthropic AI_API_KEY=sk-ant-... PROJECT_ID=my-project ./deploy/cloud
 
 This deploys the API and web app, stores the AI key in Secret Manager, and prints the public URL. Leave out `AI_PROVIDER` and `AI_API_KEY` to deploy with the AI off. Details: [`docs/deployment.md`](docs/deployment.md).
 
+## Deploy on Render
+
+[`render.yaml`](render.yaml) creates both services. In the Render dashboard choose **New → Blueprint**, pick this repo, and fill in the three values it asks for:
+
+| Variable | Service | Value |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | fintwin-api | Your AI key (leave empty for computed answers only) |
+| `CORS_ORIGINS` | fintwin-api | `https://fintwin-web.onrender.com` (the web app's URL, no trailing slash) |
+| `NEXT_PUBLIC_API_URL` | fintwin-web | `https://fintwin-api.onrender.com/api/v1` (the API's URL + `/api/v1`) |
+
+If Render gives a service a different URL than its name (it adds a suffix when the name is taken), update these two URL values to the real ones. After changing `NEXT_PUBLIC_API_URL`, redeploy the web app with **Manual Deploy → Clear build cache & deploy**. On the free plan, services sleep after about 15 minutes idle and take up to a minute to wake, and the demo database resets whenever the API restarts.
+
 ## Sample data
 
 See [`docs/sample-data/README.md`](docs/sample-data/README.md):

@@ -1,0 +1,46 @@
+# Render Blueprint: creates the FinTwin API and web app in one step.
+# Render dashboard → New → Blueprint → pick this repo. It asks for the values
+# marked `sync: false`; see "Deploy on Render" in README.md for what to enter.
+services:
+  # FastAPI backend. Data lives in SQLite under /tmp, so it resets on every
+  # deploy, restart or sleep; fine for the demo (each "Watch Demo" click makes
+  # fresh data), not for accounts that must last.
+  - type: web
+    name: fintwin-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true # random signing key; production refuses to boot without one
+      - key: AUTH_MODE
+        value: demo
+      - key: AI_PROVIDER
+        value: anthropic # or openai | groq | gemini (then set that provider's key instead)
+      - key: ANTHROPIC_API_KEY
+        sync: false # your key; leave empty to run with computed answers only
+      - key: CORS_ORIGINS
+        sync: false # the web app's URL, e.g. https://fintwin-web.onrender.com
+
+  # Next.js web app. NEXT_PUBLIC_API_URL is built into the browser bundle, so
+  # after changing it use "Clear build cache & deploy".
+  - type: web
+    name: fintwin-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./hub/Dockerfile
+    dockerContext: ./hub
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - hub/**
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false # the API's URL + /api/v1, e.g. https://fintwin-api.onrender.com/api/v1
