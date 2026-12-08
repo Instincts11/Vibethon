@@ -65,7 +65,7 @@ export function AuthForms({
   }
 
   return (
-    <div>
+    <div className={page ? "ft-auth-form-page" : "ft-auth-form-popup"}>
       {page ? null : (
         <div className="grid grid-cols-2 rounded-full bg-violet-50 p-1 text-sm font-semibold dark:bg-white/5">
           <button
@@ -100,12 +100,13 @@ export function AuthForms({
           </button>
         </div>
       )}
-      <form className={page ? "space-y-4" : "mt-4 space-y-3"} onSubmit={onSubmit}>
+      <form className={page ? "ft-auth-fields" : "mt-4 space-y-3"} onSubmit={onSubmit}>
         {mode === "signup" ? (
-          <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" placeholder="Bhanu Priya" />
+          <Field page={page} label="Full name" value={fullName} onChange={setFullName} autoComplete="name" placeholder="Bhanu Priya" />
         ) : null}
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@email.com" />
+        <Field page={page} label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@email.com" />
         <Field
+          page={page}
           label="Password"
           type="password"
           value={password}
@@ -114,18 +115,30 @@ export function AuthForms({
           placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
         />
         {mode === "signup" ? (
-          <Field label="Confirm password" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" placeholder="Repeat password" />
+          <Field
+            page={page}
+            label="Confirm password"
+            type="password"
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+            placeholder="Repeat password"
+          />
         ) : null}
-        {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+        {error ? <p className={page ? "ft-auth-error" : "text-sm text-rose-600 dark:text-rose-400"}>{error}</p> : null}
         <button
           type="submit"
           disabled={pending}
-          className="flex h-11 w-full items-center justify-center rounded-full bg-violet-600 font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+          className={
+            page
+              ? "ft-auth-submit"
+              : "flex h-11 w-full items-center justify-center rounded-full bg-violet-600 font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+          }
         >
           {pending ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
         </button>
       </form>
-      <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-zinc-400">
+      <p className={page ? "ft-auth-note" : "mt-3 text-xs leading-5 text-slate-500 dark:text-zinc-400"}>
         This password is only for your FinTwin account. Bank passwords, UPI PINs, OTPs, and CVVs are never collected.
       </p>
     </div>
@@ -139,6 +152,7 @@ function Field({
   type = "text",
   autoComplete,
   placeholder,
+  page = false,
 }: {
   label: string;
   value: string;
@@ -146,7 +160,25 @@ function Field({
   type?: string;
   autoComplete: string;
   placeholder: string;
+  page?: boolean;
 }) {
+  if (page) {
+    return (
+      <label className="ft-auth-field">
+        <span className="ft-auth-label">{label}</span>
+        <input
+          required
+          type={type}
+          value={value}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          onChange={(event) => onChange(event.target.value)}
+          className="ft-auth-input"
+        />
+      </label>
+    );
+  }
+
   return (
     <label className="block text-sm font-semibold text-slate-700 dark:text-zinc-200">
       {label}

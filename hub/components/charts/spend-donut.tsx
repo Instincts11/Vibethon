@@ -18,9 +18,13 @@ export function SpendDonut({
   const legend = data.length ? data : chartData;
 
   return (
-    <div className={fill ? "flex h-full min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-4"}>
-      <div className={fill ? "flex min-h-0 flex-1 flex-wrap items-stretch gap-5" : "flex flex-wrap items-center gap-5"}>
-        <div className="relative h-40 w-40 shrink-0 self-center">
+    <div className={`ft-spend-donut ${fill ? "flex h-full min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-3"}`}>
+      <div className="ft-spend-donut-total-mobile">
+        <p className="text-base font-extrabold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(total)}</p>
+        <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Expense</p>
+      </div>
+      <div className={fill ? "flex min-h-0 flex-1 flex-wrap items-stretch gap-5" : "ft-spend-donut-body flex flex-wrap items-center gap-4"}>
+        <div className="ft-spend-donut-chart relative h-40 w-40 shrink-0 self-center">
           <ResponsiveContainer>
             <PieChart>
               <Pie
@@ -36,18 +40,18 @@ export function SpendDonut({
               </Pie>
             </PieChart>
           </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <div className="text-center">
-              <p className="text-sm font-extrabold text-slate-900 dark:text-zinc-50">{formatINR(total)}</p>
-              <p className="text-[11px] text-slate-400 dark:text-zinc-500">Total Expense</p>
+          <div className="ft-spend-donut-center pointer-events-none absolute inset-0 grid place-items-center">
+            <div className="text-center px-2">
+              <p className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-zinc-50">{formatINR(total)}</p>
+              <p className="text-[10px] font-semibold leading-tight text-slate-500 dark:text-zinc-400">Total Expense</p>
             </div>
           </div>
         </div>
         <ul
           className={
             fill
-              ? "flex min-w-0 flex-1 basis-48 flex-col justify-evenly gap-1 text-sm"
-              : "min-w-0 flex-1 basis-48 space-y-2 text-sm"
+              ? "ft-spend-donut-legend flex min-w-0 flex-1 basis-48 flex-col justify-evenly gap-1 text-sm"
+              : "ft-spend-donut-legend min-w-0 flex-1 basis-48 space-y-1.5 text-sm"
           }
         >
           {legend.length === 0 ? (

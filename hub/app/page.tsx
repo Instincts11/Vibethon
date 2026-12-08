@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { HeroWalkthrough } from "@/components/landing/hero-walkthrough";
 import { InActionSection } from "@/components/landing/in-action";
-import { ThreadBoard } from "@/components/landing/thread-board";
 import { AppHeader } from "@/components/shell/app-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 
@@ -64,29 +63,31 @@ export default function HomePage() {
             ))}
           </ul>
           <div className="ft-hero-ctas mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="rounded-full bg-violet-600 px-6 py-3 font-semibold !text-white dark:bg-white dark:!text-black dark:hover:bg-zinc-200">
+            <Link href="/register" className="ft-btn ft-btn-primary">
               Get Started Free →
             </Link>
-            <Link href="/dashboard" className="rounded-full bg-white dark:bg-[#111113] px-6 py-3 font-semibold text-violet-700 dark:text-violet-300 ring-1 ring-violet-200 dark:ring-white/10">
+            <Link href="/dashboard" className="ft-btn ft-btn-secondary">
               Watch Demo
             </Link>
           </div>
         </div>
-        <HeroWalkthrough />
+        <div className="ft-hero-demo">
+          <HeroWalkthrough />
+        </div>
         </div>
       </section>
 
       <section className="ft-band border-y py-8">
-        <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-2 gap-6 px-6 text-center md:grid-cols-4">
+        <div className="ft-stats-row mx-auto grid w-full max-w-screen-2xl grid-cols-2 gap-6 px-6 text-center md:grid-cols-4">
           {[
             ["10,000+", "Users"],
             ["₹500Cr+", "Finances Analyzed"],
             ["99.9%", "Data Security"],
             ["4.8/5", "User Rating"],
           ].map(([value, label]) => (
-            <div key={label}>
-              <p className="text-2xl font-extrabold text-violet-700 dark:text-violet-300">{value}</p>
-              <p className="text-sm text-slate-500 dark:text-zinc-400">{label}</p>
+            <div key={label} className="ft-stat-cell">
+              <p className="ft-stat-value text-2xl font-extrabold text-violet-700 dark:text-violet-300">{value}</p>
+              <p className="ft-stat-label text-sm text-slate-500 dark:text-zinc-400">{label}</p>
             </div>
           ))}
         </div>
@@ -154,21 +155,20 @@ export default function HomePage() {
 
       <section id="get-started" className="ft-section-muted pb-16">
         <div className="mx-auto w-full max-w-screen-2xl px-6">
-        <ThreadBoard />
         <div className="ft-section-deep rounded-[28px] border border-violet-200/80 px-6 py-7 shadow-sm dark:border-white/10 md:px-10 lg:px-12 lg:py-9">
-          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white dark:bg-[#111113] text-violet-600 dark:text-violet-400 shadow-sm">
-                <Sprout className="h-6 w-6" />
+          <div className="ft-get-started-head flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div className="ft-get-started-intro flex min-w-0 items-center gap-4">
+              <span className="ft-get-started-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm dark:bg-[#111113] dark:text-violet-400">
+                <Sprout className="h-6 w-6" aria-hidden />
               </span>
-              <div>
-                <h2 className="text-3xl font-extrabold text-slate-900 dark:text-zinc-50">
+              <div className="min-w-0">
+                <h2 className="ft-get-started-title text-3xl font-extrabold text-slate-900 dark:text-zinc-50">
                   Get started in <span className="text-violet-600 dark:text-violet-400">three steps</span>
                 </h2>
-                <p className="mt-1 text-slate-500 dark:text-zinc-400">Connect your twin, ask real questions, and test decisions before you spend.</p>
+                <p className="ft-get-started-sub mt-1 text-slate-500 dark:text-zinc-400">Connect your twin, ask real questions, and test decisions before you spend.</p>
               </div>
             </div>
-            <Link href="/register" className="rounded-full bg-violet-600 px-5 py-3 font-semibold !text-white">
+            <Link href="/register" className="ft-btn ft-btn-primary ft-get-started-cta shrink-0">
               Create your twin →
             </Link>
           </div>
@@ -181,10 +181,10 @@ export default function HomePage() {
                 [FlaskConical, "03", "Test a decision first", "Salary delay, a new EMI, or a big purchase — see runway impact before you commit."],
               ] as [LucideIcon, string, string, string][]
             ).map(([Icon, step, title, body]) => (
-              <div key={step} className="rounded-[24px] bg-white dark:bg-[#111113] p-5">
+              <div key={step} className="ft-step-card rounded-[24px] bg-white dark:bg-[#111113] p-5">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-100 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400">
-                    <Icon className="h-5 w-5" />
+                  <span className="ft-step-icon grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+                    <Icon className="h-5 w-5" strokeWidth={2} />
                   </span>
                   <span className="text-sm font-bold text-violet-300 dark:text-violet-400">{step}</span>
                 </div>

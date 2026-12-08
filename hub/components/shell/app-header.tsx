@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "@/components/brand/logo";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -17,9 +18,14 @@ export function AppHeader() {
   const { status, user, signOut } = useAuth();
   const signedIn = status === "authenticated" && user;
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState<(TwinAnswer & { question: string }) | null>(null);
   const searchRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!answer) return;
@@ -50,6 +56,96 @@ export function AppHeader() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  const mobileMenu =
+    open && mounted
+      ? createPortal(
+          <div className="ft-mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+            <button
+              type="button"
+              className="ft-mobile-drawer-scrim"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+            />
+            <div className="ft-mobile-drawer-card">
+              <div className="ft-mobile-drawer-top">
+                <p className="ft-mobile-drawer-kicker">Pages</p>
+                <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="ft-mobile-drawer-close">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <nav className="ft-mobile-drawer-nav">
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  className={cn("ft-mobile-drawer-link", pathname === "/" && "is-active")}
+                >
+                  Home
+                </Link>
+                {PRIMARY_NAV.map((item) => {
+                  const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={cn("ft-mobile-drawer-link", active && "is-active")}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                <Link
+                  href="/dashboard/settings"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "ft-mobile-drawer-link",
+                    pathname.startsWith("/dashboard/settings") && "is-active",
+                  )}
+                >
+                  Settings
+                </Link>
+              </nav>
+
+              <div className="ft-mobile-drawer-footer">
+                <div className="ft-mobile-drawer-appearance">
+                  <span>Appearance</span>
+                  <ThemeToggle />
+                </div>
+
+                {signedIn ? (
+                  <div className="ft-mobile-drawer-account">
+                    <p className="ft-mobile-drawer-name">{user.full_name}</p>
+                    <p className="ft-mobile-drawer-email">{user.email}</p>
+                    <button
+                      type="button"
+                      className="ft-mobile-drawer-signout"
+                      onClick={() => {
+                        setOpen(false);
+                        signOut();
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="ft-mobile-drawer-auth">
+                    <p className="ft-mobile-drawer-kicker">Account</p>
+                    <Link href="/login" onClick={() => setOpen(false)} className="ft-mobile-drawer-signin">
+                      Sign in
+                    </Link>
+                    <Link href="/register" onClick={() => setOpen(false)} className="ft-mobile-drawer-signup">
+                      Sign up
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <header className="ft-header sticky top-0 z-30 border-b backdrop-blur-xl">
@@ -132,112 +228,7 @@ export function AppHeader() {
           </button>
         </div>
       </div>
-      {open ? (
-        <div
-          className="ft-mobile-drawer fixed inset-0 z-40"
-          style={{ background: "var(--ft-overlay)" }}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
-          }}
-        >
-          <div className="absolute right-0 top-0 flex h-full w-[min(20rem,92vw)] flex-col bg-white p-5 shadow-xl dark:bg-[#111113] dark:shadow-none dark:ring-1 dark:ring-white/10">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <Logo />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-full p-2 text-slate-700 dark:text-zinc-200">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-zinc-500">Pages</p>
-            <nav className="grid gap-1">
-              <Link
-                href="/"
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "rounded-xl px-3 py-3 text-base font-semibold transition",
-                  pathname === "/"
-                    ? "bg-violet-600 text-white"
-                    : "text-slate-700 hover:bg-violet-50 dark:text-zinc-200 dark:hover:bg-white/5",
-                )}
-              >
-                Home
-              </Link>
-              {PRIMARY_NAV.map((item) => {
-                const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "rounded-xl px-3 py-3 text-base font-semibold transition",
-                      active
-                        ? "bg-violet-600 text-white"
-                        : "text-slate-700 hover:bg-violet-50 dark:text-zinc-200 dark:hover:bg-white/5",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <Link
-                href="/dashboard/settings"
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "rounded-xl px-3 py-3 text-base font-semibold transition",
-                  pathname.startsWith("/dashboard/settings")
-                    ? "bg-violet-600 text-white"
-                    : "text-slate-500 hover:bg-violet-50 dark:text-zinc-400 dark:hover:bg-white/5",
-                )}
-              >
-                Settings
-              </Link>
-            </nav>
-
-            <div className="mt-auto space-y-3 pt-6">
-              <div className="flex items-center justify-between rounded-xl bg-violet-50/80 px-3 py-3 dark:bg-white/5">
-                <span className="text-sm font-semibold text-slate-500 dark:text-zinc-400">Appearance</span>
-                <ThemeToggle />
-              </div>
-
-              {signedIn ? (
-                <div className="space-y-2 rounded-2xl bg-violet-50/70 p-3 dark:bg-white/5">
-                  <p className="truncate text-sm font-bold text-slate-800 dark:text-zinc-100">{user.full_name}</p>
-                  <p className="truncate text-xs text-slate-500 dark:text-zinc-400">{user.email}</p>
-                  <button
-                    type="button"
-                    className="mt-1 w-full rounded-full bg-white py-2.5 text-sm font-semibold text-violet-700 ring-1 ring-violet-100 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10"
-                    onClick={() => {
-                      setOpen(false);
-                      signOut();
-                    }}
-                  >
-                    Sign out
-                  </button>
-                </div>
-              ) : (
-                <div className="grid gap-2">
-                  <p className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-zinc-500">Account</p>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="inline-flex items-center justify-center rounded-full bg-white py-3 text-sm font-semibold text-violet-700 ring-1 ring-violet-200 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setOpen(false)}
-                    className="inline-flex items-center justify-center rounded-full bg-violet-600 py-3 text-sm font-semibold text-white shadow-sm"
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {mobileMenu}
     </header>
   );
 }

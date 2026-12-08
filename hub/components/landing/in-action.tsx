@@ -100,10 +100,10 @@ const TREND = [
 ];
 
 const QUESTIONS = [
-  { icon: MessageCircle, text: "How much did I spend on food this month?", href: "/dashboard/finances" },
-  { icon: BarChart3, text: "Will I have enough savings in 3 months?", href: "/dashboard/finances" },
-  { icon: FlaskConical, text: "What if my salary is delayed by 30 days?", href: "/dashboard/intelligence" },
-  { icon: Target, text: "How can I reach my ₹5 lakh goal in 1 year?", href: "/dashboard/simulations" },
+  { icon: MessageCircle, text: "How much did I spend on food this month?", short: "Food spend this month?", href: "/dashboard/finances" },
+  { icon: BarChart3, text: "Will I have enough savings in 3 months?", short: "Savings in 3 months?", href: "/dashboard/finances" },
+  { icon: FlaskConical, text: "What if my salary is delayed by 30 days?", short: "Salary delayed 30 days?", href: "/dashboard/intelligence" },
+  { icon: Target, text: "How can I reach my ₹5 lakh goal in 1 year?", short: "₹5L goal in 1 year?", href: "/dashboard/simulations" },
 ];
 
 export function InActionSection() {
@@ -126,22 +126,24 @@ export function InActionSection() {
                   type="button"
                   onClick={() => setTabId(item.id)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-[13px] font-semibold transition",
+                    "ft-in-action-tab flex w-full items-center gap-2 rounded-full px-3.5 py-2 text-left text-[13px] font-semibold transition",
                     active
-                      ? "bg-violet-100 text-violet-700 shadow-sm dark:bg-violet-500/15 dark:text-violet-300"
-                      : "bg-white/80 text-slate-500 hover:bg-white dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/10",
+                      ? "bg-violet-100 text-violet-700 shadow-sm ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-500/30"
+                      : "bg-white text-slate-500 ring-1 ring-violet-100 hover:bg-violet-50 dark:bg-[#111113] dark:text-zinc-400 dark:ring-white/10 dark:hover:bg-white/10",
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="ft-tab-icon grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
                   <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="ft-card overflow-hidden p-5 md:px-7 md:py-5">
+          <div className="ft-in-action-panel ft-card overflow-hidden p-5 md:px-7 md:py-5">
             {tab.id === "understand" || tab.id === "predict" ? (
-              <div className="grid items-center gap-6 md:grid-cols-2 md:max-xl:gap-x-8 md:max-xl:gap-y-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)]">
+              <div className="ft-in-action-body grid items-center gap-6 md:grid-cols-2 md:max-xl:gap-x-8 md:max-xl:gap-y-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)]">
                 {/* 768–1279px: 2 columns × 3 rows — copy over insight on the left,
                     donut over trend chart on the right — to keep the card short. */}
                 <CopyBlock tab={tab} className="md:max-xl:col-start-1 md:max-xl:row-span-2 md:max-xl:row-start-1 md:max-xl:self-start" />
@@ -149,7 +151,7 @@ export function InActionSection() {
                 <TrendInsight />
               </div>
             ) : (
-              <div className="grid items-center gap-6 md:grid-cols-2">
+              <div className="ft-in-action-body grid items-center gap-6 md:grid-cols-2">
                 <CopyBlock tab={tab} />
                 <PreviewPane tabId={tab.id} />
               </div>
@@ -159,9 +161,9 @@ export function InActionSection() {
         </div>
       </section>
 
-      <section className="ft-section-soft pb-20">
+      <section className="ft-partner-section ft-section-soft pb-20">
         <div className="mx-auto w-full max-w-screen-2xl px-6">
-        <div className="relative isolate overflow-hidden rounded-[32px] text-white shadow-[0_24px_60px_rgba(76,29,149,0.28)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <div className="ft-partner-card relative isolate overflow-hidden rounded-[32px] text-white shadow-[0_24px_60px_rgba(76,29,149,0.28)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/partner-banner.jpg"
@@ -169,34 +171,37 @@ export function InActionSection() {
             className="absolute inset-0 h-full w-full object-cover object-[12%_center] dark:brightness-90 dark:contrast-110"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-violet-950/20 via-violet-900/35 to-violet-950/70 dark:from-[#08090a]/40 dark:via-violet-950/45 dark:to-[#08090a]/75" />
-          <div className="relative grid min-h-[280px] items-center gap-8 px-7 py-10 md:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.9fr)] lg:py-11 lg:pl-[26%] lg:pr-10">
-            <div className="max-w-xl">
-              <h2 className="text-[1.85rem] font-extrabold leading-[1.15] tracking-tight drop-shadow-sm md:text-[2.03rem]">
+          <div className="ft-partner-grid relative grid min-h-[280px] items-center gap-8 px-7 py-10 md:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.9fr)] lg:py-11 lg:pl-[26%] lg:pr-10">
+            <div className="ft-partner-copy max-w-xl">
+              <h2 className="ft-partner-title text-[1.85rem] font-extrabold leading-[1.15] tracking-tight drop-shadow-sm md:text-[2.03rem]">
                 Ask, Plan, Simulate, and Grow with Your AI Financial Partner
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-6 text-violet-100">
+              <p className="ft-partner-sub mt-3 max-w-md text-sm leading-6 text-violet-100">
                 From everyday spending questions to long-term financial goals, FinTwin AI helps you make confident, data-backed decisions.
               </p>
-              <Link
-                href="/register"
-                className="mt-6 inline-flex rounded-full bg-violet-500 px-6 py-3 text-sm font-semibold !text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400"
-              >
+              <Link href="/register" className="ft-btn ft-btn-primary mt-6 inline-flex !bg-violet-500 shadow-lg shadow-violet-950/40 hover:!bg-violet-400">
                 Get Started Free →
               </Link>
             </div>
-            <div className="space-y-2.5">
-              {QUESTIONS.map((item) => {
+            <div className="ft-partner-questions space-y-2.5">
+              {QUESTIONS.map((item, index) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.text}
                     href={item.href}
-                    className="flex items-center gap-3 rounded-2xl bg-white/12 px-4 py-3 text-sm font-medium ring-1 ring-white/18 backdrop-blur-md hover:bg-white/18"
+                    className={cn(
+                      "ft-partner-q flex items-center gap-3 rounded-2xl bg-white/12 px-4 py-3 text-sm font-medium ring-1 ring-white/18 backdrop-blur-md hover:bg-white/18",
+                      index > 1 && "ft-partner-q-extra",
+                    )}
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/90">
-                      <Icon className="h-4 w-4" />
+                    <span className="ft-partner-q-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/90 text-white">
+                      <Icon className="h-4 w-4" strokeWidth={2} />
                     </span>
-                    {item.text}
+                    <span className="ft-partner-q-text min-w-0">
+                      <span className="ft-partner-q-full leading-snug">{item.text}</span>
+                      <span className="ft-partner-q-short hidden truncate leading-none">{item.short}</span>
+                    </span>
                   </Link>
                 );
               })}
@@ -211,12 +216,12 @@ export function InActionSection() {
 
 function CopyBlock({ tab, className = "" }: { tab: (typeof TABS)[number]; className?: string }) {
   return (
-    <div className={`min-w-0 ${className}`}>
+    <div className={`ft-in-action-copy min-w-0 ${className}`}>
       <h3 className="text-[1.35rem] font-extrabold leading-tight text-slate-900 dark:text-zinc-50 md:text-[1.45rem]">{tab.title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{tab.body}</p>
-      <ul className="mt-4 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
-        {tab.points.map((point) => (
-          <li key={point} className="flex gap-2">
+      <p className="ft-in-action-body-text mt-2 text-sm leading-6 text-slate-500 dark:text-zinc-400">{tab.body}</p>
+      <ul className="ft-in-action-points mt-4 space-y-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
+        {tab.points.map((point, index) => (
+          <li key={point} className={cn("flex gap-2", index > 1 && "ft-in-action-point-extra")}>
             <span className="font-bold text-violet-600 dark:text-violet-400">✓</span>
             {point}
           </li>
@@ -228,32 +233,36 @@ function CopyBlock({ tab, className = "" }: { tab: (typeof TABS)[number]; classN
 
 function DonutLegend({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex min-w-0 items-center gap-3 ${className}`}>
-      <div className="relative h-[128px] w-[128px] shrink-0">
+    <div className={`ft-donut-legend flex min-w-0 items-center gap-3 ${className}`}>
+      <div className="ft-donut-total ft-donut-total-mobile hidden text-center">
+        <p className="text-lg font-extrabold leading-none text-slate-900 dark:text-zinc-50">₹1,32,000</p>
+        <p className="mt-1 text-xs font-medium text-slate-500 dark:text-zinc-400">Total Expenses</p>
+      </div>
+      <div className="ft-donut-chart relative h-[128px] w-[128px] shrink-0">
         <ResponsiveContainer>
           <PieChart>
-            <Pie data={SPEND} dataKey="value" innerRadius={38} outerRadius={56} paddingAngle={2} stroke="none">
+            <Pie data={SPEND} dataKey="value" innerRadius={46} outerRadius={60} paddingAngle={2} stroke="none">
               {SPEND.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="text-center">
-            <p className="text-[15px] font-extrabold leading-none text-slate-900 dark:text-zinc-50">₹1,32,000</p>
-            <p className="mt-1 text-[10px] text-slate-400 dark:text-zinc-500">Total Expenses</p>
+        <div className="ft-donut-center pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="max-w-[4.5rem] text-center px-0.5">
+            <p className="text-[12px] font-extrabold leading-tight text-slate-900 dark:text-zinc-50">₹1,32,000</p>
+            <p className="mt-0.5 text-[8px] font-semibold leading-tight text-slate-500 dark:text-zinc-400">Total Expenses</p>
           </div>
         </div>
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-[12px]">
+      <ul className="ft-donut-legend-list min-w-0 flex-1 space-y-1.5 text-[12px]">
         {SPEND.map((item) => (
           <li key={item.name} className="flex items-center justify-between gap-3 whitespace-nowrap text-slate-600 dark:text-zinc-300">
-            <span className="flex items-center gap-2">
+            <span className="flex min-w-0 items-center gap-2">
               <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color }} />
-              {item.name}
+              <span className="truncate">{item.name}</span>
             </span>
-            <span className="font-semibold text-slate-700 dark:text-zinc-200">{item.share}%</span>
+            <span className="shrink-0 font-semibold text-slate-700 dark:text-zinc-200">{item.share}%</span>
           </li>
         ))}
       </ul>
@@ -264,7 +273,7 @@ function DonutLegend({ className = "" }: { className?: string }) {
 function TrendInsight() {
   return (
     // 768–1279px: `contents` lets the chart and insight join the parent grid as separate cells.
-    <div className="min-w-0 md:max-xl:contents">
+    <div className="ft-in-action-trend min-w-0 md:max-xl:contents">
       <div className="min-w-0 md:max-xl:col-start-2 md:max-xl:row-span-2 md:max-xl:row-start-2 md:max-xl:self-end">
         <p className="mb-1 text-sm font-bold text-slate-800 dark:text-zinc-100">Monthly Spending Trend</p>
         <div className="h-[108px] w-full">

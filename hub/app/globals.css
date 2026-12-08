@@ -21,10 +21,17 @@
   --ft-section-soft: #ebe4ff;
   --ft-section-muted: #f3edff;
   --ft-section-deep: #efe6ff;
-  --ft-auth: #ffffff;
-  --ft-auth-alt: #f7f4ff;
-  --ft-auth-panel: #ebe4ff;
-  --ft-auth-panel-alt: #ffe8f3;
+  --ft-auth: #f2f5f3;
+  --ft-auth-alt: #eef3f1;
+  --ft-auth-panel: #0b1f1c;
+  --ft-auth-panel-alt: #102825;
+  --ft-auth-ink: #0b1f1c;
+  --ft-auth-muted: #5b6b66;
+  --ft-auth-accent: #0f766e;
+  --ft-auth-accent-strong: #0d9488;
+  --ft-auth-line: rgba(11, 31, 28, 0.12);
+  --ft-auth-field: #ffffff;
+  --ft-auth-field-border: rgba(11, 31, 28, 0.14);
   --ft-header: rgba(255, 255, 255, 0.9);
   --ft-input: rgba(245, 243, 255, 0.8);
   --ft-shadow: 0 10px 30px rgba(109, 40, 217, 0.04);
@@ -53,9 +60,16 @@
   --ft-section-muted: #0a0b0d;
   --ft-section-deep: #111113;
   --ft-auth: #08090a;
-  --ft-auth-alt: #08090a;
-  --ft-auth-panel: #111113;
-  --ft-auth-panel-alt: #161018;
+  --ft-auth-alt: #0a0c0b;
+  --ft-auth-panel: #0b1f1c;
+  --ft-auth-panel-alt: #102825;
+  --ft-auth-ink: #f4f7f5;
+  --ft-auth-muted: #9aa8a3;
+  --ft-auth-accent: #2dd4bf;
+  --ft-auth-accent-strong: #5eead4;
+  --ft-auth-line: rgba(255, 255, 255, 0.1);
+  --ft-auth-field: #111413;
+  --ft-auth-field-border: rgba(255, 255, 255, 0.12);
   --ft-header: rgba(8, 9, 10, 0.82);
   --ft-input: rgba(255, 255, 255, 0.05);
   --ft-shadow: 0 0 0 transparent;
@@ -265,6 +279,56 @@ html:not(.dark) .ft-violet-surface .ft-card .bg-white {
   box-shadow: var(--ft-shadow);
 }
 
+/* Shared landing CTAs — pill buttons with consistent height */
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.ft-btn-primary {
+  background: #7c3aed;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(109, 40, 217, 0.28);
+}
+.ft-btn-primary:hover {
+  background: #6d28d9;
+}
+.dark .ft-btn-primary {
+  background: #fff;
+  color: #000 !important;
+  box-shadow: none;
+}
+.dark .ft-btn-primary:hover {
+  background: #e4e4e7;
+}
+.ft-btn-secondary {
+  background: #fff;
+  color: #6d28d9;
+  box-shadow: inset 0 0 0 1px #ddd6fe;
+}
+.ft-btn-secondary:hover {
+  background: #f5f3ff;
+}
+.dark .ft-btn-secondary {
+  background: #111113;
+  color: #c4b5fd;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.dark .ft-btn-secondary:hover {
+  background: #18181b;
+}
+
 /* Pastel stats tiles — same border weight as content cards */
 .ft-stat {
   border-radius: 24px;
@@ -326,8 +390,140 @@ html:not(.dark) .ft-violet-surface .ft-stat {
   border-color: var(--ft-line);
 }
 
+.ft-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  min-width: 0 !important;
+}
+
+.ft-logo-mark {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 2rem !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  min-width: 2rem !important;
+  min-height: 2rem !important;
+  max-width: 2rem !important;
+  max-height: 2rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0.75rem !important;
+  background: #7c3aed !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12) !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.dark .ft-logo-mark {
+  background: #8b5cf6 !important;
+}
+
+.ft-logo-glyph {
+  display: block !important;
+  width: 1rem !important;
+  height: 1rem !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+.ft-theme-toggle {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  min-height: 2.25rem !important;
+  max-width: 2.25rem !important;
+  max-height: 2.25rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #f5f3ff !important;
+  color: #6d28d9 !important;
+  box-shadow: inset 0 0 0 1px #ede9fe !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+  cursor: pointer;
+}
+
+.dark .ft-theme-toggle {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e4e4e7 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+.ft-theme-toggle-icon {
+  width: 1rem !important;
+  height: 1rem !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.ft-theme-toggle-moon {
+  display: block !important;
+}
+
+.ft-theme-toggle-sun {
+  display: none !important;
+}
+
+.dark .ft-theme-toggle-moon {
+  display: none !important;
+}
+
+.dark .ft-theme-toggle-sun {
+  display: block !important;
+}
+
 .ft-input {
   background: var(--ft-input);
+}
+
+/* Spend donut: mobile total is shown only in small-screen media queries */
+.ft-spend-donut-total-mobile {
+  display: none;
+}
+
+/* Phone + data-mobile: kill stretch gap between category legend and Budget */
+html[data-mobile] .ft-trend-spend-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+html[data-mobile] .ft-spend-card {
+  height: auto !important;
+}
+html[data-mobile] .ft-spend-donut,
+html[data-mobile] .ft-spend-donut-body,
+html[data-mobile] .ft-spend-donut-legend {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-mobile] .ft-spend-donut {
+  gap: 0.45rem !important;
+}
+html[data-mobile] .ft-spend-donut-body {
+  gap: 0.45rem !important;
+}
+html[data-mobile] .ft-spend-budget {
+  margin-top: 0.45rem !important;
+  padding-top: 0.45rem !important;
+  gap: 0.45rem !important;
+  flex: 0 0 auto !important;
+}
+html[data-mobile] .ft-spend-budget-list {
+  flex: 0 0 auto !important;
+  justify-content: flex-start !important;
+  gap: 0.4rem !important;
 }
 
 .hero-tour {
@@ -937,19 +1133,94 @@ html[data-fit] .min-h-screen {
     line-height: 1.4;
   }
 
-  /* Dashboard ≤900: clear left/right margins + roomier page spacing. */
+  /* Dashboard ≤900: cards with end gaps left/right. */
   .ft-app main {
     width: 100% !important;
     max-width: 100% !important;
-    padding-inline: 1rem !important;
-    padding-block: 1.5rem !important;
+    padding-inline: 0.4rem !important;
+    padding-block: 1.25rem !important;
     box-sizing: border-box;
   }
+  .ft-mobile-txn-list { display: block !important; width: 100% !important; }
+  .ft-desktop-ledger { display: none !important; }
+
+  /* Spending donut: keep Total Expense readable on small screens */
+  .ft-spend-donut-total-mobile {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 0.35rem !important;
+    padding: 0.55rem 0.75rem !important;
+    border-radius: 0.85rem !important;
+    text-align: center !important;
+    background: color-mix(in srgb, var(--ft-card) 70%, #ede9fe) !important;
+  }
+  .dark .ft-spend-donut-total-mobile {
+    background: color-mix(in srgb, var(--ft-card) 65%, #2e1065) !important;
+  }
+  .ft-spend-donut-center {
+    display: none !important;
+  }
+  .ft-spend-donut-chart {
+    width: 9.5rem !important;
+    height: 9.5rem !important;
+    min-width: 9.5rem !important;
+    max-width: 9.5rem !important;
+    margin-inline: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .ft-spend-donut-body {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+  .ft-spend-donut {
+    gap: 0.45rem !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+  }
+  .ft-spend-donut-legend {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+  .ft-trend-spend-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+  .ft-spend-card {
+    height: auto !important;
+  }
+  .ft-spend-budget {
+    margin-top: 0.45rem !important;
+    padding-top: 0.45rem !important;
+    gap: 0.45rem !important;
+    flex: 0 0 auto !important;
+  }
+  .ft-spend-budget-list {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 0.4rem !important;
+  }
+
+  .ft-activity-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+  }
+  .ft-activity-tab { width: 100% !important; justify-content: center !important; }
+  .ft-activity-finances {
+    grid-column: 1 / -1 !important;
+    margin-left: 0 !important;
+    justify-content: center !important;
+  }
+  .ft-mini-stat-value { font-size: 1.25rem !important; }
+  .ft-summary-tiles { padding-inline: 0 !important; }
   .ft-app header > div,
   .ft-app footer [class*="max-w-screen"] {
     width: 100%;
     max-width: 100%;
-    padding-inline: 1rem !important;
+    padding-inline: 0.4rem !important;
     box-sizing: border-box;
   }
   .ft-app main > *,
@@ -959,6 +1230,22 @@ html[data-fit] .min-h-screen {
   .ft-app main .ft-finances-tabs-bar,
   .ft-app main .ft-finances-tabs-bar > div {
     max-width: 100%;
+    width: 100%;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) {
+    padding: 0.85rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-xl,
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-lg {
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) [class*="rounded-2"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
   }
   .ft-app main .space-y-3 > :not(:last-child) { margin-block-end: 0.85rem; }
   .ft-app main .space-y-4 > :not(:last-child) { margin-block-end: 1.1rem; }
@@ -1045,6 +1332,211 @@ html:not([data-mobile]) .ft-mobile-drawer {
   display: none !important;
 }
 
+/* Mobile nav dropdown — scoped to data-mobile so portal-on-body always wins */
+html[data-mobile] .ft-mobile-drawer {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  z-index: 200 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}
+html[data-mobile] .ft-mobile-drawer-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+html[data-mobile] .ft-mobile-drawer-card {
+  pointer-events: auto !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.85rem !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-card {
+  background: #111113 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html[data-mobile] .ft-mobile-drawer-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+}
+html[data-mobile] .ft-mobile-drawer-kicker {
+  margin: 0 !important;
+  padding: 0 0.25rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #94a3b8 !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-kicker {
+  color: #71717a !important;
+}
+html[data-mobile] .ft-mobile-drawer-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: #334155 !important;
+  background: #f1f5f9 !important;
+  cursor: pointer;
+}
+html.dark[data-mobile] .ft-mobile-drawer-close {
+  color: #e4e4e7 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+html[data-mobile] .ft-mobile-drawer-nav {
+  display: grid !important;
+  gap: 0.3rem !important;
+}
+html[data-mobile] .ft-mobile-drawer-link {
+  display: block !important;
+  border-radius: 0.85rem !important;
+  padding: 0.85rem 0.95rem !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #1e293b !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-link {
+  color: #e4e4e7 !important;
+}
+html[data-mobile] .ft-mobile-drawer-link.is-active {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+}
+html[data-mobile] .ft-mobile-drawer-footer {
+  display: grid !important;
+  gap: 0.75rem !important;
+  margin-top: auto !important;
+  padding-top: 0.35rem !important;
+  border-top: 1px solid rgba(124, 58, 237, 0.12) !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-footer {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-mobile] .ft-mobile-drawer-appearance {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+  border-radius: 0.85rem !important;
+  padding: 0.75rem 0.9rem !important;
+  background: rgba(237, 233, 254, 0.8) !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-appearance {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #a1a1aa !important;
+}
+html[data-mobile] .ft-mobile-drawer-account,
+html[data-mobile] .ft-mobile-drawer-auth {
+  display: grid !important;
+  gap: 0.55rem !important;
+}
+html[data-mobile] .ft-mobile-drawer-account {
+  border-radius: 0.95rem !important;
+  padding: 0.85rem !important;
+  background: rgba(237, 233, 254, 0.7) !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-account {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+html[data-mobile] .ft-mobile-drawer-name {
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-name {
+  color: #f4f4f5 !important;
+}
+html[data-mobile] .ft-mobile-drawer-email {
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  color: #64748b !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-email {
+  color: #a1a1aa !important;
+}
+html[data-mobile] .ft-mobile-drawer-signout,
+html[data-mobile] .ft-mobile-drawer-signin,
+html[data-mobile] .ft-mobile-drawer-signup {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  border-radius: 999px !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  border: 0 !important;
+  cursor: pointer !important;
+}
+html[data-mobile] .ft-mobile-drawer-signout,
+html[data-mobile] .ft-mobile-drawer-signin {
+  background: #ffffff !important;
+  color: #6d28d9 !important;
+  box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.2) !important;
+}
+html.dark[data-mobile] .ft-mobile-drawer-signout,
+html.dark[data-mobile] .ft-mobile-drawer-signin {
+  background: #111113 !important;
+  color: #c4b5fd !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+html[data-mobile] .ft-mobile-drawer-signup {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+}
+
 /* ─── Mobile (≤680px): native, stacked, award-quality layout ────────────────
    Fake Tailwind sm–xl (1–4px) would keep desktop multi-col utilities “on”.
    Everything below is a deliberate phone UI: one column, 20px gutters,
@@ -1081,22 +1573,49 @@ html:not([data-mobile]) .ft-mobile-drawer {
   .ft-app footer,
   .ft-app section {
     max-width: 100% !important;
+  }
+  .ft-app main,
+  .ft-app footer,
+  .ft-app section {
     overflow-x: clip;
   }
   .ft-app main {
     width: 100% !important;
-    padding-inline: 1.25rem !important;
-    padding-block: 1.15rem !important;
+    max-width: 100% !important;
+    padding-inline: 0.4rem !important;
+    padding-block: 0.85rem !important;
     box-sizing: border-box !important;
   }
-  .ft-app header > div,
-  .ft-app footer [class*="max-w-screen"],
-  .ft-app .mx-auto[class*="max-w-screen"],
-  .ft-app section > div {
-    padding-inline: 1.25rem !important;
+  .ft-app header > .ft-header-bar {
+    width: 100% !important;
+    padding-inline: 0.5rem !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
     min-width: 0 !important;
+  }
+  .ft-app footer [class*="max-w-screen"],
+  .ft-app .mx-auto[class*="max-w-screen"],
+  .ft-app section > div {
+    width: 100% !important;
+    padding-inline: 0.4rem !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+  .ft-app .ft-logo-mark,
+  .ft-app footer .ft-logo-mark,
+  .ft-app header .ft-logo-mark {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    min-width: 2rem !important;
+    min-height: 2rem !important;
+    max-width: 2rem !important;
+    max-height: 2rem !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
   }
   .ft-app main > *,
   .ft-app section > *,
@@ -1134,8 +1653,7 @@ html:not([data-mobile]) .ft-mobile-drawer {
   .ft-header-actions > .ft-header-profile {
     display: none !important;
   }
-  .ft-header-bar,
-  .ft-app header > div {
+  .ft-header-bar {
     display: flex !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1144,7 +1662,7 @@ html:not([data-mobile]) .ft-mobile-drawer {
     justify-content: space-between !important;
     gap: 0.75rem;
     padding-block: 0.75rem !important;
-    padding-inline: 1.25rem !important;
+    padding-inline: 0.5rem !important;
     box-sizing: border-box !important;
   }
   .ft-header-actions {
@@ -1157,16 +1675,28 @@ html:not([data-mobile]) .ft-mobile-drawer {
     flex: 0 0 auto;
   }
 
+  .ft-header {
+    overflow: visible !important;
+    z-index: 50 !important;
+  }
+
   /* ── Default: single-column stacks (standard phone) ── */
   .ft-app main .grid,
   .ft-app section .grid,
-  .ft-app footer .grid {
+  .ft-app footer > div > .grid {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 0.85rem !important;
     align-items: stretch !important;
   }
+  .ft-app footer a.grid,
+  .ft-app footer .ft-logo-mark {
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    place-items: center !important;
+  }
   .ft-app .ft-card,
-  .ft-app .ft-stat {
+  .ft-app .ft-stat,
+  .ft-app .ft-app-panel {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -1174,8 +1704,225 @@ html:not([data-mobile]) .ft-mobile-drawer {
     box-sizing: border-box !important;
   }
 
-  /* Compact KPI / stats: keep a clean 2×2 */
-  .ft-band .grid,
+  /* Outer + nested cards: less inner padding, fill left→right */
+  .ft-app main :is(.ft-card, .ft-app-panel) {
+    padding: 0.7rem !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel).p-10,
+  .ft-app main :is(.ft-card, .ft-app-panel).sm\:p-6,
+  .ft-app main :is(.ft-card, .ft-app-panel).sm\:p-7,
+  .ft-app main :is(.ft-card, .ft-app-panel).p-5,
+  .ft-app main :is(.ft-card, .ft-app-panel).p-6 {
+    padding: 0.7rem !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) > *,
+  .ft-app main :is(.ft-card, .ft-app-panel) .relative,
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid,
+  .ft-app main :is(.ft-card, .ft-app-panel) .space-y-3,
+  .ft-app main :is(.ft-card, .ft-app-panel) .space-y-4 {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-xl,
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-lg,
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-md,
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-sm,
+  .ft-app main :is(.ft-card, .ft-app-panel) .max-w-xs {
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) :is(.rounded-2xl, .rounded-\[22px\], .rounded-\[28px\]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) :is(.rounded-2xl, .rounded-\[22px\]).p-5,
+  .ft-app main :is(.ft-card, .ft-app-panel) :is(.rounded-2xl, .rounded-\[22px\]).p-4,
+  .ft-app main :is(.ft-card, .ft-app-panel) .rounded-2xl {
+    padding: 0.65rem !important;
+  }
+  /* Keep icon marks square — never stretch to full card width */
+  .ft-app main :is(.ft-card, .ft-app-panel) .rounded-xl.h-9,
+  .ft-app main :is(.ft-card, .ft-app-panel) .ft-jump-icon,
+  .ft-app main .ft-jump-icon {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    min-width: 2.25rem !important;
+    max-width: 2.25rem !important;
+    min-height: 2.25rem !important;
+    max-height: 2.25rem !important;
+    padding: 0 !important;
+    flex: 0 0 2.25rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-template-columns: none !important;
+  }
+  .ft-app main .ft-jump-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.75rem !important;
+    padding: 0.65rem 0.5rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-jump-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .ft-app main .ft-jump-title {
+    font-size: 0.95rem !important;
+  }
+
+  /* Cards keep left/right end gaps on small screens */
+  .ft-app main .ft-overview-shell.ft-app-panel,
+  .ft-app main .ft-overview-shell {
+    padding: 0.55rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 1.15rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-overview-shell > .relative.flex {
+    padding-inline: 0 !important;
+  }
+  .ft-app main .ft-overview-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.65rem !important;
+    margin-top: 0.85rem !important;
+    padding-inline: 0 !important;
+  }
+  .ft-app main .ft-inner-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding: 0.85rem !important;
+    border-radius: 1rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-card .ft-inner-panel,
+  .ft-app main .ft-app-panel .ft-inner-panel,
+  .ft-app main .ft-overview-shell .ft-inner-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ft-app main > *,
+  .ft-app main .space-y-3,
+  .ft-app main .space-y-4,
+  .ft-app main .space-y-5,
+  .ft-app main .space-y-6 {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-card,
+  .ft-app main .ft-app-panel,
+  .ft-app main .ft-inner-panel,
+  .ft-app main .ft-stat,
+  .ft-app main .ft-summary-tile {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-card,
+  .ft-app main section.ft-card {
+    border-radius: 1rem !important;
+    padding: 0.7rem !important;
+  }
+  .ft-app main .ft-summary-tiles,
+  .ft-app main .ft-mini-stats {
+    padding-inline: 0 !important;
+  }
+
+  /* Twin list rows: full-width stacked cards on small screens */
+  .ft-app main .ft-twin-lists {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.85rem !important;
+  }
+  .ft-app main .ft-twin-list-col,
+  .ft-app main .ft-twin-rows,
+  .ft-app main .ft-twin-stat {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-twin-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main .ft-twin-lists.grid.sm\:grid-cols-2,
+  .ft-app main .ft-twin-lists.sm\:grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .ft-app main .ft-limitations {
+    padding: 0.75rem !important;
+  }
+  .ft-app main .ft-limitations-title {
+    font-size: 0.7rem !important;
+  }
+  .ft-app main .ft-limitations-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+  .ft-app main .ft-limitations-item {
+    width: 100% !important;
+    padding: 0.5rem 0.65rem !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .flex.flex-wrap.gap-2,
+  .ft-app main :is(.ft-card, .ft-app-panel) .mt-4.flex.flex-wrap {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 0.45rem !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .flex.flex-wrap.gap-2 > *,
+  .ft-app main :is(.ft-card, .ft-app-panel) .mt-4.flex.flex-wrap > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.gap-2,
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.sm\:grid-cols-2,
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.sm\:grid-cols-3 {
+    width: 100% !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.gap-2 > *,
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.sm\:grid-cols-2 > *,
+  .ft-app main :is(.ft-card, .ft-app-panel) .grid.sm\:grid-cols-3 > * {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Compact KPI chips inside cards */
   .ft-app main .ft-card .grid.grid-cols-2,
   .ft-app main .ft-card .grid.grid-cols-3,
   .ft-app main .grid[class*="sm:grid-cols-3"],
@@ -1185,6 +1932,47 @@ html:not([data-mobile]) .ft-mobile-drawer {
   }
   .ft-app main .ft-card .grid.grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Stats band: equal 2×2 cards, value over label, all centered */
+  .ft-app .ft-band {
+    padding-block: 1.35rem !important;
+  }
+  .ft-app .ft-band .ft-stats-row,
+  .ft-app .ft-band .grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+    align-items: stretch !important;
+  }
+  .ft-app .ft-band .ft-stat-cell {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 0.3rem !important;
+    min-height: 5.25rem !important;
+    padding: 1rem 0.65rem !important;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--ft-card) 88%, #ede9fe);
+    box-sizing: border-box;
+  }
+  .dark .ft-app .ft-band .ft-stat-cell {
+    background: color-mix(in srgb, var(--ft-card) 70%, #2e1065);
+  }
+  .ft-app .ft-band .ft-stat-value {
+    font-size: 1.25rem !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .ft-app .ft-band .ft-stat-label {
+    font-size: 0.75rem !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    max-width: 100%;
   }
 
   /* Type */
@@ -1217,6 +2005,15 @@ html:not([data-mobile]) .ft-mobile-drawer {
   .ft-app .ft-finances-actions a {
     min-height: 2.75rem;
   }
+  .ft-app .ft-theme-toggle,
+  .ft-theme-toggle {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    min-width: 2.25rem !important;
+    min-height: 2.25rem !important;
+    max-width: 2.25rem !important;
+    max-height: 2.25rem !important;
+  }
 
   /* ═══════════ LANDING HERO ═══════════ */
   .ft-hero {
@@ -1230,7 +2027,7 @@ html:not([data-mobile]) .ft-mobile-drawer {
     flex-direction: column !important;
     grid-template-columns: none !important;
     gap: 1.5rem !important;
-    padding-inline: 1.25rem !important;
+    padding-inline: 0.4rem !important;
     padding-block: 1.25rem 1.75rem !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1279,28 +2076,24 @@ html:not([data-mobile]) .ft-mobile-drawer {
   }
   .ft-hero-ctas {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     width: 100% !important;
-    gap: 0.65rem !important;
+    gap: 0.55rem !important;
     margin-top: 1.25rem !important;
   }
-  .ft-hero-ctas > a {
-    width: 100% !important;
-    justify-content: center !important;
-    text-align: center !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
+  .ft-hero-ctas > a,
+  .ft-hero-ctas .ft-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding-inline: 0.85rem !important;
+    font-size: 0.88rem !important;
   }
-  .hero-tour {
-    order: 1;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-inline: 0 !important;
-    perspective: none !important;
-    overflow: hidden !important;
-    zoom: 1 !important;
-    --hero-zoom: 1 !important;
+  /* Hide hero demo / walkthrough card on phones */
+  .ft-hero-demo,
+  .ft-hero .hero-tour {
+    display: none !important;
   }
   .hero-tour-card,
   .hero-frame-card {
@@ -1329,22 +2122,6 @@ html:not([data-mobile]) .ft-mobile-drawer {
     top: auto !important;
   }
 
-  /* ═══════════ STATS BAND ═══════════ */
-  .ft-band {
-    padding-block: 1.35rem !important;
-  }
-  .ft-band .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 1rem 0.75rem !important;
-    text-align: center;
-  }
-  .ft-band .grid > div {
-    padding: 0.35rem 0.25rem;
-  }
-  .ft-band .text-2xl {
-    font-size: 1.35rem !important;
-  }
-
   /* ═══════════ FEATURES: list rows ═══════════ */
   #features {
     padding-block: 3rem !important;
@@ -1352,7 +2129,7 @@ html:not([data-mobile]) .ft-mobile-drawer {
   #features > div {
     width: 100% !important;
     max-width: 100% !important;
-    padding-inline: 1.25rem !important;
+    padding-inline: 0.4rem !important;
     box-sizing: border-box !important;
     text-align: left !important;
   }
@@ -1408,7 +2185,7 @@ html:not([data-mobile]) .ft-mobile-drawer {
   #use-cases > div {
     width: 100% !important;
     max-width: 100% !important;
-    padding-inline: 1.25rem !important;
+    padding-inline: 0.4rem !important;
     box-sizing: border-box !important;
   }
   #use-cases .ft-audience-row {
@@ -1454,18 +2231,18 @@ html:not([data-mobile]) .ft-mobile-drawer {
 
   /* ═══════════ IN ACTION ═══════════ */
   #how {
-    padding-block: 2.5rem 3rem !important;
+    padding-block: 2.25rem 2.5rem !important;
   }
   #how .ft-in-action-grid,
-  #how .grid {
+  #how .ft-in-action-body {
     grid-template-columns: minmax(0, 1fr) !important;
-    gap: 0.85rem !important;
+    gap: 0.65rem !important;
   }
   #how .ft-in-action-tabs {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    gap: 0.5rem !important;
+    gap: 0.45rem !important;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -1476,13 +2253,172 @@ html:not([data-mobile]) .ft-mobile-drawer {
   #how .ft-in-action-tabs::-webkit-scrollbar {
     display: none;
   }
-  #how .ft-in-action-tabs > button {
+  #how .ft-in-action-tabs > button,
+  #how .ft-in-action-tab {
+    display: inline-flex !important;
     flex: 0 0 auto !important;
+    align-items: center !important;
     width: auto !important;
-    max-width: none;
-    white-space: nowrap;
-    padding: 0.7rem 0.95rem !important;
+    max-width: none !important;
+    height: 2.75rem !important;
+    min-height: 2.75rem !important;
+    max-height: 2.75rem !important;
+    white-space: nowrap !important;
+    padding: 0 0.85rem !important;
     border-radius: 999px !important;
+    font-size: 0.8rem !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+  }
+  #how .ft-in-action-panel {
+    padding: 1.1rem 1.15rem 1rem !important;
+    min-height: 0 !important;
+  }
+  #how .ft-in-action-copy h3 {
+    font-size: 1.15rem !important;
+    line-height: 1.25 !important;
+  }
+  #how .ft-in-action-body-text {
+    display: none !important;
+  }
+  #how .ft-in-action-point-extra {
+    display: none !important;
+  }
+  #how .ft-in-action-points {
+    margin-top: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  #how .ft-in-action-points li:nth-child(n + 3) {
+    display: none !important;
+  }
+  #how .ft-in-action-trend {
+    display: none !important;
+  }
+  #how .ft-tab-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    min-width: 1.75rem !important;
+    min-height: 1.75rem !important;
+    border-radius: 999px !important;
+    line-height: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  #how .ft-tab-icon svg {
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+    display: block !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  #how .ft-donut-legend {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.35rem !important;
+    padding-bottom: 0 !important;
+  }
+  /* Put Total Expenses above the ring so it never overlaps the chart */
+  #how .ft-donut-total-mobile {
+    display: block !important;
+    order: -1;
+    padding: 0.55rem 0.75rem !important;
+    margin-bottom: 0 !important;
+    border-radius: 0.85rem;
+    background: color-mix(in srgb, var(--ft-card) 70%, #ede9fe);
+  }
+  .dark #how .ft-donut-total-mobile {
+    background: color-mix(in srgb, var(--ft-card) 65%, #2e1065);
+  }
+  #how .ft-donut-center {
+    display: none !important;
+  }
+  #how .ft-donut-chart {
+    width: 9rem !important;
+    height: 9rem !important;
+    margin-block: 0 !important;
+    margin-inline: auto !important;
+  }
+  #how .ft-donut-legend-list {
+    width: 100%;
+    margin-top: 0.15rem !important;
+  }
+  #how .ft-donut-legend-list li:last-child {
+    display: none !important;
+  }
+
+  /* Partner banner: taller, roomier card */
+  .ft-partner-section {
+    padding-bottom: 2.5rem !important;
+  }
+  .ft-partner-card {
+    border-radius: 1.5rem !important;
+  }
+  .ft-partner-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.35rem !important;
+    min-height: 22rem !important;
+    padding: 1.5rem 1.25rem 1.6rem !important;
+    justify-content: center;
+  }
+  .ft-partner-title {
+    font-size: 1.4rem !important;
+    line-height: 1.25 !important;
+  }
+  .ft-partner-sub {
+    display: none !important;
+  }
+  .ft-partner-copy .ft-btn {
+    margin-top: 1rem !important;
+    width: 100%;
+  }
+  .ft-partner-q-extra {
+    display: none !important;
+  }
+  .ft-partner-questions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.65rem !important;
+  }
+  .ft-partner-q {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 3.25rem !important;
+    height: 3.25rem !important;
+    padding: 0 0.95rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.2 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-partner-q-full {
+    display: none !important;
+  }
+  .ft-partner-q-short {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .ft-partner-q-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    min-width: 2.25rem !important;
+    min-height: 2.25rem !important;
+    border-radius: 0.75rem !important;
+    line-height: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .ft-partner-q-icon svg {
+    width: 1rem !important;
+    height: 1rem !important;
+    display: block !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
   }
 
   /* Get started / FAQ */
@@ -1495,37 +2431,159 @@ html:not([data-mobile]) .ft-mobile-drawer {
   }
   #get-started .ft-section-deep .grid {
     grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.85rem !important;
+  }
+  #get-started .ft-get-started-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.85rem !important;
+  }
+  #get-started .ft-get-started-intro {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+  }
+  #get-started .ft-get-started-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+    min-height: 3rem !important;
+    border-radius: 0.85rem !important;
+    line-height: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  #get-started .ft-get-started-icon svg {
+    width: 1.35rem !important;
+    height: 1.35rem !important;
+    display: block !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  #get-started .ft-get-started-title {
+    font-size: 1.2rem !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+  }
+  #get-started .ft-get-started-sub {
+    font-size: 0.85rem !important;
+    line-height: 1.4 !important;
+  }
+  #get-started .ft-get-started-cta,
+  #get-started .ft-btn {
+    width: 100% !important;
+    border-radius: 0.85rem !important;
+    white-space: nowrap !important;
+    min-height: 2.85rem !important;
+    padding: 0.75rem 1.15rem !important;
+  }
+  #get-started .ft-section-deep > .mt-4 {
+    display: none !important;
+  }
+  #get-started .ft-step-card {
+    min-height: 9.5rem !important;
+    padding: 1.25rem 1.15rem !important;
+  }
+  #get-started .ft-step-icon {
+    display: grid !important;
+    place-items: center !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    border-radius: 0.85rem !important;
+  }
+  #get-started .ft-step-icon svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    display: block !important;
+    margin: 0 !important;
   }
 
-  /* Footer */
-  .ft-app footer .grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 1.75rem !important;
-  }
+  /* Footer: clean stacked columns + readable legal bar */
   .ft-app footer {
     padding-inline: 0 !important;
+    width: 100% !important;
+  }
+  .ft-app footer > div {
+    width: 100% !important;
+  }
+  .ft-app footer > div > .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.75rem !important;
+    padding-block: 1.75rem 1.5rem !important;
+    padding-inline: 0.4rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ft-app footer .ft-logo,
+  .ft-app footer .ft-logo + p,
+  .ft-app footer .max-w-xs {
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .ft-app footer .ft-footer-navs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1.35rem 1rem !important;
+  }
+  .ft-app footer .ft-footer-navs > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .ft-app footer .ft-footer-navs p {
+    margin-bottom: 0 !important;
+    letter-spacing: 0.12em !important;
+  }
+  .ft-app footer .ft-footer-navs ul {
+    margin-top: 0.7rem !important;
+  }
+  .ft-app footer .ft-footer-navs li + li {
+    margin-top: 0.45rem;
   }
 
   /* Auth */
   .grid.min-h-screen {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  .grid.min-h-screen > aside {
-    display: none !important;
+  .ft-auth-shell {
+    min-height: 100dvh !important;
   }
-  .grid.min-h-screen > section {
+  .ft-auth-stage {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 100dvh !important;
+  }
+  .ft-auth-panel {
     order: 0 !important;
-    padding-inline: 1.25rem !important;
   }
-  .ft-auth-form {
-    padding-inline: 1rem !important;
-    padding-block: 1.25rem !important;
+  .ft-auth-visual,
+  .ft-auth-stage--flip .ft-auth-visual {
+    order: 1 !important;
+    min-height: 11.5rem !important;
+    max-height: 13.5rem !important;
   }
-  .ft-auth-title {
-    font-size: 1.85rem !important;
+  .ft-auth-visual-content {
+    padding: 1.15rem 1.25rem !important;
   }
-  .ft-auth-form .py-8 {
-    padding-block: 1.25rem !important;
+  .ft-auth-visual-brand {
+    font-size: 1.55rem !important;
+  }
+  .ft-auth-visual-copy {
+    font-size: 0.85rem !important;
+    max-width: 22rem !important;
+  }
+  .ft-auth-panel {
+    padding: 1rem 1.25rem 1.75rem !important;
+  }
+  .ft-auth-heading {
+    font-size: 2.15rem !important;
+  }
+  .ft-auth-points {
+    gap: 0.45rem !important;
+    margin-bottom: 1.15rem !important;
+  }
+  .ft-auth-points li {
+    font-size: 0.8rem !important;
+    padding: 0.45rem 0.7rem !important;
   }
 
   /* ═══════════ DASHBOARD ═══════════ */
@@ -1581,8 +2639,161 @@ html:not([data-mobile]) .ft-mobile-drawer {
     max-width: 100%;
   }
 
-  .ft-mobile-txn-list { display: block !important; }
+  .ft-mobile-txn-list { display: block !important; width: 100% !important; }
   .ft-desktop-ledger { display: none !important; }
+
+  .ft-spend-donut-total-mobile {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 0.35rem !important;
+    padding: 0.55rem 0.75rem !important;
+    border-radius: 0.85rem !important;
+    text-align: center !important;
+    background: color-mix(in srgb, var(--ft-card) 70%, #ede9fe) !important;
+  }
+  .dark .ft-spend-donut-total-mobile {
+    background: color-mix(in srgb, var(--ft-card) 65%, #2e1065) !important;
+  }
+  .ft-spend-donut-center {
+    display: none !important;
+  }
+  .ft-spend-donut-chart {
+    width: 9.5rem !important;
+    height: 9.5rem !important;
+    min-width: 9.5rem !important;
+    max-width: 9.5rem !important;
+    margin-inline: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .ft-spend-donut-body {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+  .ft-spend-donut {
+    gap: 0.45rem !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+  }
+  .ft-spend-donut-legend {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+  .ft-trend-spend-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+  .ft-spend-card {
+    height: auto !important;
+  }
+  .ft-spend-budget {
+    margin-top: 0.45rem !important;
+    padding-top: 0.45rem !important;
+    gap: 0.45rem !important;
+    flex: 0 0 auto !important;
+  }
+  .ft-spend-budget-list {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 0.4rem !important;
+  }
+
+  .ft-mobile-ledger-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+  }
+  .ft-mobile-ledger-table th:nth-child(1),
+  .ft-mobile-ledger-table td:nth-child(1) { width: 48%; }
+  .ft-mobile-ledger-table th:nth-child(2),
+  .ft-mobile-ledger-table td:nth-child(2) { width: 24%; }
+  .ft-mobile-ledger-table th:nth-child(3),
+  .ft-mobile-ledger-table td:nth-child(3) { width: 28%; }
+  .ft-activity-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+    padding: 0.75rem !important;
+  }
+  .ft-activity-tab {
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 2.5rem !important;
+    font-size: 0.8rem !important;
+  }
+  .ft-activity-finances {
+    grid-column: 1 / -1 !important;
+    margin-left: 0 !important;
+    justify-content: center !important;
+    padding-top: 0.15rem !important;
+  }
+  .ft-mini-stats {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.65rem !important;
+    padding-inline: 0 !important;
+  }
+  .ft-mini-stat {
+    width: 100% !important;
+    padding: 0.75rem !important;
+  }
+  .ft-mini-stat-value {
+    font-size: 1.15rem !important;
+    line-height: 1.2 !important;
+  }
+  .ft-mini-stat-hint {
+    font-size: 0.75rem !important;
+  }
+  .ft-mini-stat-detail-value {
+    font-size: 0.75rem !important;
+  }
+  .ft-mini-stat-footnote {
+    font-size: 0.68rem !important;
+  }
+  .ft-twin-amount {
+    font-size: 0.7rem !important;
+  }
+  .ft-twin-row {
+    font-size: 0.7rem !important;
+  }
+  .ft-twin-row .font-semibold {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+  .ft-summary-tiles {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.65rem !important;
+    width: 100% !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ft-summary-tile {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding: 0.85rem 0.9rem !important;
+    box-sizing: border-box !important;
+  }
+  .ft-summary-tile-value {
+    font-size: 1.05rem !important;
+    line-height: 1.2 !important;
+  }
+  .ft-summary-tile-hint {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+  .ft-summary-tile-icon {
+    width: 2rem !important;
+    height: 2rem !important;
+    min-width: 2rem !important;
+    max-width: 2rem !important;
+    flex: 0 0 2rem !important;
+  }
   .ft-ledger-mobile-select { display: block !important; }
   .ft-ledger-tab-chip,
   .ft-ledger-filters { display: none !important; }

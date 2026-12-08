@@ -89,7 +89,7 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-3">
-      <section className="ft-app-panel relative overflow-hidden rounded-[28px] border border-violet-100/80 bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_42%,#f3f7ff_100%)] p-5 shadow-[var(--ft-shadow)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#16141f_0%,#111113_45%,#121820_100%)] sm:p-6">
+      <section className="ft-app-panel ft-overview-shell relative overflow-hidden rounded-[28px] border border-violet-100/80 bg-[linear-gradient(135deg,#faf8ff_0%,#ffffff_42%,#f3f7ff_100%)] p-5 shadow-[var(--ft-shadow)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#16141f_0%,#111113_45%,#121820_100%)] sm:p-6">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-500/20" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-fuchsia-300/15 blur-3xl dark:bg-sky-500/10" />
 
@@ -120,8 +120,8 @@ export default function OverviewPage() {
         />
       </div>
 
-        <div className="relative mt-5 grid gap-3 xl:grid-cols-2">
-          <div className="flex flex-col rounded-[22px] bg-white/70 p-5 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
+        <div className="ft-overview-grid relative mt-5 grid gap-3 xl:grid-cols-2">
+          <div className="ft-inner-panel flex w-full flex-col rounded-[22px] bg-white/70 p-5 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-300">Net worth</p>
             <p className="mt-2 text-4xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-zinc-50 sm:text-[2.75rem]">
               {formatINR(data.kpis.net_worth)}
@@ -186,8 +186,8 @@ export default function OverviewPage() {
                 />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
+              <div className="ft-twin-lists grid gap-3 sm:grid-cols-2">
+                <div className="ft-twin-list-col min-w-0">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
                     Assets ({data.assets.length || data.accounts.length})
                   </p>
@@ -212,24 +212,24 @@ export default function OverviewPage() {
                       .map((item) => (
                         <li
                           key={item.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/80 px-2.5 py-1.5 text-[12px] dark:bg-emerald-500/10"
+                          className="ft-twin-row flex w-full items-center justify-between gap-2 rounded-xl bg-emerald-50/80 px-2.5 py-1.5 text-[11px] dark:bg-emerald-500/10"
                         >
-                          <span className="min-w-0 truncate">
-                            <span className="font-semibold text-slate-700 dark:text-zinc-200">{item.name}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold leading-snug text-slate-700 dark:text-zinc-200">{item.name}</span>
                             {item.hint ? (
-                              <span className="ml-1.5 text-[10px] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
+                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
                                 {item.hint}
                               </span>
                             ) : null}
                           </span>
-                          <span className="shrink-0 font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+                          <span className="ft-twin-amount shrink-0 text-[11px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
                             {formatCompactINR(item.amount)}
                           </span>
                         </li>
                       ))}
                   </ul>
                 </div>
-                <div>
+                <div className="ft-twin-list-col min-w-0">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-rose-700 dark:text-rose-400">
                     Liabilities ({data.liabilities.length})
                   </p>
@@ -242,17 +242,17 @@ export default function OverviewPage() {
                       data.liabilities.slice(0, 5).map((item) => (
                         <li
                           key={item.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-[12px] dark:bg-rose-500/10"
+                          className="ft-twin-row flex w-full items-center justify-between gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-[11px] dark:bg-rose-500/10"
                         >
-                          <span className="min-w-0 truncate">
-                            <span className="font-semibold text-slate-700 dark:text-zinc-200">{item.name}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold leading-snug text-slate-700 dark:text-zinc-200">{item.name}</span>
                             {item.emi_amount ? (
-                              <span className="ml-1.5 text-[10px] uppercase tracking-wide text-rose-700/60 dark:text-rose-300/60">
+                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-rose-700/60 dark:text-rose-300/60">
                                 EMI {formatCompactINR(item.emi_amount)}
                               </span>
                             ) : null}
                           </span>
-                          <span className="shrink-0 font-extrabold tabular-nums text-rose-600 dark:text-rose-300">
+                          <span className="ft-twin-amount shrink-0 text-[11px] font-extrabold tabular-nums text-rose-600 dark:text-rose-300">
                             {formatCompactINR(item.outstanding_amount)}
                           </span>
                         </li>
@@ -262,15 +262,15 @@ export default function OverviewPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="ft-twin-list-col min-w-0">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">
                   Liquid accounts ({liquidAccounts.length})
                 </p>
-                <ul className="space-y-1.5">
+                <ul className="ft-twin-rows space-y-1.5">
                   {liquidAccounts.map((account) => (
                     <li
                       key={account.id}
-                      className="flex items-center justify-between gap-2 rounded-xl bg-violet-50/80 px-2.5 py-1.5 text-[12px] dark:bg-white/5"
+                      className="ft-twin-row flex w-full items-center justify-between gap-2 rounded-xl bg-violet-50/80 px-2.5 py-1.5 text-[12px] dark:bg-white/5"
                     >
                       <span className="min-w-0 truncate">
                         <span className="font-semibold text-slate-700 dark:text-zinc-200">{account.name}</span>
@@ -286,21 +286,21 @@ export default function OverviewPage() {
                 </ul>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
+              <div className="ft-twin-lists grid gap-3 sm:grid-cols-2">
+                <div className="ft-twin-list-col min-w-0">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">Income sources</p>
-                  <ul className="space-y-1.5">
+                  <ul className="ft-twin-rows space-y-1.5">
                     {data.income_sources.length === 0 ? (
-                      <li className="rounded-xl bg-emerald-50/70 px-2.5 py-1.5 text-[12px] text-slate-500 dark:bg-emerald-500/10 dark:text-zinc-400">
+                      <li className="ft-twin-row w-full rounded-xl bg-emerald-50/70 px-2.5 py-1.5 text-[12px] text-slate-500 dark:bg-emerald-500/10 dark:text-zinc-400">
                         No income sources
                       </li>
                     ) : (
                       data.income_sources.map((source) => (
                         <li
                           key={source.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/80 px-2.5 py-1.5 text-[12px] dark:bg-emerald-500/10"
+                          className="ft-twin-row flex w-full items-center justify-between gap-2 rounded-xl bg-emerald-50/80 px-2.5 py-1.5 text-[12px] dark:bg-emerald-500/10"
                         >
-                          <span className="truncate font-semibold text-slate-700 dark:text-zinc-200">{source.name}</span>
+                          <span className="min-w-0 flex-1 truncate font-semibold text-slate-700 dark:text-zinc-200">{source.name}</span>
                           <span className="shrink-0 font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
                             {formatCompactINR(source.monthly_amount)}
                             <span className="ml-0.5 text-[10px] font-semibold opacity-70">/mo</span>
@@ -310,22 +310,22 @@ export default function OverviewPage() {
                     )}
                   </ul>
                 </div>
-                <div>
+                <div className="ft-twin-list-col min-w-0">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-rose-700 dark:text-rose-400">
                     Next bills ({data.upcoming_bills.length})
                   </p>
-                  <ul className="space-y-1.5">
+                  <ul className="ft-twin-rows space-y-1.5">
                     {data.upcoming_bills.length === 0 ? (
-                      <li className="rounded-xl bg-rose-50/70 px-2.5 py-1.5 text-[12px] text-slate-500 dark:bg-rose-500/10 dark:text-zinc-400">
+                      <li className="ft-twin-row w-full rounded-xl bg-rose-50/70 px-2.5 py-1.5 text-[12px] text-slate-500 dark:bg-rose-500/10 dark:text-zinc-400">
                         No upcoming bills
                       </li>
                     ) : (
                       data.upcoming_bills.slice(0, 4).map((bill) => (
                         <li
                           key={bill.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-[12px] dark:bg-rose-500/10"
+                          className="ft-twin-row flex w-full items-center justify-between gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-[12px] dark:bg-rose-500/10"
                         >
-                          <span className="min-w-0 truncate">
+                          <span className="min-w-0 flex-1 truncate">
                             <span className="font-semibold text-slate-700 dark:text-zinc-200">{bill.name}</span>
                             {bill.next_date ? (
                               <span className="ml-1.5 text-[10px] uppercase tracking-wide text-rose-700/60 dark:text-rose-300/60">
@@ -343,8 +343,8 @@ export default function OverviewPage() {
                 </div>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
+              <div className="ft-twin-lists grid gap-2 sm:grid-cols-2">
+                <div className="ft-twin-stat w-full rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
                   <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">Period cash</p>
                   <p className={`mt-1 text-sm font-extrabold tabular-nums ${moneyToneClass(data.kpis.net_cash_flow)}`}>
                     {formatINR(data.kpis.net_cash_flow)}
@@ -353,7 +353,7 @@ export default function OverviewPage() {
                     In {formatCompactINR(data.kpis.income)} · Out {formatCompactINR(data.kpis.expenses)}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
+                <div className="ft-twin-stat w-full rounded-2xl bg-violet-50/80 p-3 dark:bg-white/5">
                   <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">Budget left</p>
                   <p className="mt-1 text-sm font-extrabold tabular-nums text-slate-800 dark:text-zinc-100">
                     {formatINR(Math.max(0, budgetLimitTotal - budgetSpentTotal))}
@@ -366,7 +366,7 @@ export default function OverviewPage() {
             </div>
           </div>
 
-          <div className="flex flex-col rounded-[22px] bg-white/70 p-5 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
+          <div className="ft-inner-panel flex w-full flex-col rounded-[22px] bg-white/70 p-5 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">Financial health</p>
@@ -486,7 +486,7 @@ export default function OverviewPage() {
           </div>
         </div>
 
-        <div className="relative mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="ft-mini-stats relative mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MiniStat
               label="Income"
               value={formatINR(data.kpis.income)}
@@ -568,14 +568,14 @@ export default function OverviewPage() {
 
       <ProvenanceBanner provenance={data.provenance} limitations={data.data_limitations} />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="ft-summary-tiles grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryTile tone={0} icon={Wallet} label="Period income" value={formatINR(data.kpis.income)} hint={`${data.income_sources.length} sources`} href="/dashboard/finances" />
         <SummaryTile tone={1} icon={CalendarClock} label="Upcoming bills" value={formatINR(billTotal)} hint={`${data.upcoming_bills.length} on calendar`} href="/dashboard/finances" />
         <SummaryTile tone={2} icon={Target} label="Goals in progress" value={String(data.goals.length)} hint={data.goals[0] ? `${data.goals[0].progress}% on ${data.goals[0].name}` : "none yet"} href="/dashboard/finances" />
         <SummaryTile tone={3} icon={TriangleAlert} label="Anomalies" value={String(data.anomalies.length)} hint={data.anomalies[0]?.title ?? "all clear"} href="/dashboard/intelligence" />
       </div>
 
-      <div className="grid items-stretch gap-3 xl:grid-cols-[1.25fr_1fr_0.95fr]">
+      <div className="ft-trend-spend-grid grid items-stretch gap-3 xl:grid-cols-[1.25fr_1fr_0.95fr]">
         <div className="ft-card flex h-full flex-col p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">Cash Flow Trend</h2>
@@ -656,7 +656,7 @@ export default function OverviewPage() {
         </div>
         </div>
 
-        <div className="ft-card flex h-full flex-col p-4">
+        <div className="ft-card ft-spend-card flex h-full flex-col p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-bold">Spending by Category</h2>
             <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:bg-white/5 dark:text-violet-300">
@@ -676,14 +676,14 @@ export default function OverviewPage() {
             }
             total={data.kpis.expenses}
           />
-          <div className="mt-4 flex flex-1 flex-col gap-3 border-t border-violet-50 pt-4 dark:border-white/5">
+          <div className="ft-spend-budget mt-3 flex flex-col gap-2 border-t border-violet-50 pt-3 dark:border-white/5">
             <div className="flex items-center justify-between text-xs">
               <p className="font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-zinc-400">Budget vs spend</p>
               <span className="font-semibold text-slate-500 dark:text-zinc-400">
                 {formatCompactINR(budgetSpentTotal)} / {formatCompactINR(budgetLimitTotal || null)}
               </span>
             </div>
-            <ul className="flex flex-1 flex-col justify-evenly gap-2">
+            <ul className="ft-spend-budget-list flex flex-col gap-2">
               {(budgetCategories.length ? budgetCategories : categoryRows).map((item) => {
                 const name = item.name;
                 const spent = "spent" in item ? item.spent : item.amount;
@@ -846,8 +846,8 @@ export default function OverviewPage() {
       </div>
 
       <div className="grid items-start gap-3 xl:grid-cols-[1.45fr_.9fr]">
-        <div className="ft-card overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-violet-50 px-4 py-3 dark:border-white/5">
+        <div className="ft-card ft-activity-card overflow-hidden">
+          <div className="ft-activity-tabs flex flex-wrap items-center gap-2 border-b border-violet-50 px-4 py-3 dark:border-white/5">
             {(
               [
                 ["transactions", "Ledger", ledgerRows.length],
@@ -860,9 +860,9 @@ export default function OverviewPage() {
                 key={key}
                 type="button"
                 onClick={() => setActivityTab(key)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+                className={`ft-activity-tab inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
                   activityTab === key
-                    ? "bg-violet-600 text-white"
+                    ? "is-active bg-violet-600 text-white"
                     : "text-slate-500 hover:bg-violet-50 dark:text-zinc-400 dark:hover:bg-white/5"
                 }`}
               >
@@ -878,7 +878,7 @@ export default function OverviewPage() {
             ))}
             <Link
               href="/dashboard/finances"
-              className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400"
+              className="ft-activity-finances ml-auto inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400"
             >
               Open Finances <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -1282,9 +1282,9 @@ export default function OverviewPage() {
           </dl>
         </section>
 
-        <section className="ft-card p-5">
-          <h2 className="mb-3 text-base font-extrabold tracking-tight text-violet-700 dark:text-violet-300">Jump anywhere</h2>
-          <div className="space-y-2">
+        <section className="ft-card ft-jump-card p-5">
+          <h2 className="ft-jump-title mb-3 text-base font-extrabold tracking-tight text-violet-700 dark:text-violet-300">Jump anywhere</h2>
+          <div className="ft-jump-list space-y-2">
             {(
               [
                 ["/dashboard/finances", Landmark, "Finances", "Ledger, budgets, import"],
@@ -1295,14 +1295,14 @@ export default function OverviewPage() {
               <Link
                 key={href}
                 href={href}
-                className="flex items-start gap-3 rounded-2xl px-2 py-2 transition hover:bg-violet-50 dark:hover:bg-white/5"
+                className="ft-jump-link flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-violet-50 dark:hover:bg-white/5"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+                <span className="ft-jump-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
                   <Icon className="h-4 w-4" />
                 </span>
-                <span>
-                  <span className="block text-sm font-bold text-slate-800 dark:text-zinc-100">{title}</span>
-                  <span className="block text-xs text-slate-500 dark:text-zinc-400">{body}</span>
+                <span className="ft-jump-copy min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-slate-800 dark:text-zinc-100">{title}</span>
+                  <span className="block truncate text-xs text-slate-500 dark:text-zinc-400">{body}</span>
                 </span>
               </Link>
             ))}
@@ -1375,13 +1375,13 @@ export default function OverviewPage() {
           </div>
         </div>
         {data.data_limitations.length ? (
-          <div className="mt-6 rounded-2xl bg-amber-50/70 p-5 dark:bg-amber-500/10">
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">Limitations</p>
-            <ul className="mt-3 grid gap-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-zinc-300 sm:grid-cols-2">
+          <div className="ft-limitations mt-6 rounded-2xl bg-amber-50/70 p-4 dark:bg-amber-500/10 sm:p-5">
+            <p className="ft-limitations-title text-xs font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">Limitations</p>
+            <ul className="ft-limitations-list mt-2.5 grid grid-cols-1 gap-2 text-xs leading-snug text-slate-600 dark:text-zinc-300 sm:grid-cols-2 sm:text-[13px] sm:leading-relaxed">
               {data.data_limitations.map((item) => (
-                <li key={item} className="rounded-xl bg-white/70 px-3 py-2.5 dark:bg-black/20">
+                <li key={item} className="ft-limitations-item rounded-xl bg-white/70 px-2.5 py-2 dark:bg-black/20">
                   • {item}
-            </li>
+                </li>
               ))}
             </ul>
           </div>
@@ -1397,29 +1397,51 @@ function LedgerTable({ rows, loading }: { rows: Txn[]; loading?: boolean }) {
   }
   return (
     <>
-      <ul className="ft-mobile-txn-list hidden divide-y divide-violet-50 dark:divide-white/5">
-        {rows.length === 0 ? (
-          <li className="px-4 py-6 text-sm text-slate-500 dark:text-zinc-400">No transactions in this date range.</li>
-        ) : (
-          rows.map((txn) => (
-            <li key={txn.id} className="flex items-center gap-3 px-4 py-3">
-              <i
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
-                style={{ background: txn.category_color || "#7c3aed" }}
-              >
-                {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
-              </i>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-slate-800 dark:text-zinc-100">{txn.merchant ?? txn.description}</p>
-                <p className="text-xs text-slate-400 dark:text-zinc-500">
-                  {txn.date} · {txn.category}
-                </p>
-              </div>
-              <p className={`shrink-0 text-sm font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>{formatINR(txn.amount)}</p>
-            </li>
-          ))
-        )}
-      </ul>
+      <div className="ft-mobile-txn-list hidden">
+        <table className="ft-mobile-ledger-table w-full text-left text-sm">
+          <thead>
+            <tr className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+              <th className="px-3 py-2 font-bold">Txn</th>
+              <th className="px-2 py-2 font-bold">Date</th>
+              <th className="px-3 py-2 text-right font-bold">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="px-3 py-6 text-sm text-slate-500 dark:text-zinc-400">
+                  No transactions in this date range.
+                </td>
+              </tr>
+            ) : (
+              rows.map((txn) => (
+                <tr key={txn.id} className="border-t border-violet-50 dark:border-white/5">
+                  <td className="px-3 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <i
+                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white"
+                        style={{ background: txn.category_color || "#7c3aed" }}
+                      >
+                        {(txn.merchant ?? txn.description).slice(0, 1).toUpperCase()}
+                      </i>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] font-semibold text-slate-800 dark:text-zinc-100">
+                          {txn.merchant ?? txn.description}
+                        </span>
+                        <span className="block truncate text-[10px] text-slate-400 dark:text-zinc-500">{txn.category}</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap px-2 py-2.5 text-[11px] text-slate-500 dark:text-zinc-400">{txn.date}</td>
+                  <td className={`whitespace-nowrap px-3 py-2.5 text-right text-[12px] font-extrabold tabular-nums ${moneyToneClass(txn.amount)}`}>
+                    {formatINR(txn.amount)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className="ft-desktop-ledger overflow-x-auto">
         <table className="ft-ledger-table w-full min-w-[720px] text-left text-sm">
           <thead className="text-xs uppercase text-slate-400 dark:text-zinc-500">
@@ -1601,15 +1623,15 @@ function SummaryTile({
   tone?: number;
 }) {
   return (
-    <Link href={href} className={`ft-stat block p-4 transition hover:brightness-[0.98] ${SUMMARY_PASTELS[tone % SUMMARY_PASTELS.length]}`}>
+    <Link href={href} className={`ft-stat ft-summary-tile block p-4 transition hover:brightness-[0.98] ${SUMMARY_PASTELS[tone % SUMMARY_PASTELS.length]}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-slate-500 dark:text-zinc-400">{label}</p>
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/70 text-violet-600 dark:bg-white/5 dark:text-violet-400">
+        <p className="ft-summary-tile-label text-sm text-slate-500 dark:text-zinc-400">{label}</p>
+        <span className="ft-summary-tile-icon grid h-8 w-8 place-items-center rounded-xl bg-white/70 text-violet-600 dark:bg-white/5 dark:text-violet-400">
           <Icon className="h-4 w-4" />
         </span>
-            </div>
-      <p className="mt-2 text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-zinc-50">{value}</p>
-      <p className="mt-1 truncate text-xs font-medium text-slate-500 dark:text-zinc-400">{hint}</p>
+      </div>
+      <p className="ft-summary-tile-value mt-2 text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-zinc-50">{value}</p>
+      <p className="ft-summary-tile-hint mt-1 truncate text-xs font-medium text-slate-500 dark:text-zinc-400">{hint}</p>
     </Link>
   );
 }
@@ -1711,29 +1733,29 @@ function MiniStat({
   footnote?: string;
 }) {
   return (
-    <div className="rounded-[22px] bg-white/70 p-4 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
+    <div className="ft-mini-stat rounded-[22px] bg-white/70 p-4 ring-1 ring-violet-100/80 backdrop-blur-sm dark:bg-white/[0.04] dark:ring-white/10">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-slate-500 dark:text-zinc-400">{label}</p>
+        <p className="ft-mini-stat-label text-sm font-semibold text-slate-500 dark:text-zinc-400">{label}</p>
         <Sparkline values={series} color={color} wide />
       </div>
-      <p className="mt-2 text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">{value}</p>
+      <p className="ft-mini-stat-value mt-2 text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">{value}</p>
       {hint ? (
-        <p className="mt-1 text-sm font-semibold" style={{ color }}>
+        <p className="ft-mini-stat-hint mt-1 text-sm font-semibold" style={{ color }}>
           {hint}
         </p>
-          ) : null}
+      ) : null}
       {details.length ? (
-        <dl className="mt-3 grid grid-cols-2 gap-2">
+        <dl className="ft-mini-stat-details mt-3 grid grid-cols-2 gap-2">
           {details.map((item) => (
             <div key={item.label} className="rounded-xl bg-violet-50/80 px-2.5 py-2 dark:bg-white/5">
               <dt className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">{item.label}</dt>
-              <dd className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-800 dark:text-zinc-100">{item.value}</dd>
-      </div>
+              <dd className="ft-mini-stat-detail-value mt-0.5 text-sm font-extrabold tabular-nums text-slate-800 dark:text-zinc-100">{item.value}</dd>
+            </div>
           ))}
         </dl>
       ) : null}
       {footnote ? (
-        <p className="mt-3 border-t border-violet-100/80 pt-2 text-[12px] leading-snug text-slate-500 dark:border-white/10 dark:text-zinc-400">
+        <p className="ft-mini-stat-footnote mt-3 border-t border-violet-100/80 pt-2 text-[12px] leading-snug text-slate-500 dark:border-white/10 dark:text-zinc-400">
           {footnote}
         </p>
       ) : null}
