@@ -4,7 +4,9 @@
 
 # FinTwin AI
 
-### Your AI financial twin: it answers "what if?" about your money, and it can't make up a number.
+## 💸 Ask your money *"what if?"* and get answers you can **bank on**.
+
+<a href="#%EF%B8%8F-how-the-ai-stays-honest"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=22&duration=2800&pause=900&color=A855F7&center=true&vCenter=true&width=640&lines=Every+number+computed.+Never+guessed.;Will+I+make+rent+if+my+salary+is+late%3F;Simulate+life+decisions+before+you+make+them.;Just+ask+out+loud%3A+voice+built+in." alt="Every number computed. Never guessed." /></a>
 
 Understand your spending, forecast your runway and test life decisions before you make them. Ask by typing or by voice. Every figure is computed from your own ledger, never guessed by a language model.
 
@@ -12,19 +14,31 @@ Understand your spending, forecast your runway and test life decisions before yo
 
 <br />
 
-![Tests](https://img.shields.io/badge/tests-415%20passing-22c55e?style=flat&labelColor=555)
-![Backend coverage](https://img.shields.io/badge/backend%20coverage-82%25-22c55e?style=flat&labelColor=555)
-![Accessibility](https://img.shields.io/badge/WCAG-AA%20contrast-0ea5e9?style=flat&labelColor=555)
-![Secrets in repo](https://img.shields.io/badge/secrets%20in%20repo-0-22c55e?style=flat&labelColor=555)
-![Invented numbers](https://img.shields.io/badge/invented%20numbers-0-c026d3?style=flat&labelColor=555)
-![Cloud Run](https://img.shields.io/badge/deployed%20on-Google%20Cloud%20Run-4285f4?style=flat&logo=googlecloud&logoColor=white&labelColor=555)
+<img src="https://img.shields.io/badge/✅_tests-415_passing-22c55e?style=for-the-badge" alt="415 tests passing" />
+<img src="https://img.shields.io/badge/📈_coverage-82%25-10b981?style=for-the-badge" alt="82% backend coverage" />
+<img src="https://img.shields.io/badge/♿_WCAG-AA_contrast-0ea5e9?style=for-the-badge" alt="WCAG AA contrast" />
+<br />
+<img src="https://img.shields.io/badge/🔐_secrets_in_repo-0-f59e0b?style=for-the-badge" alt="Zero secrets in repo" />
+<img src="https://img.shields.io/badge/🧮_invented_numbers-0-c026d3?style=for-the-badge" alt="Zero invented numbers" />
+<img src="https://img.shields.io/badge/🎙️_voice-free_%26_unlimited-ef4444?style=for-the-badge" alt="Free unlimited voice" />
+<br />
+<img src="https://img.shields.io/badge/Deployed_on-Google_Cloud_Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Deployed on Google Cloud Run" />
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=nextdotjs&logoColor=white&labelColor=555)
-![React](https://img.shields.io/badge/React-19-149eca?style=flat&logo=react&logoColor=white&labelColor=555)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat&logo=typescript&logoColor=white&labelColor=555)
-![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat&logo=python&logoColor=white&labelColor=555)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?style=flat&logo=fastapi&logoColor=white&labelColor=555)
-![LiveKit](https://img.shields.io/badge/voice-LiveKit-1f2937?style=flat&labelColor=555)
+<br /><br />
+
+<b>Built with</b>
+
+<a href="#%EF%B8%8F-architecture"><img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,python,fastapi,sqlite,postgres,docker,gcp&perline=10" alt="Next.js, React, TypeScript, Tailwind, Python, FastAPI, SQLite, Postgres, Docker, Google Cloud" /></a>
+
+<img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+<img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+<img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript strict" />
+<img src="https://img.shields.io/badge/Python-3.12-FFD43B?style=flat-square&logo=python&logoColor=3776AB" alt="Python 3.12" />
+<img src="https://img.shields.io/badge/FastAPI-0.165+-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+<img src="https://img.shields.io/badge/LiveKit-voice-FF6352?style=flat-square&logo=webrtc&logoColor=white" alt="LiveKit voice" />
+<img src="https://img.shields.io/badge/Whisper_+_Kokoro-local_speech-8B5CF6?style=flat-square" alt="Local Whisper and Kokoro speech" />
+
+<br /><br />
 
 [**Judge it in 60 seconds**](#-judge-it-in-60-seconds) · [**Evaluation scorecard**](#-evaluation-scorecard) · [**How the AI stays honest**](#%EF%B8%8F-how-the-ai-stays-honest) · [**Architecture**](#%EF%B8%8F-architecture) · [**Run locally**](#-run-it-locally)
 
