@@ -5,7 +5,13 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.security import TokenError, create_access_token, decode_access_token, hash_password, verify_password
+from app.core.security import (
+    TokenError,
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 from app.database.session import Base
 from app.models.enums import AccountType, TransactionType
 from app.models.finance import FinancialAccount, Transaction

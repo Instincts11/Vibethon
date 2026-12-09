@@ -41,7 +41,11 @@ def _resolve_user(
     # Production demo mode exposes exactly one shared showcase account: the
     # X-Demo-User override (handy for local multi-user testing) would let any
     # caller act as any demo user, so it is ignored there.
-    external_id = settings.demo_user_external_id if settings.is_production else (x_demo_user or settings.demo_user_external_id)
+    external_id = (
+        settings.demo_user_external_id
+        if settings.is_production
+        else (x_demo_user or settings.demo_user_external_id)
+    )
     user = (
         db.query(User)
         .options(joinedload(User.preferences))

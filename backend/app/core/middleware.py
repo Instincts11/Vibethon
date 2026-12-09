@@ -119,7 +119,11 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _rate_limited(request: Request, request_id: str, started: float, exc: HTTPException) -> JSONResponse:
-        detail = exc.detail if isinstance(exc.detail, dict) else {"code": "rate_limited", "message": str(exc.detail)}
+        detail = (
+            exc.detail
+            if isinstance(exc.detail, dict)
+            else {"code": "rate_limited", "message": str(exc.detail)}
+        )
         body = {"error": {**detail, "request_id": request_id}}
         headers = {**(exc.headers or {}), "X-Request-ID": request_id}
         elapsed_ms = round((time.perf_counter() - started) * 1000, 2)

@@ -18,7 +18,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import func, select, update
@@ -97,13 +97,15 @@ def _payload(job: JobRecord) -> dict:
 
 def enqueue(db: Session, user: User, job_type: str, params: dict | None = None) -> dict:
     if job_type not in JOB_HANDLERS:
-        raise HTTPException(status_code=400, detail=f"Unknown job type. Use one of: {', '.join(sorted(JOB_HANDLERS))}.")
+        raise HTTPException(
+            status_code=400, detail=f"Unknown job type. Use one of: {', '.join(sorted(JOB_HANDLERS))}."
+        )
     job = JobRecord(
         user_id=user.id,
         job_type=job_type,
         params_json=json.dumps(params or {}),
         max_attempts=get_settings().job_max_attempts,
-        run_after=datetime.now(timezone.utc),
+        run_after=datetime.now(UTC),
     )
     db.add(job)
     db.commit()
@@ -121,7 +123,10 @@ def get_job(db: Session, user: User, job_id: str) -> dict:
 
 def list_jobs(db: Session, user: User, limit: int = 20) -> dict:
     rows = db.scalars(
-        select(JobRecord).where(JobRecord.user_id == user.id).order_by(JobRecord.created_at.desc()).limit(limit)
+        select(JobRecord)
+        .where(JobRecord.user_id == user.id)
+        .order_by(JobRecord.created_at.desc())
+        .limit(limit)
     ).all()
     return {"items": [_payload(row) for row in rows]}
 
@@ -129,10 +134,16 @@ def list_jobs(db: Session, user: User, limit: int = 20) -> dict:
 def admin_overview(db: Session) -> dict:
     counts = dict(db.execute(select(JobRecord.status, func.count()).group_by(JobRecord.status)).all())
     dead = db.scalars(
-        select(JobRecord).where(JobRecord.status == "dead_letter").order_by(JobRecord.finished_at.desc()).limit(10)
+        select(JobRecord)
+        .where(JobRecord.status == "dead_letter")
+        .order_by(JobRecord.finished_at.desc())
+        .limit(10)
     ).all()
     return {
-        "counts": {status: int(counts.get(status, 0)) for status in ("queued", "running", "succeeded", "failed", "dead_letter")},
+        "counts": {
+            status: int(counts.get(status, 0))
+            for status in ("queued", "running", "succeeded", "failed", "dead_letter")
+        },
         "dead_letter": [_payload(job) for job in dead],
         "worker_alive": worker.alive(),
     }
@@ -147,14 +158,14 @@ def requeue(db: Session, job_id: str) -> dict:
     job.status = "queued"
     job.attempts = 0
     job.last_error = None
-    job.run_after = datetime.now(timezone.utc)
+    job.run_after = datetime.now(UTC)
     db.commit()
     worker.wake()
     return _payload(job)
 
 
 def _claim(db: Session) -> JobRecord | None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     candidate = db.scalar(
         select(JobRecord)
         .where(JobRecord.status.in_(("queued", "failed")), JobRecord.run_after <= now)
@@ -203,8 +214,8 @@ def run_once(db: Session | None = None, *, sleep_ok: bool = True) -> str | None:
             else:
                 job.status = "failed"
                 delay = max(1.0, backoff_delay(job.attempts, base=2.0, cap=60.0)) if sleep_ok else 0.0
-                job.run_after = datetime.now(timezone.utc) + timedelta(seconds=delay)
-        job.finished_at = datetime.now(timezone.utc)
+                job.run_after = datetime.now(UTC) + timedelta(seconds=delay)
+        job.finished_at = datetime.now(UTC)
         db.commit()
         elapsed = time.perf_counter() - started
         metrics.inc("fintwin_jobs_total", {"job_type": job.job_type, "status": job.status})
@@ -227,7 +238,9 @@ def recover_interrupted(db: Session | None = None) -> int:
         result = db.execute(
             update(JobRecord)
             .where(JobRecord.status == "running")
-            .values(status="queued", run_after=datetime.now(timezone.utc), last_error="Interrupted by restart; requeued.")
+            .values(
+                status="queued", run_after=datetime.now(UTC), last_error="Interrupted by restart; requeued."
+            )
         )
         db.commit()
         if result.rowcount:
@@ -250,7 +263,7 @@ class _Worker:
         self._stop.clear()
         try:
             recover_interrupted()
-        except Exception:  # never block startup on recovery
+        except Exception:
             logger.exception("Job recovery failed")
         for index in range(count):
             thread = threading.Thread(target=self._loop, name=f"fintwin-job-{index}", daemon=True)
@@ -275,7 +288,7 @@ class _Worker:
             try:
                 status = run_once()
                 self._report_queue_depth()
-            except Exception:  # noqa: BLE001 — keep the worker alive
+            except Exception:
                 logger.exception("job_worker_error")
                 status = None
             if status is None:
@@ -286,7 +299,9 @@ class _Worker:
     def _report_queue_depth() -> None:
         db = SessionLocal()
         try:
-            depth = db.scalar(select(func.count()).select_from(JobRecord).where(JobRecord.status.in_(("queued", "failed"))))
+            depth = db.scalar(
+                select(func.count()).select_from(JobRecord).where(JobRecord.status.in_(("queued", "failed")))
+            )
             metrics.set_gauge("fintwin_jobs_in_queue", float(depth or 0))
         finally:
             db.close()

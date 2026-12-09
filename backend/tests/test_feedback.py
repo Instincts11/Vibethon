@@ -11,7 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import joinedload, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-import app.models  # noqa: F401 — register every table on Base.metadata
+import app.models
 from app.core.config import get_settings
 from app.core.dependencies import get_current_user
 from app.core.rate_limit import limiter
@@ -23,9 +23,19 @@ engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, p
 TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 USERS = {
-    "alice": dict(id="u-alice", external_id="ext-alice", email="alice@example.com", full_name="Alice A"),
-    "bob": dict(id="u-bob", external_id="ext-bob", email="bob@example.com", full_name="Bob B"),
-    "admin": dict(id="u-admin", external_id="ext-admin", email="support@example.com", full_name="Support"),
+    "alice": {
+        "id": "u-alice",
+        "external_id": "ext-alice",
+        "email": "alice@example.com",
+        "full_name": "Alice A",
+    },
+    "bob": {"id": "u-bob", "external_id": "ext-bob", "email": "bob@example.com", "full_name": "Bob B"},
+    "admin": {
+        "id": "u-admin",
+        "external_id": "ext-admin",
+        "email": "support@example.com",
+        "full_name": "Support",
+    },
 }
 _current = {"name": "alice"}
 
@@ -92,7 +102,10 @@ def test_threads_are_private_to_their_owner(isolated: TestClient) -> None:
     created = new_thread(isolated)
     as_user("bob")
     assert isolated.get(f"/api/v1/feedback/{created['id']}").status_code == 404
-    assert isolated.post(f"/api/v1/feedback/{created['id']}/messages", json={"message": "hi there"}).status_code == 404
+    assert (
+        isolated.post(f"/api/v1/feedback/{created['id']}/messages", json={"message": "hi there"}).status_code
+        == 404
+    )
     assert isolated.get("/api/v1/feedback").json()["items"] == []
 
 
@@ -102,7 +115,12 @@ def test_moderation_rejects_short_spam_and_link_floods(isolated: TestClient) -> 
     assert isolated.post("/api/v1/feedback", json=base | {"message": "a" * 40}).status_code == 422
     links = " ".join(f"https://spam{i}.example" for i in range(5))
     assert isolated.post("/api/v1/feedback", json=base | {"message": f"see {links}"}).status_code == 422
-    assert isolated.post("/api/v1/feedback", json=base | {"category": "nope", "message": "valid message here"}).status_code == 422
+    assert (
+        isolated.post(
+            "/api/v1/feedback", json=base | {"category": "nope", "message": "valid message here"}
+        ).status_code
+        == 422
+    )
 
 
 def test_sensitive_data_is_redacted(isolated: TestClient) -> None:
@@ -121,13 +139,18 @@ def test_duplicate_and_hourly_limits(isolated: TestClient) -> None:
     new_thread(isolated)
     dup = isolated.post(
         "/api/v1/feedback",
-        json={"category": "bug", "subject": "Again", "message": "The cash flow chart stays blank on the simulations page."},
+        json={
+            "category": "bug",
+            "subject": "Again",
+            "message": "The cash flow chart stays blank on the simulations page.",
+        },
     )
     assert dup.status_code == 409
     for index in range(4):
         new_thread(isolated, message=f"Distinct report number {index} with enough detail.")
     limited = isolated.post(
-        "/api/v1/feedback", json={"category": "bug", "subject": "One more", "message": "Yet another distinct report text."}
+        "/api/v1/feedback",
+        json={"category": "bug", "subject": "One more", "message": "Yet another distinct report text."},
     )
     assert limited.status_code == 429
     assert limited.json()["error"]["code"] == "feedback_rate_limited"
@@ -141,10 +164,13 @@ def test_admin_workflow_and_unread_flags(isolated: TestClient) -> None:
     inbox = isolated.get("/api/v1/admin/feedback").json()
     assert inbox["unread"] == 1 and inbox["items"][0]["user"]["email"] == "alice@example.com"
     reply = isolated.post(
-        f"/api/v1/admin/feedback/{created['id']}/messages", json={"message": "Thanks, fixed in the next release."}
+        f"/api/v1/admin/feedback/{created['id']}/messages",
+        json={"message": "Thanks, fixed in the next release."},
     ).json()
     assert reply["status"] == "in_review"
-    resolved = isolated.patch(f"/api/v1/admin/feedback/{created['id']}", json={"status": "resolved", "priority": "high"}).json()
+    resolved = isolated.patch(
+        f"/api/v1/admin/feedback/{created['id']}", json={"status": "resolved", "priority": "high"}
+    ).json()
     assert resolved["status"] == "resolved" and resolved["priority"] == "high"
 
     as_user("alice")
@@ -155,7 +181,9 @@ def test_admin_workflow_and_unread_flags(isolated: TestClient) -> None:
     assert isolated.get("/api/v1/feedback").json()["unread"] == 0
     rated = isolated.post(f"/api/v1/feedback/{created['id']}/rating", json={"rating": 5}).json()
     assert rated["resolution_rating"] == 5
-    reopened = isolated.post(f"/api/v1/feedback/{created['id']}/messages", json={"message": "It broke again"}).json()
+    reopened = isolated.post(
+        f"/api/v1/feedback/{created['id']}/messages", json={"message": "It broke again"}
+    ).json()
     assert reopened["status"] == "open" and reopened["resolution_rating"] is None
 
 
@@ -164,7 +192,12 @@ def test_closed_threads_reject_replies(isolated: TestClient) -> None:
     as_user("admin")
     isolated.patch(f"/api/v1/admin/feedback/{created['id']}", json={"status": "closed"})
     as_user("alice")
-    assert isolated.post(f"/api/v1/feedback/{created['id']}/messages", json={"message": "hello again"}).status_code == 409
+    assert (
+        isolated.post(
+            f"/api/v1/feedback/{created['id']}/messages", json={"message": "hello again"}
+        ).status_code
+        == 409
+    )
 
 
 def test_me_reports_admin_flag(isolated: TestClient) -> None:

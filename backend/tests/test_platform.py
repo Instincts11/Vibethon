@@ -1,11 +1,36 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
-from app.services.anomalies import _mad
+from collections.abc import Iterator
 from decimal import Decimal
 
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.database.session import Base, get_db
+from app.main import app
+from app.services.anomalies import _mad
+from app.services.seed import seed_demo
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def isolated_demo_db() -> Iterator[None]:
+    """Each run gets its own seeded in-memory database, never a local file."""
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    make_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    with make_session() as db:
+        seed_demo(db)
+
+    def override() -> Iterator[Session]:
+        with make_session() as db:
+            yield db
+
+    app.dependency_overrides[get_db] = override
+    yield
+    app.dependency_overrides.pop(get_db, None)
 
 
 def test_health_and_ready() -> None:

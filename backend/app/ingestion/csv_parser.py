@@ -5,7 +5,6 @@ from decimal import Decimal, InvalidOperation
 
 from app.core.money import ZERO, money
 
-
 DATE_KEYS = {"date", "txn date", "transaction date", "value date", "posted"}
 DESC_KEYS = {"description", "narration", "particulars", "remarks", "details"}
 DEBIT_KEYS = {"debit", "withdrawal", "withdrawals", "amount debit", "dr"}
@@ -122,7 +121,9 @@ def parse_twin_pack_csv(raw: str, dialect: csv.Dialect | None = None) -> dict:
 def _find_header(rows: list[list[str]]) -> tuple[int, list[str]]:
     for index, row in enumerate(rows[:30]):
         joined = " ".join(cell.lower() for cell in row)
-        if any(key in joined for key in DATE_KEYS) and any(key in joined for key in DESC_KEYS | AMOUNT_KEYS | DEBIT_KEYS):
+        if any(key in joined for key in DATE_KEYS) and any(
+            key in joined for key in DESC_KEYS | AMOUNT_KEYS | DEBIT_KEYS
+        ):
             return index, [cell.strip() for cell in row]
     if not rows:
         return 0, []

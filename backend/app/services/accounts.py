@@ -33,7 +33,9 @@ def register_account(db: Session, full_name: str, email: str, password: str) -> 
     normalized = email.strip().lower()
     existing = db.scalar(select(User).where(User.email == normalized))
     if existing:
-        raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
+        raise HTTPException(
+            status_code=409, detail="An account with this email already exists. Sign in instead."
+        )
 
     resolved_name = DEMO_FULL_NAME if normalized == DEMO_EMAIL else full_name.strip()
     user = User(

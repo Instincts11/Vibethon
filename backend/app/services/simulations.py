@@ -108,7 +108,9 @@ def run_scenario(
             projection[1]["income"] = dec(income)
             projection[1]["balance"] = dec(Decimal(projection[0]["balance"]) + income - expenses)
             for index in range(2, len(projection)):
-                projection[index]["balance"] = dec(Decimal(projection[index - 1]["balance"]) + income - expenses)
+                projection[index]["balance"] = dec(
+                    Decimal(projection[index - 1]["balance"]) + income - expenses
+                )
     elif kind == ScenarioType.job_loss:
         assumptions.append("Income stops for three months. Essential spending continues.")
         income_gap_months = 3
@@ -118,7 +120,9 @@ def run_scenario(
         for index in range(6):
             month_income = ZERO if index < 3 else income
             balance = balance + month_income - expenses
-            projection.append(_point(as_of + relativedelta(months=index + 1), month_income, expenses, balance))
+            projection.append(
+                _point(as_of + relativedelta(months=index + 1), month_income, expenses, balance)
+            )
     elif kind == ScenarioType.emergency_expense:
         extra_expense = money(expense_amount or "50000")
         assumptions.append(f"A one-time emergency expense of ₹{extra_expense} occurs immediately.")
@@ -138,7 +142,11 @@ def run_scenario(
         projection = _project_balance(liquid, income, expenses + extra_expense, months=6, as_of=as_of_date)
         expenses = expenses + extra_expense
     elif kind in (ScenarioType.salary_increase, ScenarioType.income_reduction):
-        pct = Decimal(str(change_pct if change_pct is not None else (10 if kind == ScenarioType.salary_increase else 20)))
+        pct = Decimal(
+            str(
+                change_pct if change_pct is not None else (10 if kind == ScenarioType.salary_increase else 20)
+            )
+        )
         sign = Decimal("1") if kind == ScenarioType.salary_increase else Decimal("-1")
         monthly_income = money(income * (Decimal("1") + sign * pct / Decimal("100")))
         verb = "rises" if sign > 0 else "falls"
@@ -213,7 +221,12 @@ def run_scenario(
 
 def list_scenarios(db: Session, user: User, page: int = 1, page_size: int = 20) -> dict:
     """Saved scenario runs, newest first, one page at a time."""
-    total = db.scalar(select(func.count()).select_from(FinancialScenario).where(FinancialScenario.user_id == user.id)) or 0
+    total = (
+        db.scalar(
+            select(func.count()).select_from(FinancialScenario).where(FinancialScenario.user_id == user.id)
+        )
+        or 0
+    )
     pages = max(1, -(-total // page_size))
     page = min(max(1, page), pages)
     rows = db.scalars(
@@ -237,7 +250,13 @@ def list_scenarios(db: Session, user: User, page: int = 1, page_size: int = 20) 
         )
     return {
         "items": items,
-        "pagination": {"page": page, "page_size": page_size, "total": total, "pages": pages, "has_next": page < pages},
+        "pagination": {
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "pages": pages,
+            "has_next": page < pages,
+        },
     }
 
 
@@ -266,7 +285,13 @@ def compare_scenarios(db: Session, user: User, scenarios: list[dict]) -> dict:
         for item in scenarios[:4]
     ]
     months = [point["month"] for point in base["projection"]]
-    series = [{"key": "baseline", "label": "Baseline", "balances": [point["balance"] for point in base["projection"]]}]
+    series = [
+        {
+            "key": "baseline",
+            "label": "Baseline",
+            "balances": [point["balance"] for point in base["projection"]],
+        }
+    ]
     for index, result in enumerate(results):
         series.append(
             {

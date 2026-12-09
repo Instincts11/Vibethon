@@ -36,7 +36,9 @@ def _query_finished(conn, cursor, statement, parameters, context, executemany): 
     started = conn.info.get("query_start", [])
     if started:
         verb = (statement.split(None, 1)[0] if statement else "other").lower()
-        metrics.observe("fintwin_db_query_duration_seconds", time.perf_counter() - started.pop(), {"statement": verb})
+        metrics.observe(
+            "fintwin_db_query_duration_seconds", time.perf_counter() - started.pop(), {"statement": verb}
+        )
 
 
 @asynccontextmanager
@@ -109,14 +111,23 @@ async def stale_data_handler(request: Request, exc: StaleDataError):
 async def audit_immutable_handler(request: Request, exc: AuditImmutableError):
     return JSONResponse(
         status_code=409,
-        content={"error": {"code": "audit_immutable", "message": "Audit records cannot be changed.", "request_id": getattr(request.state, "request_id", None)}},
+        content={
+            "error": {
+                "code": "audit_immutable",
+                "message": "Audit records cannot be changed.",
+                "request_id": getattr(request.state, "request_id", None),
+            }
+        },
     )
 
 
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     # Never leak stack traces, SQL or values to clients; the request id links to the log line.
-    logger.exception("unhandled_error", extra={"request_id": getattr(request.state, "request_id", None), "path": request.url.path})
+    logger.exception(
+        "unhandled_error",
+        extra={"request_id": getattr(request.state, "request_id", None), "path": request.url.path},
+    )
     return JSONResponse(
         status_code=500,
         content={
@@ -167,7 +178,9 @@ def prometheus_metrics(authorization: str | None = Header(default=None)):
     """Prometheus text format. Set METRICS_TOKEN to require `Authorization: Bearer <token>`."""
     token = settings.metrics_token
     if token and authorization != f"Bearer {token}":
-        return JSONResponse(status_code=401, content={"error": {"code": "unauthorized", "message": "Metrics token required."}})
+        return JSONResponse(
+            status_code=401, content={"error": {"code": "unauthorized", "message": "Metrics token required."}}
+        )
     return PlainTextResponse(metrics.render_prometheus(), media_type="text/plain; version=0.0.4")
 
 
@@ -178,7 +191,11 @@ def ready():
     db = SessionLocal()
     try:
         db.execute(text("SELECT 1"))
-        return {"status": "ready", "database": "ok", "job_worker": "alive" if jobs_service.worker.alive() else "stopped"}
+        return {
+            "status": "ready",
+            "database": "ok",
+            "job_worker": "alive" if jobs_service.worker.alive() else "stopped",
+        }
     except Exception:  # noqa: BLE001 — readiness must not leak internals
         return JSONResponse(status_code=503, content={"status": "not_ready", "database": "error"})
     finally:

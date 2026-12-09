@@ -10,9 +10,11 @@ from __future__ import annotations
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-_SENSITIVE_KEY = re.compile(r"(password|passwd|secret|token|authorization|api[_-]?key|cookie|otp|pin|cvv|card)", re.I)
+_SENSITIVE_KEY = re.compile(
+    r"(password|passwd|secret|token|authorization|api[_-]?key|cookie|otp|pin|cvv|card)", re.I
+)
 _RESERVED = set(vars(logging.makeLogRecord({})).keys()) | {"message", "asctime"}
 
 
@@ -29,7 +31,7 @@ def redact(value: object, key: str = "") -> object:
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
-            "ts": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
+            "ts": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
             "level": record.levelname.lower(),
             "logger": record.name,
             "message": record.getMessage(),

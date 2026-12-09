@@ -1,15 +1,15 @@
 import json
 import math
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.models.intelligence import Conversation, ConversationMessage
-from app.models.user import User
 from app.core.periods import resolve_period
 from app.models.enums import TransactionType
+from app.models.intelligence import Conversation, ConversationMessage
+from app.models.user import User
 from app.services.finance import (
     _category_breakdown,
     _previous_window,
@@ -22,7 +22,6 @@ from app.services.finance import (
 )
 from app.services.serialize import json_safe
 from app.services.simulations import run_scenario
-
 
 _INJECTION_MARKERS = (
     "ignore previous",
@@ -54,44 +53,203 @@ _INJECTION_MARKERS = (
 # only when the question is about the user (my, I, we, last month...) or continues
 # a conversation that is already about their money.
 _STRONG_SCOPE_TERMS = (
-    "spend", "spent", "expense", "income", "salary", "salaries", "budget", "net worth",
-    "asset", "liabilit", " emi", "debt", "transaction", "subscription", "recurring",
-    "merchant", "breakup", "break-up", "breakdown", "break down", "swiggy", "zomato",
-    "runway", "forecast", "health score", "financial health", "fintwin", "anomal",
-    "mutual fund", " sip ", " sips", " epf", " ppf", "job loss", "lose my job",
-    "laid off", " upi", "ledger", "inflow", "outflow", "overspen", "₹", "rupee",
-    "cash flow", "cashflow", "savings", "saved", "finances", "financial",
+    "spend",
+    "spent",
+    "expense",
+    "income",
+    "salary",
+    "salaries",
+    "budget",
+    "net worth",
+    "asset",
+    "liabilit",
+    " emi",
+    "debt",
+    "transaction",
+    "subscription",
+    "recurring",
+    "merchant",
+    "breakup",
+    "break-up",
+    "breakdown",
+    "break down",
+    "swiggy",
+    "zomato",
+    "runway",
+    "forecast",
+    "health score",
+    "financial health",
+    "fintwin",
+    "anomal",
+    "mutual fund",
+    " sip ",
+    " sips",
+    " epf",
+    " ppf",
+    "job loss",
+    "lose my job",
+    "laid off",
+    " upi",
+    "ledger",
+    "inflow",
+    "outflow",
+    "overspen",
+    "₹",
+    "rupee",
+    "cash flow",
+    "cashflow",
+    "savings",
+    "saved",
+    "finances",
+    "financial",
 )
 _WEAK_SCOPE_TERMS = (
-    "save", "saving", "earn", "money", "cash", "balance", "worth", "cost", "loan",
-    "credit", "bank", "account", "payment", "paid", "pay ", "bill", "category",
-    "categories", "food", "dining", "grocer", "rent", "transport", "fuel", "shopping",
-    "amazon", "flipkart", "netflix", "spotify", "uber", "finance", "score", "health",
-    "unusual", "fraud", "suspicious", "risk", "invest", "gold", "insurance", "tax",
-    "goal", "report", "delay", "what happens if", "what if", "afford", "lakh", "crore",
-    "household", "statement", "profit", "loss", "surplus", "deficit", "buy", "bought",
-    "purchase", "charge", "fee",
+    "save",
+    "saving",
+    "earn",
+    "money",
+    "cash",
+    "balance",
+    "worth",
+    "cost",
+    "loan",
+    "credit",
+    "bank",
+    "account",
+    "payment",
+    "paid",
+    "pay ",
+    "bill",
+    "category",
+    "categories",
+    "food",
+    "dining",
+    "grocer",
+    "rent",
+    "transport",
+    "fuel",
+    "shopping",
+    "amazon",
+    "flipkart",
+    "netflix",
+    "spotify",
+    "uber",
+    "finance",
+    "score",
+    "health",
+    "unusual",
+    "fraud",
+    "suspicious",
+    "risk",
+    "invest",
+    "gold",
+    "insurance",
+    "tax",
+    "goal",
+    "report",
+    "delay",
+    "what happens if",
+    "what if",
+    "afford",
+    "lakh",
+    "crore",
+    "household",
+    "statement",
+    "profit",
+    "loss",
+    "surplus",
+    "deficit",
+    "buy",
+    "bought",
+    "purchase",
+    "charge",
+    "fee",
 )
 # Self-references and periods: "my score", "did I pay", "food last month".
 _ABOUT_USER = (
-    " my ", " mine ", " our ", " ours ", " did i ", " have i ", " do i ", " am i ",
-    " will i ", " can i afford", " i have ", " i've ", " i paid", " i spent", " i spend",
-    " i saved", " i save", " i earn", " i bought", " i owe", " cost me", " costing me",
-    " we spent", " we spend", " we saved", " we paid", " can we afford", " do we ",
-    " did we ", " have we ", " are we ", " will we ", " we have", " we owe", " we earn",
-    " we bought", " due ", " due?", "last month", "this month",
-    "last week", "this week", "this year", "last year", " days ", " months ", "quarter",
-    "lately", "so far",
+    " my ",
+    " mine ",
+    " our ",
+    " ours ",
+    " did i ",
+    " have i ",
+    " do i ",
+    " am i ",
+    " will i ",
+    " can i afford",
+    " i have ",
+    " i've ",
+    " i paid",
+    " i spent",
+    " i spend",
+    " i saved",
+    " i save",
+    " i earn",
+    " i bought",
+    " i owe",
+    " cost me",
+    " costing me",
+    " we spent",
+    " we spend",
+    " we saved",
+    " we paid",
+    " can we afford",
+    " do we ",
+    " did we ",
+    " have we ",
+    " are we ",
+    " will we ",
+    " we have",
+    " we owe",
+    " we earn",
+    " we bought",
+    " due ",
+    " due?",
+    "last month",
+    "this month",
+    "last week",
+    "this week",
+    "this year",
+    "last year",
+    " days ",
+    " months ",
+    "quarter",
+    "lately",
+    "so far",
 )
 # Ledger nouns that are about the user's books when asked as an amount or a change:
 # "How much on food?", "Which category increased the most?".
 _LEDGER_NOUNS = (
-    "category", "categories", "bill", "rent", "food", "dining", "grocer", "transport",
-    "fuel", "shopping", "payment", "cash", "balance", "saving",
+    "category",
+    "categories",
+    "bill",
+    "rent",
+    "food",
+    "dining",
+    "grocer",
+    "transport",
+    "fuel",
+    "shopping",
+    "payment",
+    "cash",
+    "balance",
+    "saving",
 )
 _AMOUNT_OR_CHANGE = (
-    "how much", "how many", "increase", "went up", "rose", "rise", "higher", "drop",
-    "fell", "decrease", "trend", "biggest", "most", "top ",
+    "how much",
+    "how many",
+    "increase",
+    "went up",
+    "rose",
+    "rise",
+    "higher",
+    "drop",
+    "fell",
+    "decrease",
+    "trend",
+    "biggest",
+    "most",
+    "top ",
 )
 OUT_OF_SCOPE_ANSWER = (
     "I can only answer questions about your FinTwin finances: spending, savings, income, "
@@ -101,12 +259,21 @@ OUT_OF_SCOPE_ANSWER = (
 
 def _scope_text(question: str) -> str:
     text = " ".join(question.lower().replace("’", "'").split())
-    for mark in ",.!?;:\"()":
+    for mark in ',.!?;:"()':
         text = text.replace(mark, f" {mark} " if mark == "?" else " ")
     return f" {' '.join(text.split())} "
 
 
-_FOLLOW_UP_OPENERS = (" and ", " what about ", " how about ", " also ", " then ", " same for ", " now ", " what of ")
+_FOLLOW_UP_OPENERS = (
+    " and ",
+    " what about ",
+    " how about ",
+    " also ",
+    " then ",
+    " same for ",
+    " now ",
+    " what of ",
+)
 
 
 def _is_elliptical(text: str) -> bool:
@@ -141,19 +308,72 @@ def is_in_scope(question: str, *, follow_up: bool = False) -> bool:
 # rather than the out-of-scope refusal: greetings and closings.
 _THANKS_WORDS = ("thank", "thanks", "thx", "appreciate", "cheers", "dhanyavad", "shukriya")
 _BYE_PHRASES = (
-    "bye", "goodbye", "good bye", "see you", "see ya", "take care", "good night", "goodnight",
-    "have a nice day", "have a good day", "have a great day", "that's all", "thats all",
-    "that is all", "that's it", "thats it", "that will be all", "that'll be all", "i'm done",
-    "im done", "i am done", "nothing else", "no more questions", "nothing more", "talk later",
-    "catch you later", "signing off", "i'm all set", "im all set", "all set",
+    "bye",
+    "goodbye",
+    "good bye",
+    "see you",
+    "see ya",
+    "take care",
+    "good night",
+    "goodnight",
+    "have a nice day",
+    "have a good day",
+    "have a great day",
+    "that's all",
+    "thats all",
+    "that is all",
+    "that's it",
+    "thats it",
+    "that will be all",
+    "that'll be all",
+    "i'm done",
+    "im done",
+    "i am done",
+    "nothing else",
+    "no more questions",
+    "nothing more",
+    "talk later",
+    "catch you later",
+    "signing off",
+    "i'm all set",
+    "im all set",
+    "all set",
 )
 _ASKING_WORDS = (
-    "what", "how", "why", "which", "when", "where", "show", "tell me", "give me", "compare",
-    "can you", "could you", "would you", "explain", "now", "but", "also", "and my",
+    "what",
+    "how",
+    "why",
+    "which",
+    "when",
+    "where",
+    "show",
+    "tell me",
+    "give me",
+    "compare",
+    "can you",
+    "could you",
+    "would you",
+    "explain",
+    "now",
+    "but",
+    "also",
+    "and my",
 )
 _GREETING_TURNS = {
-    "hi", "hello", "hey", "hii", "hey there", "hi there", "hello there", "good morning",
-    "good afternoon", "good evening", "namaste", "hey fintwin", "hi fintwin", "hello fintwin",
+    "hi",
+    "hello",
+    "hey",
+    "hii",
+    "hey there",
+    "hi there",
+    "hello there",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "namaste",
+    "hey fintwin",
+    "hi fintwin",
+    "hello fintwin",
 }
 THANKS_ANSWER = (
     "You're very welcome! It was a pleasure helping you with your money today. "
@@ -205,7 +425,7 @@ def chat(db: Session, user: User, question: str, conversation_id: str | None = N
             "data_limitations": [],
             "suggested_followups": ["What is my net worth?", "Show food spending", "Any anomalies?"],
             "question": safe_question,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "conversation_id": conversation_id,
             "ai": {"mode": "blocked", "provider": None, "reason": "prompt-injection pattern detected"},
         }
@@ -221,9 +441,15 @@ def chat(db: Session, user: User, question: str, conversation_id: str | None = N
             "evidence": [],
             "assumptions": [],
             "data_limitations": [],
-            "suggested_followups": [] if intent != "greeting" else ["What is my net worth?", "How much did I spend on food last month?", "What's my health score?"],
+            "suggested_followups": []
+            if intent != "greeting"
+            else [
+                "What is my net worth?",
+                "How much did I spend on food last month?",
+                "What's my health score?",
+            ],
             "question": safe_question,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "conversation_id": conversation_id,
             "ai": {"mode": "smalltalk", "provider": None, "reason": f"{intent}: answered without your data"},
         }
@@ -237,11 +463,19 @@ def chat(db: Session, user: User, question: str, conversation_id: str | None = N
             "evidence": [],
             "assumptions": [],
             "data_limitations": [],
-            "suggested_followups": ["How much did I spend on food last month?", "What is my net worth?", "What's my health score?"],
+            "suggested_followups": [
+                "How much did I spend on food last month?",
+                "What is my net worth?",
+                "What's my health score?",
+            ],
             "question": safe_question,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "conversation_id": conversation_id,
-            "ai": {"mode": "out_of_scope", "provider": None, "reason": "question is not about the user's finances"},
+            "ai": {
+                "mode": "out_of_scope",
+                "provider": None,
+                "reason": "question is not about the user's finances",
+            },
         }
     conversation = _conversation(db, user, conversation_id)
     db.add(ConversationMessage(conversation_id=conversation.id, role="user", content=safe_question))
@@ -289,7 +523,8 @@ def detect_intent(question: str) -> tuple[str, str]:
         period = "this_fy"
 
     salary_shock = any(w in text for w in ("lose my job", "lost my job", "laid off", "job loss")) or (
-        any(w in text for w in ("what if", "what happens if")) and any(w in text for w in ("salary", "income", "job", "paycheck"))
+        any(w in text for w in ("what if", "what happens if"))
+        and any(w in text for w in ("salary", "income", "job", "paycheck"))
     )
     if "delay" in text or salary_shock or "what happens if" in text:
         return "scenario_simulation", period
@@ -303,7 +538,9 @@ def detect_intent(question: str) -> tuple[str, str]:
         w in text for w in ("why", "expense", "spend", "spent", "cost", "category")
     ):
         return "expense_change", period
-    if any(w in text for w in ("breakup", "break-up", "breakdown", "break down", "by category", "category split")):
+    if any(
+        w in text for w in ("breakup", "break-up", "breakdown", "break down", "by category", "category split")
+    ):
         return "category_breakdown", period
     if "report" in text or "summary" in text or "summarise" in text or "summarize" in text:
         return "report_generation", period
@@ -316,8 +553,10 @@ def detect_intent(question: str) -> tuple[str, str]:
     if "runway" in text or ("balance" in text and "30" in text) or "last me" in text or "afford" in text:
         return "forecast", period
     spend_verb = any(w in text for w in ("spend", "spent", "pay ", "paid", "cost me", "buy", "bought"))
-    if spend_verb and any(brand in f"{text} " for brand in _BRANDS) and not any(
-        w in text for w in ("subscription", "recurring")
+    if (
+        spend_verb
+        and any(brand in f"{text} " for brand in _BRANDS)
+        and not any(w in text for w in ("subscription", "recurring"))
     ):
         return "merchant_analysis", period
     if any(w in text for w in ("recurring", "subscription", "netflix", "spotify", " emi")):
@@ -328,11 +567,29 @@ def detect_intent(question: str) -> tuple[str, str]:
         return "recurring_payments", period
     if "goal" in text:
         return "goal_progress", period
-    if any(w in text for w in ("save", "saving", "cash flow", "cashflow", "income versus", "income", "earn", "salary")):
+    if any(
+        w in text
+        for w in ("save", "saving", "cash flow", "cashflow", "income versus", "income", "earn", "salary")
+    ):
         return "cash_flow", period
     if _focus_category(text) or "category" in text or "spend" in text or "spent" in text or "expense" in text:
         return "spending_analysis", period
-    if any(w in text for w in ("net worth", "worth", "balance", "asset", "liabilit", "debt", "loan", "money do i", "cash do i", "how much money", "how much cash")):
+    if any(
+        w in text
+        for w in (
+            "net worth",
+            "worth",
+            "balance",
+            "asset",
+            "liabilit",
+            "debt",
+            "loan",
+            "money do i",
+            "cash do i",
+            "how much money",
+            "how much cash",
+        )
+    ):
         return "net_worth", period
     # Anything else that passed the scope guard is a question about overall
     # financial health: answer it from the calculated health score.
@@ -344,7 +601,10 @@ def detect_intent(question: str) -> tuple[str, str]:
 _CATEGORY_WORDS = (
     ("food", ("food", "dining", "swiggy", "zomato", "restaurant", "eating out", "takeaway")),
     ("grocer", ("grocer", "bigbasket", "big basket", "blinkit", "zepto", "vegetable")),
-    ("transport", ("transport", "uber", "ola", "cab", "taxi", "fuel", "petrol", "travel", "commute", "metro")),
+    (
+        "transport",
+        ("transport", "uber", "ola", "cab", "taxi", "fuel", "petrol", "travel", "commute", "metro"),
+    ),
     ("shopping", ("shopping", "clothes", "myntra")),
     ("utilit", ("utilit", "electricity", "water bill", "internet", "broadband", "phone bill", "mobile bill")),
     ("rent", ("rent", "housing")),
@@ -369,7 +629,10 @@ def execute_tool(db: Session, user: User, intent: str, period: str, question: st
     if intent == "merchant_analysis":
         return spending_by_merchant(db, user, period)
     if intent == "expense_change":
-        return {"overview": compute_overview(db, user, period), "changes": _category_changes(db, user, period)}
+        return {
+            "overview": compute_overview(db, user, period),
+            "changes": _category_changes(db, user, period),
+        }
     if intent == "category_breakdown":
         return {"categories": spending_by_category(db, user, period)}
     if intent == "trend_comparison":
@@ -389,14 +652,32 @@ def execute_tool(db: Session, user: User, intent: str, period: str, question: st
         delay = 60 if "two month" in text or "2 month" in text else 30
         return run_scenario(db, user, "salary_delay", delay_days=delay)
     if intent in {
-        "forecast", "anomaly_investigation", "recurring_payments", "financial_health",
-        "report_generation", "net_worth", "goal_progress",
+        "forecast",
+        "anomaly_investigation",
+        "recurring_payments",
+        "financial_health",
+        "report_generation",
+        "net_worth",
+        "goal_progress",
     }:
         return compute_overview(db, user, period)
     return compute_overview(db, user, period)
 
 
-_ESSENTIAL_HINTS = ("health", "medical", "utilit", "rent", "housing", "grocer", "insurance", "education", "emi", "loan", "transport", "fuel")
+_ESSENTIAL_HINTS = (
+    "health",
+    "medical",
+    "utilit",
+    "rent",
+    "housing",
+    "grocer",
+    "insurance",
+    "education",
+    "emi",
+    "loan",
+    "transport",
+    "fuel",
+)
 
 
 def _rupees(value: object) -> str:
@@ -409,7 +690,20 @@ def _during(label: str) -> str:
     return text if text.startswith(("last ", "this ", "past ")) else f"in {text}"
 
 
-_BRANDS = ("amazon", "flipkart", "swiggy", "zomato", "netflix", "spotify", "uber", "ola ", "bigbasket", "myntra", "zepto", "blinkit")
+_BRANDS = (
+    "amazon",
+    "flipkart",
+    "swiggy",
+    "zomato",
+    "netflix",
+    "spotify",
+    "uber",
+    "ola ",
+    "bigbasket",
+    "myntra",
+    "zepto",
+    "blinkit",
+)
 
 
 def _named_merchant(question: str, merchants: list[dict]) -> tuple[str | None, dict | None]:
@@ -417,7 +711,11 @@ def _named_merchant(question: str, merchants: list[dict]) -> tuple[str | None, d
     text = f" {question.lower()} "
     for item in merchants:
         first = re.split(r"[^a-z0-9]+", item["name"].lower())[0]
-        if len(first) >= 4 and f" {first}" in text and first not in ("unknown", "restaurant", "dining", "food"):
+        if (
+            len(first) >= 4
+            and f" {first}" in text
+            and first not in ("unknown", "restaurant", "dining", "food")
+        ):
             return item["name"], item
     brand = next((b.strip() for b in _BRANDS if b in text), None)
     return (brand.title(), None) if brand else (None, None)
@@ -434,7 +732,9 @@ def _category_changes(db: Session, user: User, period: str) -> list[dict]:
     prev_start, prev_end = _previous_window(start, end)
 
     def by_category(lo, hi) -> dict[str, Decimal]:
-        txns = [t for t in db.scalars(_txns(db, user.id, lo, hi)) if t.transaction_type == TransactionType.debit]
+        txns = [
+            t for t in db.scalars(_txns(db, user.id, lo, hi)) if t.transaction_type == TransactionType.debit
+        ]
         _, total = period_totals(txns)
         return {item["name"]: Decimal(item["amount"]) for item in _category_breakdown(txns, total)}
 
@@ -466,19 +766,28 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
         focus = result.get("focus_category")
         label = result["categories"]["period"]["label"]
         top = categories[0] if categories else None
-        focused = next((item for item in categories if focus and focus in item["name"].lower()), None) if focus else None
+        focused = (
+            next((item for item in categories if focus and focus in item["name"].lower()), None)
+            if focus
+            else None
+        )
         named, row = _named_merchant(question, merchants)
         if named and row:
             answer = f"You spent {_rupees(row['amount'])} at {row['name']} {_during(label)}."
             if focused:
                 answer += f" That's part of {_rupees(focused['amount'])} on {focused['name']}."
-            metrics = [{"label": row["name"], "value": row["amount"]}, {"label": "Total spend", "value": total}]
+            metrics = [
+                {"label": row["name"], "value": row["amount"]},
+                {"label": "Total spend", "value": total},
+            ]
             evidence = [{"label": m["name"], "value": m["amount"]} for m in merchants[:4]]
         elif named:
             answer = f"There was no {named} spending recorded {_during(label)}."
             metrics = [{"label": "Total spend", "value": total}]
         elif focus and not focused:
-            answer = f"There was no {focus} spending recorded {_during(label)}. Total spend was {_rupees(total)}."
+            answer = (
+                f"There was no {focus} spending recorded {_during(label)}. Total spend was {_rupees(total)}."
+            )
             metrics = [{"label": "Total spend", "value": total}]
         elif focused:
             top_merchant = merchants[0]["name"] if merchants else None
@@ -496,7 +805,9 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 "title": f"Top {focused['name']} merchants",
                 "data": merchants[:5],
             }
-            evidence = [{"label": merchant["name"], "value": merchant["amount"]} for merchant in merchants[:4]]
+            evidence = [
+                {"label": merchant["name"], "value": merchant["amount"]} for merchant in merchants[:4]
+            ]
             if top_merchant:
                 share = merchants[0].get("share")
                 share_text = f" ({float(share):.0f}% of this category)" if share is not None else ""
@@ -521,7 +832,9 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 {"label": "Total spend", "value": total},
             ]
             insights = [
-                f"Top merchant overall is {merchants[0]['name']}." if merchants else "No merchant split available.",
+                f"Top merchant overall is {merchants[0]['name']}."
+                if merchants
+                else "No merchant split available.",
             ]
         else:
             answer = f"Total spending in {result['categories']['period']['label'].lower()} was ₹{float(total):,.0f}."
@@ -555,12 +868,11 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
             direction = "up" if pct >= 0 else "down"
             answer = f"Expenses were {_rupees(kpis['expenses'])} in {label}, {direction} {abs(pct):.1f}% vs the previous period."
             if risers:
-                names = " and ".join(
-                    f"{c['name']} (+{_rupees(c['delta'])})" for c in risers[:2]
-                )
+                names = " and ".join(f"{c['name']} (+{_rupees(c['delta'])})" for c in risers[:2])
                 answer += f" The biggest increases came from {names}."
         insights = [
-            f"{c['name']}: {_rupees(c['previous'])} → {_rupees(c['current'])} (+{_rupees(c['delta'])})" for c in risers
+            f"{c['name']}: {_rupees(c['previous'])} → {_rupees(c['current'])} (+{_rupees(c['delta'])})"
+            for c in risers
         ] + [f"{c['name']} fell by {_rupees(-c['delta'])}." for c in fallers]
         metrics = [
             {"label": "Expenses", "value": kpis["expenses"]},
@@ -578,7 +890,9 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
         label = categories["period"]["label"].lower()
         if items:
             answer = f"You spent {_rupees(categories['total'])} across {len(items)} {'category' if len(items) == 1 else 'categories'} in {label}. Here's the breakup:"
-            insights = [f"{item['name']} — {_rupees(item['amount'])} ({item['share']}%)" for item in items[:6]]
+            insights = [
+                f"{item['name']} — {_rupees(item['amount'])} ({item['share']}%)" for item in items[:6]
+            ]
             if len(items) > 6:
                 rest = sum(Decimal(item["amount"]) for item in items[6:])
                 insights.append(f"Other categories — {_rupees(rest)}")
@@ -598,7 +912,7 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 f"{p['month']}: saved {_rupees(Decimal(p['income']) - Decimal(p['expenses']))} of {_rupees(p['income'])} income"
                 for p in trend
             ]
-            metrics = [{"label": "Avg monthly spend", "value": str(avg.quantize(Decimal('1')))}]
+            metrics = [{"label": "Avg monthly spend", "value": str(avg.quantize(Decimal("1")))}]
         else:
             answer = "There isn't enough history yet to compare the last 3 months."
         visualization = {"type": "bar", "title": "Last 3 months", "data": trend}
@@ -656,10 +970,23 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
         )
         risers = [c for c in result["changes"] if Decimal(c["delta"]) > 0][:2]
         if risers:
-            answer += " Biggest increase: " + " and ".join(f"{c['name']} (+{_rupees(c['delta'])})" for c in risers) + "."
-        insights = [f"{c['name']}: {_rupees(c['previous'])} → {_rupees(c['current'])}" for c in result["changes"][:5]]
-        metrics = [{"label": left["period"]["label"], "value": left["total"]}, {"label": right["period"]["label"], "value": right["total"]}]
-        visualization = {"type": "bar", "title": "Category change", "data": [{"name": c["name"], "delta": c["delta"]} for c in result["changes"][:6]]}
+            answer += (
+                " Biggest increase: "
+                + " and ".join(f"{c['name']} (+{_rupees(c['delta'])})" for c in risers)
+                + "."
+            )
+        insights = [
+            f"{c['name']}: {_rupees(c['previous'])} → {_rupees(c['current'])}" for c in result["changes"][:5]
+        ]
+        metrics = [
+            {"label": left["period"]["label"], "value": left["total"]},
+            {"label": right["period"]["label"], "value": right["total"]},
+        ]
+        visualization = {
+            "type": "bar",
+            "title": "Category change",
+            "data": [{"name": c["name"], "delta": c["delta"]} for c in result["changes"][:6]],
+        }
         result = right
     elif intent == "merchant_analysis":
         items = result["items"]
@@ -692,7 +1019,10 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 )
             if "afford" in question.lower():
                 answer += f" Last period you saved {_rupees(kpis['net_cash_flow'])}; keep any big purchase within that so your runway holds."
-            metrics = [{"label": "Liquid savings", "value": kpis["liquid_savings"]}, {"label": "Runway (months)", "value": runway}]
+            metrics = [
+                {"label": "Liquid savings", "value": kpis["liquid_savings"]},
+                {"label": "Runway (months)", "value": runway},
+            ]
         elif intent == "anomaly_investigation":
             alerts = result.get("anomalies", [])
             open_alerts = [a for a in alerts if a.get("status") == "open"]
@@ -702,7 +1032,9 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                     f"You have {len(open_alerts)} unusual {'transaction' if len(open_alerts) == 1 else 'transactions'} to review. "
                     f"The latest is {first['title']}: {_rupees(first['actual_amount'])} against a usual {_rupees(first['baseline_amount'])}."
                 )
-                insights = [f"{a['title']} — {_rupees(a['actual_amount'])} ({a['severity']})" for a in open_alerts[:5]]
+                insights = [
+                    f"{a['title']} — {_rupees(a['actual_amount'])} ({a['severity']})" for a in open_alerts[:5]
+                ]
             else:
                 answer = "There are no open anomalies on your account right now."
             metrics = [{"label": "Open anomalies", "value": len(open_alerts)}]
@@ -710,7 +1042,13 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
             bills = result.get("upcoming_bills", [])
             text = question.lower()
             named_bill = next(
-                (b for b in bills if (first := re.split(r"[^a-z0-9]+", b["name"].lower())[0]) and len(first) >= 4 and first in text),
+                (
+                    b
+                    for b in bills
+                    if (first := re.split(r"[^a-z0-9]+", b["name"].lower())[0])
+                    and len(first) >= 4
+                    and first in text
+                ),
                 None,
             )
             if named_bill:
@@ -731,23 +1069,35 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 answer = f"You have {len(bills)} recurring payments" + (
                     f", about {_rupees(monthly)} a month." if monthly else "."
                 )
-                nxt = min((b for b in bills if b.get("next_date")), key=lambda b: b["next_date"], default=None)
+                nxt = min(
+                    (b for b in bills if b.get("next_date")), key=lambda b: b["next_date"], default=None
+                )
                 if nxt:
-                    answer += f" Next is {nxt['name']} for {_rupees(nxt['expected_amount'])} on {nxt['next_date']}."
-                insights = [f"{b['name']} — {_rupees(b['expected_amount'])} {b['frequency']}" for b in bills[:6]]
+                    answer += (
+                        f" Next is {nxt['name']} for {_rupees(nxt['expected_amount'])} on {nxt['next_date']}."
+                    )
+                insights = [
+                    f"{b['name']} — {_rupees(b['expected_amount'])} {b['frequency']}" for b in bills[:6]
+                ]
             else:
                 answer = "No recurring payments were found in your data."
             metrics = [{"label": "Recurring payments", "value": len(bills)}]
         elif intent == "goal_progress":
             goals = result.get("goals", [])
             if goals:
-                answer = "Your goals: " + "; ".join(
-                    f"{g['name']} is {g['progress']:.0f}% done ({_rupees(g['current_amount'])} of {_rupees(g['target_amount'])})"
-                    for g in goals[:3]
-                ) + "."
+                answer = (
+                    "Your goals: "
+                    + "; ".join(
+                        f"{g['name']} is {g['progress']:.0f}% done ({_rupees(g['current_amount'])} of {_rupees(g['target_amount'])})"
+                        for g in goals[:3]
+                    )
+                    + "."
+                )
                 answer += f" You saved {_rupees(kpis['net_cash_flow'])} last period towards them."
             else:
-                answer = f"You haven't set any goals yet. Last period you saved {_rupees(kpis['net_cash_flow'])}."
+                answer = (
+                    f"You haven't set any goals yet. Last period you saved {_rupees(kpis['net_cash_flow'])}."
+                )
             metrics = [{"label": "Saved", "value": kpis["net_cash_flow"]}]
         elif intent == "net_worth":
             answer = (
@@ -784,7 +1134,10 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
             metrics = [
                 {"label": "Health score", "value": health["score"]},
                 {"label": "Net worth", "value": kpis["net_worth"]},
-                {"label": "Savings rate", "value": f"{kpis['savings_rate']}%" if kpis.get("savings_rate") is not None else "—"},
+                {
+                    "label": "Savings rate",
+                    "value": f"{kpis['savings_rate']}%" if kpis.get("savings_rate") is not None else "—",
+                },
             ]
 
     return json_safe(
@@ -809,7 +1162,7 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
                 "What happens if salary is delayed by 30 days?",
             ],
             "question": question,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
         }
     )
 
@@ -831,14 +1184,16 @@ def generate_report(db: Session, user: User, report_type: str = "monthly") -> di
     payload = {
         "title": "Monthly financial report",
         "report_type": report_type,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "period": overview["period"],
         "kpis": overview["kpis"],
         "health": overview["health"],
         "categories": categories["items"],
         "anomalies": overview["anomalies"],
         "methodology": "Totals are summed from signed transactions with Decimal arithmetic.",
-        "assumptions": ["Last complete month is the default reporting window when the current month is still short."],
+        "assumptions": [
+            "Last complete month is the default reporting window when the current month is still short."
+        ],
         "data_limitations": overview["data_limitations"],
         "provenance": overview["provenance"],
     }

@@ -9,10 +9,10 @@ for name, value in {"LIVEKIT_URL": "wss://t", "LIVEKIT_API_KEY": "k", "LIVEKIT_A
 
 import numpy as np  # noqa: E402
 import pytest  # noqa: E402
+from livekit import rtc  # noqa: E402
 
 from fintwin_voice import local_stt, local_tts  # noqa: E402
 from fintwin_voice.local_stt import WhisperSTT, kept_text, to_whisper_audio  # noqa: E402
-from livekit import rtc  # noqa: E402
 
 HAVE_MODELS = (local_tts.DEFAULT_MODEL_DIR / local_tts.MODEL_FILE).exists() and any(
     local_stt.DEFAULT_MODEL_DIR.glob("models--Systran--faster-whisper-base.en")

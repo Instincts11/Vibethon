@@ -256,7 +256,13 @@ def test_job_loss_runs_the_job_loss_simulation(db: Session, demo: User) -> None:
 
 @pytest.mark.parametrize(
     "closing",
-    ["Thank you", "Thanks a lot!", "Okay thank you so much for your help", "Appreciate it", "That's all I needed, thanks"],
+    [
+        "Thank you",
+        "Thanks a lot!",
+        "Okay thank you so much for your help",
+        "Appreciate it",
+        "That's all I needed, thanks",
+    ],
 )
 def test_a_thank_you_gets_a_warm_goodbye_not_a_refusal(db: Session, demo: User, closing: str) -> None:
     reply = chat(db, demo, closing)
@@ -265,7 +271,9 @@ def test_a_thank_you_gets_a_warm_goodbye_not_a_refusal(db: Session, demo: User, 
     assert reply["ai"]["mode"] == "smalltalk"
 
 
-@pytest.mark.parametrize("closing", ["Bye", "That's all", "I'm done", "No thanks", "Have a nice day", "Good night"])
+@pytest.mark.parametrize(
+    "closing", ["Bye", "That's all", "I'm done", "No thanks", "Have a nice day", "Good night"]
+)
 def test_other_endings_get_a_warm_goodbye(db: Session, demo: User, closing: str) -> None:
     reply = chat(db, demo, closing)
     assert reply["intent"] == "goodbye" and "Come back anytime" in reply["answer"]
@@ -276,7 +284,9 @@ def test_greeting_is_welcomed_not_refused(db: Session, demo: User) -> None:
     assert reply["intent"] == "greeting" and reply["suggested_followups"]
 
 
-@pytest.mark.parametrize("question", ["Thanks, now show my bills", "Thank you, how much did I save last month?"])
+@pytest.mark.parametrize(
+    "question", ["Thanks, now show my bills", "Thank you, how much did I save last month?"]
+)
 def test_thanks_followed_by_a_question_is_answered(db: Session, demo: User, question: str) -> None:
     reply = chat(db, demo, question)
     assert reply["intent"] not in ("thanks", "goodbye", "out_of_scope")

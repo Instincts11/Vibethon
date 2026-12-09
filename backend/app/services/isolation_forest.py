@@ -26,7 +26,7 @@ def _c(n: int) -> float:
 
 
 class _Node:
-    __slots__ = ("feature", "split", "left", "right", "size")
+    __slots__ = ("feature", "left", "right", "size", "split")
 
     def __init__(self, size: int) -> None:
         self.size = size

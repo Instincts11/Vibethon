@@ -41,7 +41,9 @@ def verify_password(password: str, stored: str | None) -> bool:
 VOICE_SCOPE = "voice"
 
 
-def create_access_token(user_id: str, *, ttl_seconds: int = TOKEN_TTL_SECONDS, scope: str | None = None) -> str:
+def create_access_token(
+    user_id: str, *, ttl_seconds: int = TOKEN_TTL_SECONDS, scope: str | None = None
+) -> str:
     header = _b64({"alg": "HS256", "typ": "JWT"})
     claims: dict = {"sub": user_id, "exp": int(time.time()) + ttl_seconds}
     if scope:

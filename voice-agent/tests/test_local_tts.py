@@ -2,12 +2,17 @@
 
 import os
 
-for name, value in {"LIVEKIT_URL": "wss://t", "LIVEKIT_API_KEY": "k", "LIVEKIT_API_SECRET": "s", "GOOGLE_API_KEY": "g"}.items():
+for name, value in {
+    "LIVEKIT_URL": "wss://t",
+    "LIVEKIT_API_KEY": "k",
+    "LIVEKIT_API_SECRET": "s",
+    "GOOGLE_API_KEY": "g",
+}.items():
     os.environ.setdefault(name, value)
 
+import agent  # noqa: E402
 import pytest  # noqa: E402
 
-import agent  # noqa: E402
 from fintwin_voice import local_tts  # noqa: E402
 from fintwin_voice.config import AgentConfig, ConfigError  # noqa: E402
 from fintwin_voice.local_tts import KokoroTTS, clauses, speakable  # noqa: E402

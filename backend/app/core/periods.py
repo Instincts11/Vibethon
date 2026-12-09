@@ -37,10 +37,10 @@ def resolve_period(
     if key in {"last_90", "last_90_days"}:
         return current - timedelta(days=89), current, "Last 90 days"
     if key in {"last_3_months", "last3"}:
-        start = (current.replace(day=1) - relativedelta(months=2))
+        start = current.replace(day=1) - relativedelta(months=2)
         return start, current, "Last 3 months"
     if key in {"last_6_months", "last6"}:
-        start = (current.replace(day=1) - relativedelta(months=5))
+        start = current.replace(day=1) - relativedelta(months=5)
         return start, current, "Last 6 months"
     if key in {"ytd", "year_to_date"}:
         return date(current.year, 1, 1), current, "Year to date"
@@ -49,7 +49,7 @@ def resolve_period(
         start = date(year, financial_year_start_month, 1)
         return start, current, "This financial year"
     if key == "previous_quarter":
-        q = ((current.month - 1) // 3)
+        q = (current.month - 1) // 3
         if q == 0:
             start = date(current.year - 1, 10, 1)
             end = date(current.year - 1, 12, 31)

@@ -60,9 +60,13 @@ def _auth(token: str) -> dict:
 
 def _verify_livekit_jwt(token: str, secret: str) -> dict:
     header, payload, signature = token.split(".")
-    expected = base64.urlsafe_b64encode(
-        hmac.new(secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest()
-    ).rstrip(b"=").decode()
+    expected = (
+        base64.urlsafe_b64encode(
+            hmac.new(secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest()
+        )
+        .rstrip(b"=")
+        .decode()
+    )
     assert hmac.compare_digest(expected, signature), "LiveKit token signature is wrong"
     assert json.loads(base64.urlsafe_b64decode(header + "=" * (-len(header) % 4)))["alg"] == "HS256"
     return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
@@ -121,12 +125,18 @@ def test_session_token_grants_one_private_room_with_the_agent(client: TestClient
     assert agent_claims["sub"] == "u-asha"
     assert agent_claims["scp"] == VOICE_SCOPE
     # Short-lived: the session cap plus a little slack, never the 7-day session TTL.
-    assert agent_claims["exp"] - time.time() <= get_settings().voice_session_max_seconds + voice_service.AGENT_TOKEN_SLACK_SECONDS
+    assert (
+        agent_claims["exp"] - time.time()
+        <= get_settings().voice_session_max_seconds + voice_service.AGENT_TOKEN_SLACK_SECONDS
+    )
 
 
 def test_each_session_gets_a_fresh_room(client: TestClient) -> None:
     token = create_access_token("u-asha")
-    rooms = {client.post("/api/v1/voice/session", json={}, headers=_auth(token)).json()["room_name"] for _ in range(3)}
+    rooms = {
+        client.post("/api/v1/voice/session", json={}, headers=_auth(token)).json()["room_name"]
+        for _ in range(3)
+    }
     assert len(rooms) == 3
 
 
@@ -139,7 +149,11 @@ def test_unknown_voice_falls_back_to_default(client: TestClient) -> None:
 
 def test_voice_scoped_token_can_only_ask_the_copilot(client: TestClient) -> None:
     agent_token = create_access_token("u-asha", ttl_seconds=60, scope=VOICE_SCOPE)
-    asked = client.post("/api/v1/intelligence/chat", json={"question": "How much did I save last month?"}, headers=_auth(agent_token))
+    asked = client.post(
+        "/api/v1/intelligence/chat",
+        json={"question": "How much did I save last month?"},
+        headers=_auth(agent_token),
+    )
     assert asked.status_code == 200, asked.text
     assert asked.json()["answer"]
     # Everything else refuses it, including minting more voice sessions.
@@ -159,10 +173,14 @@ def test_expired_agent_token_is_rejected() -> None:
         decode_access_claims(expired)
 
 
-def test_voice_sessions_have_their_own_rate_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_voice_sessions_have_their_own_rate_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(get_settings(), "rate_limit_voice", 2)
     token = create_access_token("u-asha")
-    codes = [client.post("/api/v1/voice/session", json={}, headers=_auth(token)).status_code for _ in range(3)]
+    codes = [
+        client.post("/api/v1/voice/session", json={}, headers=_auth(token)).status_code for _ in range(3)
+    ]
     assert codes == [200, 200, 429]
 
 
@@ -177,9 +195,14 @@ def test_rate_limit_is_per_account_not_per_ip(client: TestClient, monkeypatch: p
     assert (first.status_code, second.status_code) == (200, 200)
 
 
-def test_forged_token_does_not_get_its_own_bucket(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_forged_token_does_not_get_its_own_bucket(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(get_settings(), "rate_limit_voice", 1)
     forged = create_access_token("u-asha") + "x"
-    codes = [client.post("/api/v1/voice/session", json={}, headers=_auth(forged + str(i))).status_code for i in range(2)]
+    codes = [
+        client.post("/api/v1/voice/session", json={}, headers=_auth(forged + str(i))).status_code
+        for i in range(2)
+    ]
     # Invalid tokens share the caller's IP bucket, so rotating junk tokens can't dodge the limit.
     assert codes[1] == 429

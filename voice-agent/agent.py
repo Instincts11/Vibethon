@@ -22,7 +22,7 @@ from fintwin_voice import native_compat
 #: Native modules replaced by stand-ins (empty on Linux / production).
 REPLACED_NATIVE = native_compat.install()  # before livekit.agents is imported
 
-from livekit import rtc  # noqa: E402
+from livekit import rtc
 from livekit.agents import (
     Agent,
     AgentServer,
@@ -31,21 +31,28 @@ from livekit.agents import (
     JobExecutorType,
     JobProcess,
     cli,
+    room_io,
     stt,
     tokenize,
     tts,
-    room_io,
 )
 from livekit.agents.voice.events import AgentStateChangedEvent, CloseEvent, ErrorEvent, UserStateChangedEvent
 from livekit.plugins import google, silero
 
-from fintwin_voice.config import AgentConfig, ConfigError, load_env_files
 from fintwin_voice import local_stt, local_tts
+from fintwin_voice.config import AgentConfig, ConfigError, load_env_files
+from fintwin_voice.engine import (
+    EngineError,
+    ErrorKind,
+    FinTwinClient,
+    notice_payload,
+    refusal_kind,
+    ui_payload,
+)
 from fintwin_voice.gemini_stt import STT as FastFinalGeminiSTT
+from fintwin_voice.llm_adapter import FinTwinLLM
 from fintwin_voice.local_stt import WhisperSTT
 from fintwin_voice.local_tts import KokoroTTS
-from fintwin_voice.engine import EngineError, ErrorKind, FinTwinClient, notice_payload, refusal_kind, ui_payload
-from fintwin_voice.llm_adapter import FinTwinLLM
 from fintwin_voice.session_meta import MetadataError, SessionMeta, parse_metadata
 from fintwin_voice.speech import Utterance, classify, greeting, reply_for, to_speech
 
@@ -74,7 +81,9 @@ def turn_options() -> dict:
     that native model can't load, VAD silence detection, with a longer pause
     allowance so a breath mid-question doesn't split it into two turns."""
     if "livekit.local_inference" in REPLACED_NATIVE:
-        return {"turn_handling": {"turn_detection": "vad", "endpointing": {"min_delay": 0.9, "max_delay": 3.0}}}
+        return {
+            "turn_handling": {"turn_detection": "vad", "endpointing": {"min_delay": 0.9, "max_delay": 3.0}}
+        }
     return {}
 
 
@@ -114,7 +123,9 @@ def build_tts(voice: str, watch: QuotaWatch | None = None) -> tts.TTS:
     return wrap_tts(
         [
             *(
-                google.beta.GeminiTTS(api_key=CONFIG.google_api_key, model=model, voice_name=voice, instructions=TTS_STYLE)
+                google.beta.GeminiTTS(
+                    api_key=CONFIG.google_api_key, model=model, voice_name=voice, instructions=TTS_STYLE
+                )
                 for model in CONFIG.tts_models
             ),
             local,
@@ -149,7 +160,9 @@ def wrap_tts(engines: list[tts.TTS], watch: QuotaWatch | None = None, *, whole_r
     return tts.StreamAdapter(
         tts=chain,
         sentence_tokenizer=(
-            tokenize.blingfire.SentenceTokenizer(retain_format=True, min_sentence_len=1, min_token_len=WHOLE_REPLY_CHARS)
+            tokenize.blingfire.SentenceTokenizer(
+                retain_format=True, min_sentence_len=1, min_token_len=WHOLE_REPLY_CHARS
+            )
             if whole_reply
             else tokenize.blingfire.SentenceTokenizer(retain_format=True)
         ),
@@ -229,7 +242,7 @@ class VoiceController:
             if exc.ends_session:
                 self.end_after_reply("session_expired")
             return exc.spoken
-        except Exception:  # noqa: BLE001 - never leave the user in silence
+        except Exception:
             logger.exception("engine_unexpected_error")
             spoken = EngineError(ErrorKind.UNAVAILABLE).spoken
             await self.publish(notice_payload("error", question, spoken, ErrorKind.UNAVAILABLE.value))
@@ -273,8 +286,8 @@ class VoiceController:
         if farewell:
             try:
                 await self.session.say(farewell, allow_interruptions=False).wait_for_playout()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception:
+                logger.debug("farewell_not_played", exc_info=True)
         await self.publish({"type": "ended", "reason": reason})
         # Room is deleted on close (RoomOptions.delete_room_on_close), which
         # disconnects the browser with a clear "room deleted" reason.
@@ -293,7 +306,11 @@ class VoiceController:
             if self._away_strikes == 1:
                 self.session.say("Are you still there? Ask me anything, or say goodbye to finish.")
             else:
-                self.spawn(self.end("idle", "I'll close voice chat for now. Tap the microphone whenever you need me."))
+                self.spawn(
+                    self.end(
+                        "idle", "I'll close voice chat for now. Tap the microphone whenever you need me."
+                    )
+                )
 
     def on_error(self, ev: ErrorEvent) -> None:
         recoverable = getattr(ev.error, "recoverable", True)
@@ -317,7 +334,9 @@ class VoiceController:
 
     async def time_limit(self) -> None:
         await asyncio.sleep(self.meta.max_session_seconds)
-        await self.end("time_limit", "We've reached the time limit for this voice session. Start a new one anytime.")
+        await self.end(
+            "time_limit", "We've reached the time limit for this voice session. Start a new one anytime."
+        )
 
 
 class FinTwinVoiceAgent(Agent):
@@ -367,7 +386,13 @@ async def entrypoint(ctx: JobContext) -> None:
         logger.error("bad_dispatch_metadata", extra={"reason": str(exc)})
         await ctx.connect()
         await ctx.room.local_participant.send_text(
-            json.dumps({"type": "error", "code": "bad_session", "message": "This voice session is invalid. Please start again."}),
+            json.dumps(
+                {
+                    "type": "error",
+                    "code": "bad_session",
+                    "message": "This voice session is invalid. Please start again.",
+                }
+            ),
             topic=EVENTS_TOPIC,
         )
         await ctx.delete_room()
@@ -392,7 +417,10 @@ async def entrypoint(ctx: JobContext) -> None:
 
     @session.on("close")
     def _on_close(ev: CloseEvent) -> None:
-        logger.info("session_closed", extra={"reason": str(ev.reason), "error": type(ev.error).__name__ if ev.error else None})
+        logger.info(
+            "session_closed",
+            extra={"reason": str(ev.reason), "error": type(ev.error).__name__ if ev.error else None},
+        )
 
     await session.start(
         agent=FinTwinVoiceAgent(controller),

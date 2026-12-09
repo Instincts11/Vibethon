@@ -32,7 +32,6 @@ from app.models.household import HouseholdGroup, HouseholdMember
 from app.models.intelligence import AnomalyEvent
 from app.models.user import User, UserFinancialPreference
 
-
 DEMO_EMAIL = "amalvr090@gmail.com"
 DEMO_FULL_NAME = "Bhanu Priya"
 
@@ -66,7 +65,9 @@ MERCHANT_DEFS = [
 
 
 def _txn_count(db: Session, user_id: str) -> int:
-    return int(db.scalar(select(func.count()).select_from(Transaction).where(Transaction.user_id == user_id)) or 0)
+    return int(
+        db.scalar(select(func.count()).select_from(Transaction).where(Transaction.user_id == user_id)) or 0
+    )
 
 
 def user_needs_static_twin(db: Session, user: User) -> bool:
@@ -121,14 +122,28 @@ def populate_static_twin(db: Session, user: User, *, commit: bool = True) -> Use
         for merchant in db.scalars(select(Merchant).where(Merchant.user_id == user.id))
     }
     new_merchants = [
-        (Merchant(user_id=user.id, canonical_name=name, brand=brand, default_category_id=categories[category_name].id), aliases)
+        (
+            Merchant(
+                user_id=user.id,
+                canonical_name=name,
+                brand=brand,
+                default_category_id=categories[category_name].id,
+            ),
+            aliases,
+        )
         for name, brand, category_name, aliases in MERCHANT_DEFS
         if name not in merchants
     ]
     if new_merchants:
         db.add_all([merchant for merchant, _ in new_merchants])
         db.flush()  # one batched insert assigns every id
-        db.add_all([MerchantAlias(merchant_id=merchant.id, alias=alias) for merchant, aliases in new_merchants for alias in aliases])
+        db.add_all(
+            [
+                MerchantAlias(merchant_id=merchant.id, alias=alias)
+                for merchant, aliases in new_merchants
+                for alias in aliases
+            ]
+        )
         merchants.update({merchant.canonical_name: merchant for merchant, _ in new_merchants})
 
     savings = FinancialAccount(
@@ -179,28 +194,94 @@ def populate_static_twin(db: Session, user: User, *, commit: bool = True) -> Use
     db.add_all([savings, current, cash, sbi, credit])
     db.flush()
 
-    db.add(IncomeSource(user_id=user.id, name="Monthly salary", monthly_amount=Decimal("125000.00"), provenance=DataProvenance.synthetic))
+    db.add(
+        IncomeSource(
+            user_id=user.id,
+            name="Monthly salary",
+            monthly_amount=Decimal("125000.00"),
+            provenance=DataProvenance.synthetic,
+        )
+    )
     db.add_all(
         [
-            Asset(user_id=user.id, name="Equity mutual funds", asset_type="investments", current_value=Decimal("521350.00"), provenance=DataProvenance.estimated),
-            Asset(user_id=user.id, name="Gold", asset_type="precious_metal", current_value=Decimal("150000.00"), provenance=DataProvenance.estimated),
-            Asset(user_id=user.id, name="EPFO", asset_type="retirement", current_value=Decimal("150000.00"), provenance=DataProvenance.estimated),
-            Liability(user_id=user.id, name="Credit card outstanding", liability_type="credit_card", outstanding_amount=Decimal("18420.00"), provenance=DataProvenance.imported),
-            Liability(user_id=user.id, name="Personal loan", liability_type="loan", outstanding_amount=Decimal("231580.00"), emi_amount=Decimal("12500.00"), provenance=DataProvenance.manual),
+            Asset(
+                user_id=user.id,
+                name="Equity mutual funds",
+                asset_type="investments",
+                current_value=Decimal("521350.00"),
+                provenance=DataProvenance.estimated,
+            ),
+            Asset(
+                user_id=user.id,
+                name="Gold",
+                asset_type="precious_metal",
+                current_value=Decimal("150000.00"),
+                provenance=DataProvenance.estimated,
+            ),
+            Asset(
+                user_id=user.id,
+                name="EPFO",
+                asset_type="retirement",
+                current_value=Decimal("150000.00"),
+                provenance=DataProvenance.estimated,
+            ),
+            Liability(
+                user_id=user.id,
+                name="Credit card outstanding",
+                liability_type="credit_card",
+                outstanding_amount=Decimal("18420.00"),
+                provenance=DataProvenance.imported,
+            ),
+            Liability(
+                user_id=user.id,
+                name="Personal loan",
+                liability_type="loan",
+                outstanding_amount=Decimal("231580.00"),
+                emi_amount=Decimal("12500.00"),
+                provenance=DataProvenance.manual,
+            ),
         ]
     )
 
     budget = Budget(user_id=user.id, name="November essentials", provenance=DataProvenance.manual)
     db.add(budget)
     db.flush()
-    for name, limit in [("Food & Dining", "20000"), ("Groceries", "15000"), ("Transport", "10000"), ("Subscriptions", "6000")]:
-        db.add(BudgetCategory(budget_id=budget.id, category_id=categories[name].id, limit_amount=Decimal(limit)))
+    for name, limit in [
+        ("Food & Dining", "20000"),
+        ("Groceries", "15000"),
+        ("Transport", "10000"),
+        ("Subscriptions", "6000"),
+    ]:
+        db.add(
+            BudgetCategory(budget_id=budget.id, category_id=categories[name].id, limit_amount=Decimal(limit))
+        )
 
     db.add_all(
         [
-            FinancialGoal(user_id=user.id, name="Emergency Fund", current_amount=Decimal("30000"), target_amount=Decimal("60000"), icon="shield", provenance=DataProvenance.manual),
-            FinancialGoal(user_id=user.id, name="Laptop Upgrade", current_amount=Decimal("12000"), target_amount=Decimal("20000"), icon="laptop", provenance=DataProvenance.manual),
-            FinancialGoal(user_id=user.id, name="Goa Trip", current_amount=Decimal("15000"), target_amount=Decimal("50000"), icon="palm", provenance=DataProvenance.manual),
+            FinancialGoal(
+                user_id=user.id,
+                name="Emergency Fund",
+                current_amount=Decimal("30000"),
+                target_amount=Decimal("60000"),
+                icon="shield",
+                provenance=DataProvenance.manual,
+            ),
+            FinancialGoal(
+                user_id=user.id,
+                name="Laptop Upgrade",
+                current_amount=Decimal("12000"),
+                target_amount=Decimal("20000"),
+                icon="laptop",
+                provenance=DataProvenance.manual,
+            ),
+            FinancialGoal(
+                user_id=user.id,
+                name="Goa Trip",
+                current_amount=Decimal("15000"),
+                target_amount=Decimal("50000"),
+                icon="palm",
+                provenance=DataProvenance.manual,
+            ),
         ]
     )
 
@@ -368,7 +449,9 @@ def _add_transactions(
             provenance=DataProvenance.synthetic,
             is_verified=description != "Unknown clinic charge",
             needs_review=description == "Unknown clinic charge",
-            categorization_confidence=Decimal("0.4100") if description == "Unknown clinic charge" else Decimal("0.9800"),
+            categorization_confidence=Decimal("0.4100")
+            if description == "Unknown clinic charge"
+            else Decimal("0.9800"),
         )
         db.add(txn)
 

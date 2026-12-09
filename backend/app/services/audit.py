@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 
 from app.models.platform import AuditEvent
 
-
 SENSITIVE_KEYS = {
     "password",
     "password_hash",

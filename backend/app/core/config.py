@@ -3,7 +3,7 @@ from functools import lru_cache
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEV_SECRET_KEY = "dev-only-change-me"
+DEV_SECRET_KEY = "dev-only-change-me"  # noqa: S105 - placeholder; production refuses to boot with it
 MIN_PRODUCTION_SECRET_LENGTH = 32
 
 
@@ -81,7 +81,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _require_real_secret_in_production(self) -> "Settings":
         """Refuse to boot production with the published dev key: tokens would be forgeable."""
-        if self.is_production and (self.secret_key == DEV_SECRET_KEY or len(self.secret_key) < MIN_PRODUCTION_SECRET_LENGTH):
+        if self.is_production and (
+            self.secret_key == DEV_SECRET_KEY or len(self.secret_key) < MIN_PRODUCTION_SECRET_LENGTH
+        ):
             raise ValueError(
                 f"SECRET_KEY must be set to a random value of at least {MIN_PRODUCTION_SECRET_LENGTH} characters when APP_ENV=production."
             )
@@ -89,7 +91,9 @@ class Settings(BaseSettings):
 
     @property
     def voice_enabled(self) -> bool:
-        return bool(self.livekit_url.strip() and self.livekit_api_key.strip() and self.livekit_api_secret.strip())
+        return bool(
+            self.livekit_url.strip() and self.livekit_api_key.strip() and self.livekit_api_secret.strip()
+        )
 
     @property
     def admin_email_set(self) -> set[str]:

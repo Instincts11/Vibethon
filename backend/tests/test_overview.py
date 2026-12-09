@@ -18,7 +18,10 @@ def test_seeded_overview_uses_decimal_totals() -> None:
     assert overview["provenance"] == "synthetic"
     assert overview["kpis"]["income"] is not None
     assert overview["kpis"]["expenses"] is not None
-    assert "Savings rate is unavailable" not in " ".join(overview["data_limitations"]) or overview["kpis"]["savings_rate"] is None
+    assert (
+        "Savings rate is unavailable" not in " ".join(overview["data_limitations"])
+        or overview["kpis"]["savings_rate"] is None
+    )
     db.close()
 
 
@@ -63,4 +66,6 @@ def test_auto_period_skips_a_month_that_has_barely_started(monkeypatch) -> None:
     assert _month_too_early(date(2026, 12, 1), date(2026, 12, 9), Decimal("0"), one_row * 20)
     assert _month_too_early(date(2026, 12, 1), date(2026, 12, 9), Decimal("5000"), one_row * 3)
     assert not _month_too_early(date(2026, 12, 1), date(2026, 12, 20), Decimal("90000"), one_row * 25)
-    assert not _month_too_early(date(2026, 9, 10), date(2026, 12, 9), Decimal("0"), one_row)  # not a calendar month
+    assert not _month_too_early(
+        date(2026, 9, 10), date(2026, 12, 9), Decimal("0"), one_row
+    )  # not a calendar month

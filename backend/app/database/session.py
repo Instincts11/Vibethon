@@ -21,7 +21,7 @@ def engine_url(raw: str) -> tuple[str, bool]:
     """
     for prefix in ("postgres://", "postgresql://", "postgresql+psycopg://", "postgresql+pg8000://"):
         if raw.startswith(prefix):
-            parts = urlsplit("postgresql+pg8000://" + raw[len(prefix):])
+            parts = urlsplit("postgresql+pg8000://" + raw[len(prefix) :])
             query = dict(parse_qsl(parts.query))
             tls = query.pop("sslmode", "disable") not in {"disable", "allow", "prefer"}
             query.pop("channel_binding", None)
@@ -78,8 +78,14 @@ def ensure_schema() -> None:
         if "financial_accounts" in tables:
             names = {column["name"] for column in inspector.get_columns("financial_accounts")}
             if "version" not in names:
-                connection.execute(text("ALTER TABLE financial_accounts ADD COLUMN version INTEGER NOT NULL DEFAULT 1"))
+                connection.execute(
+                    text("ALTER TABLE financial_accounts ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+                )
         if "transactions" in tables:
             indexes = {index["name"] for index in inspector.get_indexes("transactions")}
             if "ix_txn_user_category" not in indexes:
-                connection.execute(text("CREATE INDEX IF NOT EXISTS ix_txn_user_category ON transactions (user_id, category_id)"))
+                connection.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_txn_user_category ON transactions (user_id, category_id)"
+                    )
+                )

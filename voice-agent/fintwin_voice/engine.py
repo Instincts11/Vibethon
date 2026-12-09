@@ -96,7 +96,9 @@ class FinTwinClient:
         # have been processed and must not be sent twice.
         for attempt in range(2):
             try:
-                response = await self._http.post(self._url, json=body, headers=self._headers, timeout=self._timeout)
+                response = await self._http.post(
+                    self._url, json=body, headers=self._headers, timeout=self._timeout
+                )
                 break
             except httpx.ConnectError as exc:
                 if attempt == 0:
@@ -125,7 +127,11 @@ def _parse(response: httpx.Response) -> dict:
         payload = response.json()
     except ValueError as exc:
         raise EngineError(ErrorKind.UNAVAILABLE, "response was not JSON") from exc
-    if not isinstance(payload, dict) or not isinstance(payload.get("answer"), str) or not payload["answer"].strip():
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get("answer"), str)
+        or not payload["answer"].strip()
+    ):
         raise EngineError(ErrorKind.UNAVAILABLE, "response had no answer")
     return payload
 
@@ -139,7 +145,9 @@ def refusal_kind(answer: Answer) -> str | None:
     intent = answer.payload.get("intent")
     if intent in REFUSAL_INTENTS:
         return REFUSAL_INTENTS[intent]
-    mode = (answer.payload.get("ai") or {}).get("mode") if isinstance(answer.payload.get("ai"), dict) else None
+    mode = (
+        (answer.payload.get("ai") or {}).get("mode") if isinstance(answer.payload.get("ai"), dict) else None
+    )
     if mode in ("out_of_scope", "blocked"):
         return "out_of_scope" if mode == "out_of_scope" else "blocked"
     return None

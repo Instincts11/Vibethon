@@ -9,7 +9,9 @@ API = "http://api.test/api/v1"
 
 
 def _client(handler) -> FinTwinClient:
-    return FinTwinClient(API, "tok.en.sig", timeout=2, http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    return FinTwinClient(
+        API, "tok.en.sig", timeout=2, http=httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    )
 
 
 async def test_ask_sends_question_token_and_conversation() -> None:
@@ -19,7 +21,16 @@ async def test_ask_sends_question_token_and_conversation() -> None:
         seen["url"] = str(request.url)
         seen["auth"] = request.headers["Authorization"]
         seen["body"] = json.loads(request.content)
-        return httpx.Response(200, json={"answer": "You saved ₹8,200.", "conversation_id": "c2", "insights": ["a"] * 9, "ai": {"mode": "deterministic"}, "intent": "cash_flow"})
+        return httpx.Response(
+            200,
+            json={
+                "answer": "You saved ₹8,200.",
+                "conversation_id": "c2",
+                "insights": ["a"] * 9,
+                "ai": {"mode": "deterministic"},
+                "intent": "cash_flow",
+            },
+        )
 
     answer = await _client(handler).ask("  How much did I save?  ", "c1")
     assert seen == {
@@ -108,5 +119,10 @@ def test_refusals_are_recognised_by_intent_or_mode() -> None:
 def test_notice_payload_shape() -> None:
     from fintwin_voice.engine import notice_payload
 
-    assert notice_payload("unclear", "the", "Sorry") == {"type": "notice", "kind": "unclear", "heard": "the", "message": "Sorry"}
+    assert notice_payload("unclear", "the", "Sorry") == {
+        "type": "notice",
+        "kind": "unclear",
+        "heard": "the",
+        "message": "Sorry",
+    }
     assert notice_payload("error", "q", "m", "unavailable")["code"] == "unavailable"

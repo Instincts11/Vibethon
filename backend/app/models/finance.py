@@ -1,8 +1,22 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import ClassVar
 from uuid import uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, Integer, Numeric, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
@@ -26,7 +40,7 @@ class FinancialAccount(Base):
     # read the same balance can't both commit (the loser gets StaleDataError → 409).
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
 
-    __mapper_args__ = {"version_id_col": version}
+    __mapper_args__: ClassVar[dict] = {"version_id_col": version}
 
 
 class TransactionCategory(Base):
@@ -47,7 +61,9 @@ class Merchant(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     canonical_name: Mapped[str] = mapped_column(String(128), index=True)
     brand: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    default_category_id: Mapped[str | None] = mapped_column(ForeignKey("transaction_categories.id"), nullable=True)
+    default_category_id: Mapped[str | None] = mapped_column(
+        ForeignKey("transaction_categories.id"), nullable=True
+    )
 
 
 class MerchantAlias(Base):
@@ -83,7 +99,9 @@ class Transaction(Base):
     currency: Mapped[str] = mapped_column(String(8), default="INR")
     account_balance: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
     transaction_type: Mapped[TransactionType] = mapped_column(Enum(TransactionType))
-    source: Mapped[TransactionSource] = mapped_column(Enum(TransactionSource), default=TransactionSource.manual)
+    source: Mapped[TransactionSource] = mapped_column(
+        Enum(TransactionSource), default=TransactionSource.manual
+    )
     import_batch_id: Mapped[str | None] = mapped_column(ForeignKey("import_batches.id"), nullable=True)
     categorization_confidence: Mapped[Decimal | None] = mapped_column(Numeric(5, 4), nullable=True)
     needs_review: Mapped[bool] = mapped_column(Boolean, default=False)

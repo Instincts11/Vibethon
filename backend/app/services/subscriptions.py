@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import pairwise
 from statistics import median
 
 from sqlalchemy import select
@@ -58,7 +59,7 @@ def detect_recurring(txns: list[Transaction], today: date) -> list[dict]:
         rows.sort(key=lambda txn: txn.txn_date)
         if len(rows) < 3:
             continue
-        gaps = [(b.txn_date - a.txn_date).days for a, b in zip(rows, rows[1:])]
+        gaps = [(b.txn_date - a.txn_date).days for a, b in pairwise(rows)]
         cadence = _cadence(gaps)
         if cadence is None:
             continue
@@ -67,7 +68,7 @@ def detect_recurring(txns: list[Transaction], today: date) -> list[dict]:
         if typical <= 0 or any(abs(amount - typical) > typical * Decimal("0.25") for amount in amounts[:-1]):
             continue
         cadence_name, per_year = cadence
-        gap_days = int(round(median(gaps)))
+        gap_days = round(median(gaps))
         last = rows[-1]
         earlier = Decimal(str(median(amounts[:-1])))
         change_pct = float((last.debit - earlier) / earlier * 100) if earlier else 0.0
@@ -95,7 +96,9 @@ def detect_recurring(txns: list[Transaction], today: date) -> list[dict]:
 
 def subscription_intelligence(db: Session, user: User) -> dict:
     recurring = db.scalars(select(RecurringPayment).where(RecurringPayment.user_id == user.id)).all()
-    txns = db.scalars(select(Transaction).where(Transaction.user_id == user.id).order_by(Transaction.txn_date.asc())).all()
+    txns = db.scalars(
+        select(Transaction).where(Transaction.user_id == user.id).order_by(Transaction.txn_date.asc())
+    ).all()
     today = max((txn.txn_date for txn in txns), default=date.today())
     detected = detect_recurring(list(txns), today)
 
@@ -114,21 +117,25 @@ def subscription_intelligence(db: Session, user: User) -> dict:
         if item["change_pct"] >= 5 and not item["stopped"]
     ]
     active_subs = [item for item in detected if item["is_subscription"] and not item["stopped"]]
-    forgotten = [
-        {
-            "name": item["name"],
-            "last_seen": item["last_charged"],
-            "days_since": item["days_since"],
-            "last_amount": item["latest_amount"],
-            "annualized_cost": item["annualized_cost"],
-            "explanation": (
-                f"{item['name']} costs ₹{item['annualized_cost']} a year across {item['charges']} {item['cadence']} charges. "
-                "Still using it? Small recurring charges are easy to forget."
-            ),
-        }
-        for item in sorted(active_subs, key=lambda entry: Decimal(entry["annualized_cost"]))
-        if Decimal(item["latest_amount"]) <= Decimal("1500")
-    ][:5] if len(active_subs) >= 2 else []
+    forgotten = (
+        [
+            {
+                "name": item["name"],
+                "last_seen": item["last_charged"],
+                "days_since": item["days_since"],
+                "last_amount": item["latest_amount"],
+                "annualized_cost": item["annualized_cost"],
+                "explanation": (
+                    f"{item['name']} costs ₹{item['annualized_cost']} a year across {item['charges']} {item['cadence']} charges. "
+                    "Still using it? Small recurring charges are easy to forget."
+                ),
+            }
+            for item in sorted(active_subs, key=lambda entry: Decimal(entry["annualized_cost"]))
+            if Decimal(item["latest_amount"]) <= Decimal("1500")
+        ][:5]
+        if len(active_subs) >= 2
+        else []
+    )
     stopped = [
         {
             "name": item["name"],
@@ -171,7 +178,11 @@ def subscription_intelligence(db: Session, user: User) -> dict:
     upcoming.sort(key=lambda entry: entry["next_date"] or "9999")
     horizon = today + timedelta(days=30)
     forecast_30d = sum(
-        (Decimal(entry["expected_amount"]) for entry in upcoming if entry["next_date"] and entry["next_date"] <= horizon.isoformat()),
+        (
+            Decimal(entry["expected_amount"])
+            for entry in upcoming
+            if entry["next_date"] and entry["next_date"] <= horizon.isoformat()
+        ),
         Decimal("0"),
     )
     annual = sum((Decimal(entry["annualized_cost"] or "0") for entry in upcoming), Decimal("0"))

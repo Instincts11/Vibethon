@@ -109,7 +109,9 @@ def _forest_flags(txns: list[Transaction]) -> tuple[list[bool], list[float], str
             predictions = model.predict(features)
         except Exception:  # noqa: BLE001 — e.g. a blocked compiled submodule loaded lazily
             engine = "numpy"
-            engine_note = "Isolation Forest ran on the built-in NumPy implementation (scikit-learn failed to run)."
+            engine_note = (
+                "Isolation Forest ran on the built-in NumPy implementation (scikit-learn failed to run)."
+            )
     if engine == "numpy":
         from app.services.isolation_forest import SimpleIsolationForest
 
@@ -120,11 +122,13 @@ def _forest_flags(txns: list[Transaction]) -> tuple[list[bool], list[float], str
     span = (high - low) or 1.0
     scores = [(float(value) - low) / span for value in raw]
     # Require a clear margin as well as the model's vote, to keep flags meaningful.
-    flags = [bool(pred == -1 and score >= 0.75) for pred, score in zip(predictions, scores)]
+    flags = [bool(pred == -1 and score >= 0.75) for pred, score in zip(predictions, scores, strict=True)]
     return flags, scores, engine_note
 
 
-def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble", persist: bool = True) -> dict:
+def detect_amount_anomalies(
+    db: Session, user: User, *, method: str = "ensemble", persist: bool = True
+) -> dict:
     if method not in METHODS:
         raise HTTPException(status_code=400, detail=f"method must be one of: {', '.join(METHODS)}")
     metrics.inc("fintwin_anomaly_scans_total", {"method": method})
@@ -150,7 +154,9 @@ def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble"
     mad_scores, med, mad = _mad_scores(amounts)
     z_scores, mu, sigma = _z_scores(amounts)
     forest_flags, forest_scores, forest_note = (
-        _forest_flags(txns) if method in ("isolation_forest", "ensemble") else ([False] * len(txns), [0.0] * len(txns), None)
+        _forest_flags(txns)
+        if method in ("isolation_forest", "ensemble")
+        else ([False] * len(txns), [0.0] * len(txns), None)
     )
 
     flagged: list[dict] = []
@@ -160,10 +166,9 @@ def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble"
             "zscore": z_scores[index] >= 3.0,
             "isolation_forest": forest_flags[index],
         }
-        if method == "ensemble":
-            hit = sum(votes.values()) >= 2 or mad_scores[index] >= 6.0
-        else:
-            hit = votes[method]
+        hit = (
+            (sum(votes.values()) >= 2 or mad_scores[index] >= 6.0) if method == "ensemble" else votes[method]
+        )
         if not hit:
             continue
 
@@ -173,7 +178,9 @@ def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble"
         if votes["zscore"]:
             reasons.append(f"{z_scores[index]:.1f} standard deviations from the mean ₹{mu:,.0f}")
         if votes["isolation_forest"]:
-            reasons.append(f"Isolation Forest isolates it quickly (score {forest_scores[index]:.2f}) given its merchant and timing")
+            reasons.append(
+                f"Isolation Forest isolates it quickly (score {forest_scores[index]:.2f}) given its merchant and timing"
+            )
         severity = "high" if mad_scores[index] >= 6.0 or sum(votes.values()) == 3 else "medium"
         explanation = (
             f"Debit ₹{txn.debit} at {_merchant_key(txn)} looks unusual: "
@@ -198,7 +205,9 @@ def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble"
         flagged.append(item)
         if persist:
             exists = db.scalar(
-                select(AnomalyEvent).where(AnomalyEvent.user_id == user.id, AnomalyEvent.transaction_id == txn.id)
+                select(AnomalyEvent).where(
+                    AnomalyEvent.user_id == user.id, AnomalyEvent.transaction_id == txn.id
+                )
             )
             if exists:
                 item["anomaly_id"] = exists.id
@@ -212,7 +221,10 @@ def detect_amount_anomalies(db: Session, user: User, *, method: str = "ensemble"
                 baseline_amount=med,
                 actual_amount=txn.debit,
                 deviation_amount=txn.debit - med,
-                confidence=min(Decimal("0.99"), Decimal(str(round(max(mad_scores[index] / 10, sum(votes.values()) / 3), 4)))),
+                confidence=min(
+                    Decimal("0.99"),
+                    Decimal(str(round(max(mad_scores[index] / 10, sum(votes.values()) / 3), 4))),
+                ),
                 severity=severity,
                 status=AnomalyStatus.open,
                 explanation=explanation,
@@ -257,7 +269,9 @@ def list_anomalies(db: Session, user: User, status: str | None = None) -> dict:
         try:
             query = query.where(AnomalyEvent.status == AnomalyStatus(status))
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail="status must be open, confirmed or dismissed") from exc
+            raise HTTPException(
+                status_code=400, detail="status must be open, confirmed or dismissed"
+            ) from exc
     items = db.scalars(query.order_by(AnomalyEvent.created_at.desc())).all()
     return {"items": [_anomaly_payload(item) for item in items]}
 
@@ -266,7 +280,9 @@ def review_anomaly(db: Session, user: User, anomaly_id: str, status: str) -> dic
     if status not in {"confirmed", "dismissed", "open"}:
         raise HTTPException(status_code=400, detail="status must be confirmed, dismissed, or open")
     # Ownership is part of the lookup: another user's id behaves exactly like a missing one (no IDOR).
-    event = db.scalar(select(AnomalyEvent).where(AnomalyEvent.id == anomaly_id, AnomalyEvent.user_id == user.id))
+    event = db.scalar(
+        select(AnomalyEvent).where(AnomalyEvent.id == anomaly_id, AnomalyEvent.user_id == user.id)
+    )
     if event is None:
         raise HTTPException(status_code=404, detail="Anomaly not found")
     event.status = AnomalyStatus(status)

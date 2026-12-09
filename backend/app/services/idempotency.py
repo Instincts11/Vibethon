@@ -30,7 +30,9 @@ def lookup_or_start(
     )
     if existing:
         if existing.status_code == 202:
-            raise HTTPException(status_code=409, detail="A request with this Idempotency-Key is still processing.")
+            raise HTTPException(
+                status_code=409, detail="A request with this Idempotency-Key is still processing."
+            )
         return "replay", json.loads(existing.response_json)
     record = IdempotencyRecord(
         user_id=user.id,
@@ -45,7 +47,9 @@ def lookup_or_start(
     return "new", record
 
 
-def complete_idempotent(db: Session, record: IdempotencyRecord | None, status_code: int, payload: dict[str, Any]) -> None:
+def complete_idempotent(
+    db: Session, record: IdempotencyRecord | None, status_code: int, payload: dict[str, Any]
+) -> None:
     if record is None:
         return
     record.status_code = status_code

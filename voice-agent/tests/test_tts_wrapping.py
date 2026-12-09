@@ -2,7 +2,12 @@
 
 import os
 
-for name, value in {"LIVEKIT_URL": "wss://t", "LIVEKIT_API_KEY": "k", "LIVEKIT_API_SECRET": "s", "GOOGLE_API_KEY": "g"}.items():
+for name, value in {
+    "LIVEKIT_URL": "wss://t",
+    "LIVEKIT_API_KEY": "k",
+    "LIVEKIT_API_SECRET": "s",
+    "GOOGLE_API_KEY": "g",
+}.items():
     os.environ.setdefault(name, value)
 
 import agent  # noqa: E402
@@ -23,7 +28,12 @@ class FakeTTS(tts.TTS):
     def model(self) -> str:
         return self.name
 
-    def synthesize(self, text, *, conn_options=agent.tts.tts.DEFAULT_API_CONNECT_OPTIONS if hasattr(agent.tts, "tts") else None):
+    def synthesize(
+        self,
+        text,
+        *,
+        conn_options=agent.tts.tts.DEFAULT_API_CONNECT_OPTIONS if hasattr(agent.tts, "tts") else None,
+    ):
         from livekit.agents.types import DEFAULT_API_CONNECT_OPTIONS
 
         return FakeStream(tts=self, input_text=text, conn_options=conn_options or DEFAULT_API_CONNECT_OPTIONS)
@@ -34,7 +44,9 @@ class FakeStream(tts.ChunkedStream):
         self._tts.requests.append(self._input_text)
         if self._tts.fail_with:
             raise APIStatusError("quota exceeded", status_code=self._tts.fail_with, retryable=True)
-        output_emitter.initialize(request_id=shortuuid(), sample_rate=RATE, num_channels=1, mime_type="audio/pcm")
+        output_emitter.initialize(
+            request_id=shortuuid(), sample_rate=RATE, num_channels=1, mime_type="audio/pcm"
+        )
         output_emitter.push(b"\x00\x00" * (RATE // 10))
         output_emitter.flush()
 

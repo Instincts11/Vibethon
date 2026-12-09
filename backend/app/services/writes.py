@@ -76,14 +76,18 @@ def create_account(
 def ensure_import_account(db: Session, user: User, account_id: str | None) -> FinancialAccount:
     if account_id:
         account = db.scalar(
-            select(FinancialAccount).where(FinancialAccount.id == account_id, FinancialAccount.user_id == user.id)
+            select(FinancialAccount).where(
+                FinancialAccount.id == account_id, FinancialAccount.user_id == user.id
+            )
         )
         if account is None:
             raise HTTPException(status_code=404, detail="Account not found.")
         return account
 
     existing = db.scalar(
-        select(FinancialAccount).where(FinancialAccount.user_id == user.id).order_by(FinancialAccount.created_at.asc())
+        select(FinancialAccount)
+        .where(FinancialAccount.user_id == user.id)
+        .order_by(FinancialAccount.created_at.asc())
     )
     if existing:
         return existing
@@ -242,7 +246,9 @@ def commit_twin_pack(
             continue
 
         if record_type == "goal":
-            if db.scalar(select(FinancialGoal).where(FinancialGoal.user_id == user.id, FinancialGoal.name == name)):
+            if db.scalar(
+                select(FinancialGoal).where(FinancialGoal.user_id == user.id, FinancialGoal.name == name)
+            ):
                 skipped += 1
                 continue
             current = _as_money(raw.get("value") or "0")
@@ -270,7 +276,9 @@ def commit_twin_pack(
                 Asset(
                     user_id=user.id,
                     name=name[:128],
-                    asset_type=(str(raw.get("category_or_type") or "investments").strip() or "investments")[:64],
+                    asset_type=(str(raw.get("category_or_type") or "investments").strip() or "investments")[
+                        :64
+                    ],
                     current_value=_as_money(raw.get("value") or "0"),
                     is_liquid=False,
                     provenance=DataProvenance.manual,
@@ -313,7 +321,9 @@ def commit_twin_pack(
                     select(Budget).where(Budget.user_id == user.id).order_by(Budget.id.desc())
                 )
             if active_budget is None:
-                active_budget = Budget(user_id=user.id, name="Monthly essentials", provenance=DataProvenance.manual)
+                active_budget = Budget(
+                    user_id=user.id, name="Monthly essentials", provenance=DataProvenance.manual
+                )
                 db.add(active_budget)
                 db.flush()
                 counts["budget"] += 1
@@ -341,7 +351,9 @@ def commit_twin_pack(
             counts["budget_line"] += 1
             inserted += 1
         elif record_type == "income":
-            if db.scalar(select(IncomeSource).where(IncomeSource.user_id == user.id, IncomeSource.name == name)):
+            if db.scalar(
+                select(IncomeSource).where(IncomeSource.user_id == user.id, IncomeSource.name == name)
+            ):
                 skipped += 1
                 continue
             db.add(
@@ -489,7 +501,9 @@ def _resolve_category(db: Session, category_name: str) -> TransactionCategory | 
             db.add(category)
             db.flush()
             return category
-    category = TransactionCategory(user_id=None, name="Others", kind="expense", color="#94a3b8", is_essential=False)
+    category = TransactionCategory(
+        user_id=None, name="Others", kind="expense", color="#94a3b8", is_essential=False
+    )
     db.add(category)
     db.flush()
     return category

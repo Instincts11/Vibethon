@@ -79,7 +79,14 @@ def test_greeting_uses_first_name_only_when_known() -> None:
 
 
 def test_every_small_talk_kind_has_a_reply() -> None:
-    for kind in (Utterance.GREETING, Utterance.ACK, Utterance.THANKS, Utterance.GOODBYE, Utterance.HELP, Utterance.UNCLEAR):
+    for kind in (
+        Utterance.GREETING,
+        Utterance.ACK,
+        Utterance.THANKS,
+        Utterance.GOODBYE,
+        Utterance.HELP,
+        Utterance.UNCLEAR,
+    ):
         assert reply_for(kind)
     assert reply_for(Utterance.UNCLEAR) == "Sorry, I didn't catch that. Could you say it again?"
     assert reply_for(Utterance.QUESTION) == ""

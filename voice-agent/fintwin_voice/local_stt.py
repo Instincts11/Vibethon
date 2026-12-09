@@ -59,7 +59,11 @@ def load_model(name: str = DEFAULT_MODEL, model_dir: Path = DEFAULT_MODEL_DIR):
 
             model_dir.mkdir(parents=True, exist_ok=True)
             model = WhisperModel(
-                name, device="cpu", compute_type="int8", cpu_threads=stt_threads(), download_root=str(model_dir)
+                name,
+                device="cpu",
+                compute_type="int8",
+                cpu_threads=stt_threads(),
+                download_root=str(model_dir),
             )
             _models[key] = model
         return model
@@ -85,8 +89,20 @@ def to_whisper_audio(frame: rtc.AudioFrame) -> np.ndarray:
 # What Whisper "hears" in silence, noise or speaker echo. Because "thank you" and
 # "bye" end the call, these are kept only when the model is sure it was speech.
 _HALLUCINATIONS = {
-    "thank you", "thanks", "thank you very much", "thank you so much", "thanks for watching",
-    "thank you for watching", "bye", "bye bye", "goodbye", "you", "okay", "so", "oh", "yeah",
+    "thank you",
+    "thanks",
+    "thank you very much",
+    "thank you so much",
+    "thanks for watching",
+    "thank you for watching",
+    "bye",
+    "bye bye",
+    "goodbye",
+    "you",
+    "okay",
+    "so",
+    "oh",
+    "yeah",
 }
 
 
@@ -158,7 +174,7 @@ class WhisperSTT(stt.STT):
         audio = to_whisper_audio(frame)
         try:
             text, confidence = await asyncio.to_thread(self._transcribe, audio) if audio.size else ("", 0.0)
-        except Exception as exc:  # noqa: BLE001 - report like any STT provider
+        except Exception as exc:
             raise APIConnectionError(f"local speech recognition failed: {exc}") from exc
         return stt.SpeechEvent(
             type=stt.SpeechEventType.FINAL_TRANSCRIPT,

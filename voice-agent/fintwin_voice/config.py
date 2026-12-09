@@ -10,9 +10,32 @@ HERE = Path(__file__).resolve().parent.parent
 
 #: Terms Gemini STT would otherwise mishear in Indian personal-finance speech.
 DEFAULT_VOCABULARY = [
-    "FinTwin", "rupees", "lakh", "lakhs", "crore", "EMI", "SIP", "UPI", "NEFT", "GST",
-    "runway", "net worth", "savings rate", "Swiggy", "Zomato", "Netflix", "Spotify",
-    "Amazon", "Flipkart", "Uber", "Ola", "BigBasket", "Zepto", "Blinkit", "HDFC", "ICICI",
+    "FinTwin",
+    "rupees",
+    "lakh",
+    "lakhs",
+    "crore",
+    "EMI",
+    "SIP",
+    "UPI",
+    "NEFT",
+    "GST",
+    "runway",
+    "net worth",
+    "savings rate",
+    "Swiggy",
+    "Zomato",
+    "Netflix",
+    "Spotify",
+    "Amazon",
+    "Flipkart",
+    "Uber",
+    "Ola",
+    "BigBasket",
+    "Zepto",
+    "Blinkit",
+    "HDFC",
+    "ICICI",
 ]
 
 
@@ -66,6 +89,7 @@ class AgentConfig:
     @property
     def uses_gemini(self) -> bool:
         return "gemini" in (self.stt_provider, self.tts_provider)
+
     request_timeout_seconds: float = 25.0
     user_away_seconds: float = 30.0
     #: Worker health/metrics HTTP port. LiveKit's default (8081) is the API's
@@ -74,7 +98,7 @@ class AgentConfig:
     vocabulary: list[str] = field(default_factory=lambda: list(DEFAULT_VOCABULARY))
 
     @classmethod
-    def from_env(cls, env: dict[str, str] | None = None) -> "AgentConfig":
+    def from_env(cls, env: dict[str, str] | None = None) -> AgentConfig:
         env = dict(os.environ if env is None else env)
         stt_provider = _provider(env.get("VOICE_STT_PROVIDER", ""), "VOICE_STT_PROVIDER")
         tts_provider = _provider(env.get("VOICE_TTS_PROVIDER", ""), "VOICE_TTS_PROVIDER")

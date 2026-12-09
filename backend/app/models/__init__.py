@@ -7,6 +7,7 @@ from app.models.enums import (
     TransactionSource,
     TransactionType,
 )
+from app.models.feedback import FeedbackMessage, FeedbackThread
 from app.models.finance import (
     Asset,
     Budget,
@@ -21,7 +22,6 @@ from app.models.finance import (
     Transaction,
     TransactionCategory,
 )
-from app.models.feedback import FeedbackMessage, FeedbackThread
 from app.models.household import HouseholdGroup, HouseholdMember
 from app.models.intelligence import (
     AnomalyEvent,
@@ -38,8 +38,10 @@ from app.models.user import User, UserFinancialPreference
 
 __all__ = [
     "AccountType",
+    "AnomalyEvent",
     "AnomalyStatus",
     "Asset",
+    "AuditEvent",
     "Budget",
     "BudgetCategory",
     "Conversation",
@@ -55,16 +57,14 @@ __all__ = [
     "HouseholdGroup",
     "HouseholdMember",
     "HouseholdRole",
+    "IdempotencyRecord",
     "ImportBatch",
     "IncomeSource",
+    "JobRecord",
     "Liability",
     "Merchant",
     "MerchantAlias",
     "RecurringPayment",
-    "AnomalyEvent",
-    "AuditEvent",
-    "IdempotencyRecord",
-    "JobRecord",
     "ScenarioResult",
     "ScenarioType",
     "Transaction",

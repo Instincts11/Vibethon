@@ -1,0 +1,47 @@
+# Shared lint and format rules for the Python services (backend, voice-agent).
+# Run from the repo root: `ruff check .` and `ruff format --check .`
+target-version = "py312"
+line-length = 110
+extend-exclude = ["**/.venv", "**/alembic/versions", "**/node_modules"]
+
+[lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes: unused names, undefined names
+  "I",        # import order
+  "UP",       # modern Python syntax
+  "B",        # bugbear: likely bugs
+  "SIM",      # simplifications
+  "C4",       # comprehensions
+  "S",        # bandit security checks
+  "RUF",      # ruff-specific checks
+  "BLE",      # every broad except must say why
+]
+ignore = [
+  "E501",     # line length is handled by the formatter
+  "S101",     # assert is fine in tests
+  "RUF001", "RUF002", "RUF003",  # ₹, en dash and curly quotes are intentional in copy
+  "UP042",    # keep (str, Enum): stored values and str() output stay stable for the database
+  "UP047",    # TypeVar generics stay readable for contributors on older tooling
+]
+
+# Annotation and unused-argument codes in noqa comments document intent for callbacks.
+external = ["ANN", "ARG"]
+
+[lint.isort]
+known-first-party = ["app", "fintwin_voice"]
+
+[lint.flake8-bugbear]
+# FastAPI dependency markers are evaluated once on purpose.
+extend-immutable-calls = [
+  "fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.Header", "fastapi.Body",
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S", "B008", "B011"]
+# The native shim must patch modules before livekit is imported.
+"voice-agent/agent.py" = ["E402"]
+"**/scripts/**" = ["S"]
+
+[format]
+quote-style = "double"

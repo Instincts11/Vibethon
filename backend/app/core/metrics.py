@@ -72,7 +72,9 @@ def _fmt_labels(key: tuple, extra: dict[str, str] | None = None) -> str:
     pairs = list(key) + list((extra or {}).items())
     if not pairs:
         return ""
-    body = ",".join(f'{k}="{str(v).replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}"' for k, v in pairs)
+    body = ",".join(
+        f'{k}="{str(v).replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}"' for k, v in pairs
+    )
     return "{" + body + "}"
 
 
@@ -89,7 +91,7 @@ def render_prometheus() -> str:
             for key, value in _gauges.get(name, {}).items():
                 lines.append(f"{name}{_fmt_labels(key)} {value}")
             for key, series in _hist.get(name, {}).items():
-                for bound, count in zip(_LATENCY_BUCKETS, series["buckets"]):
+                for bound, count in zip(_LATENCY_BUCKETS, series["buckets"], strict=True):
                     lines.append(f"{name}_bucket{_fmt_labels(key, {'le': str(bound)})} {count}")
                 lines.append(f"{name}_bucket{_fmt_labels(key, {'le': '+Inf'})} {series['count']}")
                 lines.append(f"{name}_sum{_fmt_labels(key)} {round(series['sum'], 6)}")
@@ -110,9 +112,9 @@ def summary() -> dict:
         if count:
             merged = [0] * len(_LATENCY_BUCKETS)
             for series in latency.values():
-                merged = [a + b for a, b in zip(merged, series["buckets"])]
+                merged = [a + b for a, b in zip(merged, series["buckets"], strict=True)]
             target = 0.95 * count
-            for bound, cumulative in zip(_LATENCY_BUCKETS, merged):
+            for bound, cumulative in zip(_LATENCY_BUCKETS, merged, strict=True):
                 if cumulative >= target:
                     p95 = bound
                     break

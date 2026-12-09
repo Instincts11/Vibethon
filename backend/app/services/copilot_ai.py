@@ -36,14 +36,26 @@ from app.core.resilience import CircuitOpenError, get_breaker, retry_call
 logger = logging.getLogger("fintwin.copilot_ai")
 
 PROVIDERS: dict[str, dict[str, str]] = {
-    "openai": {"url": "https://api.openai.com/v1/chat/completions", "model": "gpt-4o-mini", "key": "openai_api_key"},
-    "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "model": "openai/gpt-oss-120b", "key": "groq_api_key"},
+    "openai": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "model": "gpt-4o-mini",
+        "key": "openai_api_key",
+    },
+    "groq": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "model": "openai/gpt-oss-120b",
+        "key": "groq_api_key",
+    },
     "gemini": {
         "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         "model": "gemini-2.0-flash",
         "key": "gemini_api_key",
     },
-    "anthropic": {"url": "https://api.anthropic.com/v1/messages", "model": "claude-haiku-5-5", "key": "anthropic_api_key"},
+    "anthropic": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "model": "claude-haiku-5-5",
+        "key": "anthropic_api_key",
+    },
 }
 
 SYSTEM_PROMPT = """You are FinTwin, a careful personal-finance assistant.
@@ -167,7 +179,9 @@ def _call(name: str, config: dict[str, str], key: str, facts: dict, question: st
         raise ValueError(f"provider rejected request ({response.status_code})")
     body = response.json()
     if name == "anthropic":
-        text = "".join(block.get("text", "") for block in body.get("content", []) if block.get("type") == "text")
+        text = "".join(
+            block.get("text", "") for block in body.get("content", []) if block.get("type") == "text"
+        )
         usage = body.get("usage", {})
         return text, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
     text = body["choices"][0]["message"]["content"] or ""
@@ -215,7 +229,9 @@ def narrate(question: str, payload: dict) -> dict[str, Any]:
 
     metrics.inc("fintwin_llm_tokens_total", {"provider": name, "direction": "input"}, tokens_in)
     metrics.inc("fintwin_llm_tokens_total", {"provider": name, "direction": "output"}, tokens_out)
-    cost = tokens_in / 1000 * settings.ai_input_cost_per_1k + tokens_out / 1000 * settings.ai_output_cost_per_1k
+    cost = (
+        tokens_in / 1000 * settings.ai_input_cost_per_1k + tokens_out / 1000 * settings.ai_output_cost_per_1k
+    )
     metrics.inc("fintwin_llm_cost_usd_total", {"provider": name}, cost)
     usage = {"input_tokens": tokens_in, "output_tokens": tokens_out, "estimated_cost_usd": round(cost, 6)}
 
@@ -224,7 +240,12 @@ def narrate(question: str, payload: dict) -> dict[str, Any]:
     except (ValueError, ValidationError, json.JSONDecodeError):
         metrics.inc("fintwin_llm_validation_failures_total", {"provider": name, "check": "schema"})
         metrics.inc("fintwin_llm_requests_total", {"provider": name, "outcome": "invalid"})
-        return {"mode": "deterministic", "provider": name, "reason": "output failed schema validation", "usage": usage}
+        return {
+            "mode": "deterministic",
+            "provider": name,
+            "reason": "output failed schema validation",
+            "usage": usage,
+        }
 
     grounded, unknown = numbers_grounded(narration, facts_text, question)
     if not grounded:

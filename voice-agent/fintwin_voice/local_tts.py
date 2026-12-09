@@ -114,8 +114,18 @@ def warm_up(model_dir: Path = DEFAULT_MODEL_DIR) -> None:
 
 
 _MONTHS = (
-    "January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 )
 
 
@@ -157,8 +167,12 @@ def clauses(text: str, min_chars: int = 30) -> list[str]:
 
 
 class KokoroTTS(tts.TTS):
-    def __init__(self, voice: str = "Kore", *, speed: float = 1.0, model_dir: Path = DEFAULT_MODEL_DIR) -> None:
-        super().__init__(capabilities=tts.TTSCapabilities(streaming=False), sample_rate=SAMPLE_RATE, num_channels=1)
+    def __init__(
+        self, voice: str = "Kore", *, speed: float = 1.0, model_dir: Path = DEFAULT_MODEL_DIR
+    ) -> None:
+        super().__init__(
+            capabilities=tts.TTSCapabilities(streaming=False), sample_rate=SAMPLE_RATE, num_channels=1
+        )
         self.voice = VOICE_MAP.get(voice, voice if voice in VOICE_MAP.values() else DEFAULT_VOICE)
         self.speed = speed
         self.model_dir = model_dir
@@ -171,7 +185,9 @@ class KokoroTTS(tts.TTS):
     def provider(self) -> str:
         return "kokoro"
 
-    def synthesize(self, text: str, *, conn_options: APIConnectOptions = DEFAULT_API_CONNECT_OPTIONS) -> "KokoroStream":
+    def synthesize(
+        self, text: str, *, conn_options: APIConnectOptions = DEFAULT_API_CONNECT_OPTIONS
+    ) -> KokoroStream:
         return KokoroStream(tts=self, input_text=text, conn_options=conn_options)
 
 
@@ -192,7 +208,7 @@ class KokoroStream(tts.ChunkedStream):
                 )
                 pcm = (np.clip(np.asarray(samples, dtype=np.float32), -1.0, 1.0) * 32767).astype(np.int16)
                 output_emitter.push(pcm.tobytes())  # plays while the next clause is generated
-        except Exception as exc:  # noqa: BLE001 - surface as a TTS error, like any engine
+        except Exception as exc:
             raise APIConnectionError(f"local speech failed: {exc}") from exc
         output_emitter.flush()
 

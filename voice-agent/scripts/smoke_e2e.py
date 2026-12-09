@@ -34,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fintwin_voice import native_compat  # noqa: E402
+from fintwin_voice import native_compat
 
 native_compat.install()
 
@@ -106,7 +106,9 @@ async def wait_for(predicate, timeout: float, what: str) -> None:
 
 async def main(api: str, question: str, edge_cases: bool) -> int:
     load_env_files()
-    headers = {"Authorization": f"Bearer {os.environ['FINTWIN_TOKEN']}"} if os.environ.get("FINTWIN_TOKEN") else {}
+    headers = (
+        {"Authorization": f"Bearer {os.environ['FINTWIN_TOKEN']}"} if os.environ.get("FINTWIN_TOKEN") else {}
+    )
 
     log("synthesizing test speech")
     # Sequential: free-tier TTS allows only a few requests a minute.
@@ -122,6 +124,7 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
 
     events: list[dict] = []
     agent_audio = {"frames": 0, "loud": 0}
+    tasks: set[asyncio.Future] = set()  # keep references so pending tasks are not garbage-collected
     state = {"agent": "", "disconnected": False}
     room = rtc.Room()
 
@@ -131,7 +134,7 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
             events.append(event)
             log("event", json.dumps(event, ensure_ascii=False)[:300])
 
-        asyncio.ensure_future(read())
+        tasks.add(asyncio.ensure_future(read()))
 
     room.register_text_stream_handler(TOPIC, on_text)
 
@@ -147,7 +150,7 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
                 if data.size and np.abs(data).mean() > 300:
                     agent_audio["loud"] += 1
 
-        asyncio.ensure_future(consume())
+        tasks.add(asyncio.ensure_future(consume()))
 
     @room.on("participant_attributes_changed")
     def on_attrs(changed: dict, participant: rtc.Participant) -> None:
@@ -171,8 +174,12 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
     failures: list[str] = []
     try:
         await wait_for(
-            lambda: any(p.kind == rtc.ParticipantKind.PARTICIPANT_KIND_AGENT for p in room.remote_participants.values()),
-            30, "the agent to join (is the worker running?)",
+            lambda: any(
+                p.kind == rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
+                for p in room.remote_participants.values()
+            ),
+            30,
+            "the agent to join (is the worker running?)",
         )
         log("agent joined")
         await wait_for(lambda: agent_audio["loud"] > 20, 30, "the spoken greeting")
@@ -190,12 +197,20 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
             mark, loud_before = len(events), agent_audio["loud"]
             log("asking (off-topic)", OFF_TOPIC)
             await speak(source, off_topic_audio)
-            await wait_for(lambda: since(mark, "notice") or since(mark, "answer"), 60, "a reply to the off-topic question")
+            await wait_for(
+                lambda: since(mark, "notice") or since(mark, "answer"),
+                60,
+                "a reply to the off-topic question",
+            )
             notices = since(mark, "notice")
             if since(mark, "answer"):
-                failures.append(f"off-topic question produced a chat answer: {since(mark, 'answer')[0]['answer'][:120]}")
+                failures.append(
+                    f"off-topic question produced a chat answer: {since(mark, 'answer')[0]['answer'][:120]}"
+                )
             elif notices[0].get("kind") != "out_of_scope":
-                failures.append(f"off-topic question gave a {notices[0].get('kind')} notice, expected out_of_scope")
+                failures.append(
+                    f"off-topic question gave a {notices[0].get('kind')} notice, expected out_of_scope"
+                )
             else:
                 log("refused (voice bar only)", notices[0]["message"][:120])
             await wait_for(lambda: agent_audio["loud"] > loud_before + 20, 40, "the spoken refusal")
@@ -220,7 +235,9 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
         answers = since(mark, "answer")
         if not answers:
             notice = since(mark, "notice")[0]
-            failures.append(f"finance question was not answered: {notice.get('kind')}: {notice.get('message')}")
+            failures.append(
+                f"finance question was not answered: {notice.get('kind')}: {notice.get('message')}"
+            )
         else:
             answer = answers[0]
             log("verified answer", answer["answer"][:200])
@@ -230,7 +247,9 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
         await settle()
         log("spoken answer heard", f"{agent_audio['loud'] - loud_before} loud frames")
         if len(since(mark, "answer")) != 1:
-            failures.append(f"expected exactly one chat answer for one question, got {len(since(mark, 'answer'))}")
+            failures.append(
+                f"expected exactly one chat answer for one question, got {len(since(mark, 'answer'))}"
+            )
 
         log("saying thank you")
         await speak(source, goodbye_audio)
@@ -248,7 +267,10 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
             log("FAIL", failure)
         return 1
     chat_entries = [e for e in events if e.get("type") == "answer"]
-    log("chat would show", f"{len(chat_entries)} answer(s): " + " | ".join(e["question"] for e in chat_entries))
+    log(
+        "chat would show",
+        f"{len(chat_entries)} answer(s): " + " | ".join(e["question"] for e in chat_entries),
+    )
     farewell = next((e for e in events if e.get("kind") == "smalltalk"), {}).get("message", "")
     if "Come back" not in farewell:
         log("FAIL", f"closing was not a warm farewell: {farewell!r}")
@@ -259,7 +281,9 @@ async def main(api: str, question: str, edge_cases: bool) -> int:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--api", default=os.environ.get("FINTWIN_API_URL", "http://127.0.0.1:8081/api/v1"))
     parser.add_argument("--question", default="How much did I spend on food last month?")
     parser.add_argument("--quick", action="store_true", help="skip the off-topic and noise edge cases")

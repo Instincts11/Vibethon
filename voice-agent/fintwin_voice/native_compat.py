@@ -102,7 +102,10 @@ def _local_inference_shim() -> types.ModuleType:
 def install() -> list[str]:
     """Install stand-ins for blocked modules; return the names replaced."""
     replaced: list[str] = []
-    for name, build in (("livekit.blingfire", _blingfire_shim), ("livekit.local_inference", _local_inference_shim)):
+    for name, build in (
+        ("livekit.blingfire", _blingfire_shim),
+        ("livekit.local_inference", _local_inference_shim),
+    ):
         try:
             __import__(name)
             continue

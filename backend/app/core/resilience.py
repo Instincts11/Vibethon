@@ -114,7 +114,9 @@ def get_breaker(name: str, *, failure_threshold: int = 3, recovery_seconds: floa
     with _registry_lock:
         breaker = _breakers.get(name)
         if breaker is None:
-            breaker = CircuitBreaker(name, failure_threshold=failure_threshold, recovery_seconds=recovery_seconds)
+            breaker = CircuitBreaker(
+                name, failure_threshold=failure_threshold, recovery_seconds=recovery_seconds
+            )
             _breakers[name] = breaker
         return breaker
 
@@ -126,7 +128,7 @@ def breaker_snapshots() -> list[dict]:
 
 def backoff_delay(attempt: int, *, base: float = 0.25, cap: float = 4.0) -> float:
     """Full-jitter exponential backoff: uniform(0, min(cap, base * 2**attempt))."""
-    return random.uniform(0, min(cap, base * (2**attempt)))
+    return random.uniform(0, min(cap, base * (2**attempt)))  # noqa: S311 - jitter, not crypto
 
 
 def retry_call(

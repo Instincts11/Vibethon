@@ -11,7 +11,7 @@ Production concerns handled here:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -42,14 +42,14 @@ _ABUSIVE = re.compile(r"\b(idiot|stupid|scam(?:mer)?s?|f+u+c+k+\w*|shit\w*|basta
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _iso(value: datetime | None) -> str | None:
     if value is None:
         return None
     if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
+        value = value.replace(tzinfo=UTC)
     return value.isoformat()
 
 
@@ -106,7 +106,9 @@ def moderate(text: str, *, minimum: int, maximum: int, field: str) -> tuple[str,
     if len(_URL.findall(cleaned)) > MAX_LINKS:
         raise HTTPException(422, detail=f"Please include at most {MAX_LINKS} links.")
     if _REPEAT.search(cleaned):
-        raise HTTPException(422, detail=f"{field} looks like repeated characters. Please describe the issue in words.")
+        raise HTTPException(
+            422, detail=f"{field} looks like repeated characters. Please describe the issue in words."
+        )
     letters = [char for char in cleaned if char.isalpha()]
     if len(letters) >= 40 and sum(char.isupper() for char in letters) / len(letters) > 0.8:
         flags.add("all_caps")
@@ -126,16 +128,16 @@ def _enforce_hourly(db: Session, user: User, *, threads: bool) -> None:
     since = utcnow() - timedelta(hours=1)
     if threads:
         count = db.scalar(
-            select(func.count()).select_from(FeedbackThread).where(
-                FeedbackThread.user_id == user.id, FeedbackThread.created_at >= since
-            )
+            select(func.count())
+            .select_from(FeedbackThread)
+            .where(FeedbackThread.user_id == user.id, FeedbackThread.created_at >= since)
         )
         limit, noun = settings.feedback_threads_per_hour, "new conversations"
     else:
         count = db.scalar(
-            select(func.count()).select_from(FeedbackMessage).where(
-                FeedbackMessage.author_id == user.id, FeedbackMessage.created_at >= since
-            )
+            select(func.count())
+            .select_from(FeedbackMessage)
+            .where(FeedbackMessage.author_id == user.id, FeedbackMessage.created_at >= since)
         )
         limit, noun = settings.feedback_messages_per_hour, "messages"
     if (count or 0) >= limit:
@@ -151,7 +153,9 @@ def _enforce_hourly(db: Session, user: User, *, threads: bool) -> None:
 def _reject_duplicate(db: Session, user: User, body: str) -> None:
     since = utcnow() - DUPLICATE_WINDOW
     recent = db.scalars(
-        select(FeedbackMessage.body).where(FeedbackMessage.author_id == user.id, FeedbackMessage.created_at >= since)
+        select(FeedbackMessage.body).where(
+            FeedbackMessage.author_id == user.id, FeedbackMessage.created_at >= since
+        )
     ).all()
     if any(item.strip().lower() == body.strip().lower() for item in recent):
         raise HTTPException(409, detail="You already sent this message a moment ago.")
@@ -192,7 +196,11 @@ def _detail(db: Session, thread: FeedbackThread, *, viewer_admin: bool) -> dict:
         {
             "id": message.id,
             "author_role": message.author_role,
-            "author_name": "FinTwin team" if message.author_role == "admin" else "You" if not viewer_admin else None,
+            "author_name": "FinTwin team"
+            if message.author_role == "admin"
+            else "You"
+            if not viewer_admin
+            else None,
             "body": message.body,
             "created_at": _iso(message.created_at),
         }
@@ -200,7 +208,11 @@ def _detail(db: Session, thread: FeedbackThread, *, viewer_admin: bool) -> dict:
     ]
     if viewer_admin:
         owner = db.get(User, thread.user_id)
-        payload["user"] = {"id": thread.user_id, "name": owner.full_name if owner else "Unknown", "email": owner.email if owner else None}
+        payload["user"] = {
+            "id": thread.user_id,
+            "name": owner.full_name if owner else "Unknown",
+            "email": owner.email if owner else None,
+        }
         for message in payload["messages"]:
             if message["author_role"] == "user":
                 message["author_name"] = payload["user"]["name"]
@@ -209,7 +221,9 @@ def _detail(db: Session, thread: FeedbackThread, *, viewer_admin: bool) -> dict:
 
 def _load(db: Session, thread_id: str) -> FeedbackThread:
     thread = db.scalar(
-        select(FeedbackThread).options(selectinload(FeedbackThread.messages)).where(FeedbackThread.id == thread_id)
+        select(FeedbackThread)
+        .options(selectinload(FeedbackThread.messages))
+        .where(FeedbackThread.id == thread_id)
     )
     if thread is None:
         raise HTTPException(404, detail="Conversation not found.")
@@ -243,13 +257,19 @@ def create_thread(
         raise HTTPException(422, detail="Choose a valid topic.")
     if sentiment is not None and not 1 <= sentiment <= 5:
         raise HTTPException(422, detail="Rating must be between 1 and 5.")
-    clean_subject, subject_flags = moderate(subject, minimum=SUBJECT_MIN, maximum=SUBJECT_MAX, field="Subject")
+    clean_subject, subject_flags = moderate(
+        subject, minimum=SUBJECT_MIN, maximum=SUBJECT_MAX, field="Subject"
+    )
     clean_body, body_flags = moderate(body, minimum=BODY_MIN, maximum=BODY_MAX, field="Message")
     _enforce_hourly(db, user, threads=True)
     _reject_duplicate(db, user, clean_body)
 
     now = utcnow()
-    priority = "high" if category in {"account", "billing"} or (sentiment is not None and sentiment <= 2) else "normal"
+    priority = (
+        "high"
+        if category in {"account", "billing"} or (sentiment is not None and sentiment <= 2)
+        else "normal"
+    )
     thread = FeedbackThread(
         user_id=user.id,
         category=category,
@@ -265,10 +285,14 @@ def create_thread(
         created_at=now,
         last_activity_at=now,
     )
-    thread.messages.append(FeedbackMessage(author_id=user.id, author_role="user", body=clean_body, created_at=now))
+    thread.messages.append(
+        FeedbackMessage(author_id=user.id, author_role="user", body=clean_body, created_at=now)
+    )
     db.add(thread)
     db.flush()
-    return _detail(db, thread, viewer_admin=False) | {"redacted": bool({"pii_redacted", "secret_redacted"} & (subject_flags | body_flags))}
+    return _detail(db, thread, viewer_admin=False) | {
+        "redacted": bool({"pii_redacted", "secret_redacted"} & (subject_flags | body_flags))
+    }
 
 
 def list_threads(db: Session, user: User) -> dict:
@@ -299,7 +323,9 @@ def user_reply(db: Session, user: User, thread_id: str, body: str) -> dict:
     _enforce_hourly(db, user, threads=False)
     _reject_duplicate(db, user, clean_body)
     now = utcnow()
-    thread.messages.append(FeedbackMessage(author_id=user.id, author_role="user", body=clean_body, created_at=now))
+    thread.messages.append(
+        FeedbackMessage(author_id=user.id, author_role="user", body=clean_body, created_at=now)
+    )
     if thread.status == "resolved":
         thread.status = "open"
         thread.resolution_rating = None
@@ -307,7 +333,9 @@ def user_reply(db: Session, user: User, thread_id: str, body: str) -> dict:
     thread.unread_for_admin = True
     thread.last_activity_at = now
     db.flush()
-    return _detail(db, thread, viewer_admin=False) | {"redacted": bool({"pii_redacted", "secret_redacted"} & flags)}
+    return _detail(db, thread, viewer_admin=False) | {
+        "redacted": bool({"pii_redacted", "secret_redacted"} & flags)
+    }
 
 
 def rate_resolution(db: Session, user: User, thread_id: str, rating: int) -> dict:
@@ -340,8 +368,10 @@ def require_admin(user: User) -> None:
 
 
 def admin_list(db: Session, *, status: str | None, category: str | None, query: str | None) -> dict:
-    stmt = select(FeedbackThread).options(selectinload(FeedbackThread.messages)).order_by(
-        FeedbackThread.unread_for_admin.desc(), FeedbackThread.last_activity_at.desc()
+    stmt = (
+        select(FeedbackThread)
+        .options(selectinload(FeedbackThread.messages))
+        .order_by(FeedbackThread.unread_for_admin.desc(), FeedbackThread.last_activity_at.desc())
     )
     if status and status in STATUSES:
         stmt = stmt.where(FeedbackThread.status == status)
@@ -355,12 +385,17 @@ def admin_list(db: Session, *, status: str | None, category: str | None, query: 
     counts = dict(
         db.execute(select(FeedbackThread.status, func.count()).group_by(FeedbackThread.status)).all()
     )
-    rated = db.scalars(select(FeedbackThread.resolution_rating).where(FeedbackThread.resolution_rating.is_not(None))).all()
+    rated = db.scalars(
+        select(FeedbackThread.resolution_rating).where(FeedbackThread.resolution_rating.is_not(None))
+    ).all()
     items = []
     for thread in threads:
         summary = _summary(thread, viewer_admin=True)
         owner = db.get(User, thread.user_id)
-        summary["user"] = {"name": owner.full_name if owner else "Unknown", "email": owner.email if owner else None}
+        summary["user"] = {
+            "name": owner.full_name if owner else "Unknown",
+            "email": owner.email if owner else None,
+        }
         items.append(summary)
     return {
         "items": items,
@@ -382,7 +417,9 @@ def admin_reply(db: Session, admin: User, thread_id: str, body: str, new_status:
     thread = _load(db, thread_id)
     clean_body, _ = moderate(body, minimum=REPLY_MIN, maximum=BODY_MAX, field="Reply")
     now = utcnow()
-    thread.messages.append(FeedbackMessage(author_id=admin.id, author_role="admin", body=clean_body, created_at=now))
+    thread.messages.append(
+        FeedbackMessage(author_id=admin.id, author_role="admin", body=clean_body, created_at=now)
+    )
     if new_status in STATUSES:
         thread.status = new_status
     elif thread.status == "open":

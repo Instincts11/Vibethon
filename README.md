@@ -120,7 +120,7 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 
 | Criterion | What we did | Evidence |
 |---|---|---|
-| **01 Code quality** | Layered services, typed contracts end to end, one error format, decisions recorded as ADRs | [`backend/app/services/`](backend/app/services) · [`hub/lib/api.ts`](hub/lib/api.ts) · [`docs/adr/`](docs/adr) |
+| **01 Code quality** | Lint-clean with zero warnings (Ruff, ESLint, `tsc` strict), CI on every push, one router per domain, pages split into small components, typed contracts end to end | [Code quality](#-01-code-quality) · [`ruff.toml`](ruff.toml) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | **02 Security** | No secrets in code, validated inputs, scoped short-lived tokens, rate limits, IDOR tests, LLM guardrails | [Security](#-02-security) · [`docs/security.md`](docs/security.md) |
 | **03 Efficiency** | Deterministic answers before any AI call, Decimal maths, paginated queries, local speech models with capped threads | [Efficiency](#-03-efficiency) |
 | **04 Testing** | **464 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
@@ -131,9 +131,29 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 
 - **Clear layers:** HTTP routes (`api/`) → domain services (`services/`) → models (`models/`). Financial logic never lives in a route handler.
 - **Typed end to end:** Pydantic 2 schemas on the API, TypeScript `strict` mode in the web app, typed API client in [`hub/lib/api.ts`](hub/lib/api.ts).
-- **Consistent standards:** ESLint and `tsc --noEmit` gate the web app; every API error uses one envelope, `{"error": {"code", "message", "request_id"}}`.
-- **Small, named modules:** for example `anomalies.py`, `risk.py`, `subscriptions.py`, `simulations.py` and `copilot_ai.py`, each with its own tests.
+- **One error format:** every API error uses one envelope, `{"error": {"code", "message", "request_id"}}`.
 - **Documented decisions:** [platform hardening](docs/adr/0001-platform-hardening.md) and [resilience and AI guardrails](docs/adr/0002-resilience-jobs-ai-guardrails.md) ADRs, plus [formulas](docs/financial-formulas.md) and [algorithms](docs/algorithms.md).
+
+#### How we raised code quality in this release
+
+| Area | Before | After |
+|---|---|---|
+| **Python lint** | No shared rules | [`ruff.toml`](ruff.toml) with 11 rule families (pyflakes, bugbear, bandit security, import order, modern syntax, simplifications and more): **0 findings**. Of 282 initial findings, all but a few were fixed in code; each remaining exception is documented with its reason |
+| **Formatting** | Mixed styles | `ruff format` across all 97 Python files and an [`.editorconfig`](.editorconfig) for every editor |
+| **Broad `except`** | Allowed silently | Rule `BLE001` is on: each broad catch states why on the same line, or logs the error |
+| **API routes** | One 700-line `router.py` | [One module per domain](backend/app/api/v1): `finance`, `intelligence`, `simulations`, `imports`, `jobs`, `feedback`, `voice`, `system`, with request bodies in `schemas.py`. The largest is 175 lines |
+| **Web pages** | Finances 2,357 lines, Overview 1,820, Intelligence 1,229 | 203, 99 and 137 lines. Each panel is its own component in [`components/finances`](hub/components/finances), [`components/overview`](hub/components/overview) and [`components/intelligence/workspace`](hub/components/intelligence/workspace) |
+| **Overview data** | 20 local variables computed inside the page | One typed view model, [`deriveOverview()`](hub/components/overview/model.ts), so each section receives `{ model }` and reads only what it needs |
+| **Test isolation** | One suite read a local database file | Every suite builds its own in-memory database, so tests pass on a clean checkout |
+| **CI** | Manual checks | [GitHub Actions](.github/workflows/ci.yml) runs Ruff lint and format, pytest with coverage, ESLint, `tsc`, web tests and a production build on every push |
+| **Small safety fixes** | `zip()` without length checks, a loop closure, fire-and-forget tasks | `zip(strict=True)`, `itertools.pairwise`, bound closure variables and stored task references |
+
+Check it yourself:
+
+```bash
+ruff check . && ruff format --check .          # Python: 0 findings
+cd hub && npm run lint && npm run typecheck     # Web: 0 warnings, 0 type errors
+```
 
 ### 🔒 02. Security
 
@@ -270,9 +290,10 @@ flowchart TB
 ### Repository layout
 
 ```
-backend/        FastAPI API: routes (app/api), domain services (app/services), models, migrations, tests
-hub/            Next.js web app: pages (app), components, hooks, typed API client (lib), tests
+backend/        FastAPI API: one router per domain (app/api/v1), domain services (app/services), models, migrations, tests
+hub/            Next.js web app: thin pages (app), one component per panel (components), hooks, typed API client (lib), tests
 voice-agent/    Optional LiveKit voice worker: local Whisper + Kokoro, tests, end-to-end smoke test
+.github/        CI: lint, format, type checks, tests and a production build on every push
 deploy/         cloudrun.sh: one-command Google Cloud Run deployment with Secret Manager
 docs/           Architecture, formulas, algorithms, security, testing, ADRs, sample data
 ```

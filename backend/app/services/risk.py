@@ -72,7 +72,12 @@ def score_transactions(db: Session, user: User, limit: int = 25, min_band: str |
         if txn.debit > 0
     ]
     if not txns:
-        return {"items": [], "summary": {"high": 0, "medium": 0, "low": 0, "scored": 0}, "weights": WEIGHTS, "notes": ["No debit history yet."]}
+        return {
+            "items": [],
+            "summary": {"high": 0, "medium": 0, "low": 0, "scored": 0},
+            "weights": WEIGHTS,
+            "notes": ["No debit history yet."],
+        }
 
     amounts = [txn.debit for txn in txns]
     overall_median = Decimal(str(median(amounts)))
@@ -95,19 +100,28 @@ def score_transactions(db: Session, user: User, limit: int = 25, min_band: str |
         prior = history[name]
         signals: list[dict] = []
 
-        def fire(key: str, reason: str) -> None:
+        def fire(key: str, reason: str, signals: list[dict] = signals) -> None:
             signals.append({"signal": key, "points": WEIGHTS[key], "reason": reason})
 
         robust_z = float(abs(txn.debit - overall_median) / scale) if scale else 0.0
         if robust_z >= 3.5:
-            fire("amount_vs_history", f"₹{txn.debit} is {robust_z:.1f} robust deviations from your typical debit (median ₹{overall_median}).")
+            fire(
+                "amount_vs_history",
+                f"₹{txn.debit} is {robust_z:.1f} robust deviations from your typical debit (median ₹{overall_median}).",
+            )
 
         if len(prior) >= 3:
             merchant_median = Decimal(str(median(p.debit for p in prior)))
             if merchant_median > 0 and txn.debit >= merchant_median * 3:
-                fire("amount_vs_merchant", f"{(txn.debit / merchant_median):.1f}× your usual ₹{merchant_median} at {name}.")
+                fire(
+                    "amount_vs_merchant",
+                    f"{(txn.debit / merchant_median):.1f}× your usual ₹{merchant_median} at {name}.",
+                )
         elif not prior and txn.debit >= overall_median * 2 and txn.debit >= Decimal("2000"):
-            fire("new_merchant_large", f"First charge at {name} and {(txn.debit / overall_median):.1f}× your median debit.")
+            fire(
+                "new_merchant_large",
+                f"First charge at {name} and {(txn.debit / overall_median):.1f}× your median debit.",
+            )
 
         recent = [p for p in prior if txn.txn_date - p.txn_date <= timedelta(days=1)]
         if len(recent) >= 2:
@@ -115,12 +129,17 @@ def score_transactions(db: Session, user: User, limit: int = 25, min_band: str |
 
         dupes = [p for p in prior if p.debit == txn.debit and txn.txn_date - p.txn_date <= timedelta(days=2)]
         if dupes:
-            fire("duplicate", f"Same amount ₹{txn.debit} at {name} on {dupes[-1].txn_date.isoformat()} — possible double charge.")
+            fire(
+                "duplicate",
+                f"Same amount ₹{txn.debit} at {name} on {dupes[-1].txn_date.isoformat()} — possible double charge.",
+            )
 
         if txn.debit >= Decimal("10000") and txn.debit % Decimal("1000") == 0:
             fire("round_amount", f"Large round amount ₹{txn.debit}.")
 
-        if txn.needs_review or (txn.categorization_confidence is not None and txn.categorization_confidence < Decimal("0.5")):
+        if txn.needs_review or (
+            txn.categorization_confidence is not None and txn.categorization_confidence < Decimal("0.5")
+        ):
             fire("review_flag", "Marked for review or categorised with low confidence.")
 
         if txn.id in confirmed:

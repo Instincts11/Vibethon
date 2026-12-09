@@ -20,7 +20,9 @@ def test_defaults() -> None:
 
 def test_missing_values_are_named_but_never_echoed() -> None:
     with pytest.raises(ConfigError) as info:
-        AgentConfig.from_env({**BASE, "GOOGLE_API_KEY": " ", "LIVEKIT_API_SECRET": "", "VOICE_STT_PROVIDER": "gemini"})
+        AgentConfig.from_env(
+            {**BASE, "GOOGLE_API_KEY": " ", "LIVEKIT_API_SECRET": "", "VOICE_STT_PROVIDER": "gemini"}
+        )
     message = str(info.value)
     assert "GOOGLE_API_KEY" in message and "LIVEKIT_API_SECRET" in message
     assert "secret-value" not in message
@@ -35,19 +37,33 @@ def test_local_speech_needs_no_google_key() -> None:
     with pytest.raises(ConfigError, match="VOICE_IDLE_PROCESSES"):
         AgentConfig.from_env({**BASE, "VOICE_IDLE_PROCESSES": "0"})
     with pytest.raises(ConfigError, match="GOOGLE_API_KEY"):
-        AgentConfig.from_env({**{k: v for k, v in BASE.items() if k != "GOOGLE_API_KEY"}, "VOICE_TTS_PROVIDER": "gemini"})
+        AgentConfig.from_env(
+            {**{k: v for k, v in BASE.items() if k != "GOOGLE_API_KEY"}, "VOICE_TTS_PROVIDER": "gemini"}
+        )
     with pytest.raises(ConfigError, match="VOICE_STT_PROVIDER"):
         AgentConfig.from_env({**BASE, "VOICE_STT_PROVIDER": "azure"})
 
 
-@pytest.mark.parametrize(("name", "value"), [("FINTWIN_API_URL", "ftp://x"), ("VOICE_USER_AWAY_SECONDS", "-1"), ("VOICE_REQUEST_TIMEOUT_SECONDS", "abc"), ("VOICE_AGENT_PORT", "99999"), ("VOICE_AGENT_PORT", "http")])
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("FINTWIN_API_URL", "ftp://x"),
+        ("VOICE_USER_AWAY_SECONDS", "-1"),
+        ("VOICE_REQUEST_TIMEOUT_SECONDS", "abc"),
+        ("VOICE_AGENT_PORT", "99999"),
+        ("VOICE_AGENT_PORT", "http"),
+    ],
+)
 def test_bad_values_are_rejected(name: str, value: str) -> None:
     with pytest.raises(ConfigError):
         AgentConfig.from_env({**BASE, name: value})
 
 
 def test_api_url_trailing_slash_is_trimmed() -> None:
-    assert AgentConfig.from_env({**BASE, "FINTWIN_API_URL": "https://api.example.com/api/v1/"}).api_url == "https://api.example.com/api/v1"
+    assert (
+        AgentConfig.from_env({**BASE, "FINTWIN_API_URL": "https://api.example.com/api/v1/"}).api_url
+        == "https://api.example.com/api/v1"
+    )
 
 
 def test_genai_api_version_defaults_to_v1beta_but_respects_overrides(monkeypatch: pytest.MonkeyPatch) -> None:

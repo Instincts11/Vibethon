@@ -45,10 +45,12 @@ class FinTwinLLM(llm.LLM):
         parallel_tool_calls: NotGivenOr[bool] = NOT_GIVEN,
         tool_choice: NotGivenOr[llm.ToolChoice] = NOT_GIVEN,
         extra_kwargs: NotGivenOr[dict[str, Any]] = NOT_GIVEN,
-    ) -> "FinTwinStream":
+    ) -> FinTwinStream:
         # No framework retries: the responder handles its own (safe) retry and
         # always returns something speakable instead of raising.
-        options = APIConnectOptions(max_retry=0, retry_interval=conn_options.retry_interval, timeout=conn_options.timeout)
+        options = APIConnectOptions(
+            max_retry=0, retry_interval=conn_options.retry_interval, timeout=conn_options.timeout
+        )
         return FinTwinStream(self, chat_ctx=chat_ctx, tools=tools or [], conn_options=options)
 
 
@@ -60,5 +62,7 @@ class FinTwinStream(llm.LLMStream):
         reply = await self._llm._responder(question)
         if reply:
             self._event_ch.send_nowait(
-                llm.ChatChunk(id=utils.shortuuid("ft_"), delta=llm.ChoiceDelta(role="assistant", content=reply))
+                llm.ChatChunk(
+                    id=utils.shortuuid("ft_"), delta=llm.ChoiceDelta(role="assistant", content=reply)
+                )
             )

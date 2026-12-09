@@ -37,7 +37,11 @@ from app.services.serialize import dec
 def _txns(db: Session, user_id: str, start: date, end: date) -> Select[tuple[Transaction]]:
     return (
         select(Transaction)
-        .options(selectinload(Transaction.merchant), selectinload(Transaction.category), selectinload(Transaction.account))
+        .options(
+            selectinload(Transaction.merchant),
+            selectinload(Transaction.category),
+            selectinload(Transaction.account),
+        )
         .where(
             Transaction.user_id == user_id,
             Transaction.txn_date >= start,
@@ -99,7 +103,9 @@ def compute_overview(
     liabilities = db.scalars(select(Liability).where(Liability.user_id == user.id)).all()
     goals = db.scalars(select(FinancialGoal).where(FinancialGoal.user_id == user.id)).all()
     budgets = db.scalars(
-        select(Budget).options(selectinload(Budget.categories).selectinload(BudgetCategory.category)).where(Budget.user_id == user.id)
+        select(Budget)
+        .options(selectinload(Budget.categories).selectinload(BudgetCategory.category))
+        .where(Budget.user_id == user.id)
     ).all()
     recurring = db.scalars(select(RecurringPayment).where(RecurringPayment.user_id == user.id)).all()
     anomalies = db.scalars(
@@ -129,7 +135,9 @@ def compute_overview(
             "income": dec(income),
             "expenses": dec(expenses),
             "net_cash_flow": dec(net_cash_flow(income, expenses)),
-            "savings_rate": dec(savings_rate(income, expenses)) if savings_rate(income, expenses) is not None else None,
+            "savings_rate": dec(savings_rate(income, expenses))
+            if savings_rate(income, expenses) is not None
+            else None,
             "liquid_savings": dec(money(liquid)),
             "runway_months": dec(financial_runway(liquid, essential)),
             "emergency_fund_months": dec(emergency_fund_coverage(liquid, essential)),
@@ -152,11 +160,22 @@ def compute_overview(
         "anomalies": _alert_payloads(db, anomalies),
         "insights": _insights(income, expenses, prev_expenses, recurring, anomalies),
         "income_sources": [
-            {"id": src.id, "name": src.name, "monthly_amount": dec(src.monthly_amount), "provenance": src.provenance.value}
+            {
+                "id": src.id,
+                "name": src.name,
+                "monthly_amount": dec(src.monthly_amount),
+                "provenance": src.provenance.value,
+            }
             for src in db.scalars(select(IncomeSource).where(IncomeSource.user_id == user.id))
         ],
         "assets": [
-            {"id": item.id, "name": item.name, "asset_type": item.asset_type, "current_value": dec(item.current_value), "provenance": item.provenance.value}
+            {
+                "id": item.id,
+                "name": item.name,
+                "asset_type": item.asset_type,
+                "current_value": dec(item.current_value),
+                "provenance": item.provenance.value,
+            }
             for item in assets
         ],
         "liabilities": [
@@ -176,8 +195,8 @@ def compute_overview(
 TXN_SORTS = {
     "date_desc": lambda txn: (txn.txn_date, str(txn.created_at or "")),
     "date_asc": lambda txn: (txn.txn_date, str(txn.created_at or "")),
-    "amount_desc": lambda txn: (txn.debit or txn.credit),
-    "amount_asc": lambda txn: (txn.debit or txn.credit),
+    "amount_desc": lambda txn: txn.debit or txn.credit,
+    "amount_asc": lambda txn: txn.debit or txn.credit,
 }
 
 
@@ -214,7 +233,8 @@ def list_transactions(
         transactions = [
             txn
             for txn in transactions
-            if needle in txn.description.lower() or (txn.merchant and needle in txn.merchant.canonical_name.lower())
+            if needle in txn.description.lower()
+            or (txn.merchant and needle in txn.merchant.canonical_name.lower())
         ]
     if txn_type in ("debit", "credit"):
         transactions = [txn for txn in transactions if txn.transaction_type.value == txn_type]
@@ -232,7 +252,11 @@ def list_transactions(
     total = len(transactions)
     payload: dict = {
         "period": {"label": label, "start": start.isoformat(), "end": end.isoformat()},
-        "totals": {"income": dec(income), "expenses": dec(expenses), "net_cash_flow": dec(net_cash_flow(income, expenses))},
+        "totals": {
+            "income": dec(income),
+            "expenses": dec(expenses),
+            "net_cash_flow": dec(net_cash_flow(income, expenses)),
+        },
     }
     if page_size:
         page = max(page or 1, 1)
@@ -255,7 +279,11 @@ def list_transactions(
 def spending_by_category(db: Session, user: User, period_key: str = "last_month") -> dict:
     tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
     start, end, label = resolve_period(period_key, tz)
-    transactions = [txn for txn in db.scalars(_txns(db, user.id, start, end)) if txn.transaction_type == TransactionType.debit]
+    transactions = [
+        txn
+        for txn in db.scalars(_txns(db, user.id, start, end))
+        if txn.transaction_type == TransactionType.debit
+    ]
     _, expenses = period_totals(transactions)
     return {
         "period": {"label": label, "start": start.isoformat(), "end": end.isoformat()},
@@ -264,17 +292,15 @@ def spending_by_category(db: Session, user: User, period_key: str = "last_month"
     }
 
 
-def spending_by_merchant(db: Session, user: User, period_key: str = "last_month", category_name: str | None = None) -> dict:
+def spending_by_merchant(
+    db: Session, user: User, period_key: str = "last_month", category_name: str | None = None
+) -> dict:
     tz = user.preferences.timezone if user.preferences else "Asia/Kolkata"
     start, end, label = resolve_period(period_key, tz)
     transactions = db.scalars(_txns(db, user.id, start, end)).all()
     if category_name:
         needle = category_name.lower()
-        transactions = [
-            txn
-            for txn in transactions
-            if txn.category and needle in txn.category.name.lower()
-        ]
+        transactions = [txn for txn in transactions if txn.category and needle in txn.category.name.lower()]
     grouped: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for txn in transactions:
         if txn.debit <= ZERO:
@@ -286,10 +312,16 @@ def spending_by_merchant(db: Session, user: User, period_key: str = "last_month"
         {"name": name, "amount": dec(amount), "share": float((amount / total) * 100) if total else 0}
         for name, amount in sorted(grouped.items(), key=lambda pair: pair[1], reverse=True)
     ]
-    return {"period": {"label": label, "start": start.isoformat(), "end": end.isoformat()}, "total": dec(money(total)), "items": items}
+    return {
+        "period": {"label": label, "start": start.isoformat(), "end": end.isoformat()},
+        "total": dec(money(total)),
+        "items": items,
+    }
 
 
-def compare_periods(db: Session, user: User, left_key: str = "last_month", right_key: str = "this_month") -> dict:
+def compare_periods(
+    db: Session, user: User, left_key: str = "last_month", right_key: str = "this_month"
+) -> dict:
     left = spending_by_category(db, user, left_key)
     right = spending_by_category(db, user, right_key)
     left_map = {item["name"]: Decimal(item["amount"]) for item in left["items"]}
@@ -319,9 +351,17 @@ def workspace_catalog(db: Session, user: User) -> dict:
         )
     ).all()
     return {
-        "merchants": [{"id": item.id, "name": item.canonical_name, "brand": item.brand} for item in merchants],
+        "merchants": [
+            {"id": item.id, "name": item.canonical_name, "brand": item.brand} for item in merchants
+        ],
         "categories": [
-            {"id": item.id, "name": item.name, "kind": item.kind, "color": item.color, "is_essential": item.is_essential}
+            {
+                "id": item.id,
+                "name": item.name,
+                "kind": item.kind,
+                "color": item.color,
+                "is_essential": item.is_essential,
+            }
             for item in categories
         ],
     }
@@ -414,7 +454,9 @@ def _category_breakdown(transactions: list[Transaction], total: Decimal) -> list
     return items
 
 
-def _health_score(income: Decimal, expenses: Decimal, runway: Decimal | None, anomalies: list[AnomalyEvent]) -> dict:
+def _health_score(
+    income: Decimal, expenses: Decimal, runway: Decimal | None, anomalies: list[AnomalyEvent]
+) -> dict:
     score = 70
     flags = []
     if income > expenses:
@@ -434,14 +476,25 @@ def _health_score(income: Decimal, expenses: Decimal, runway: Decimal | None, an
         flags.append({"label": "No major anomalies", "ok": True})
     else:
         score -= 6
-        flags.append({"label": f"{len(open_anomalies)} {'anomaly' if len(open_anomalies) == 1 else 'anomalies'} to review", "ok": False})
+        flags.append(
+            {
+                "label": f"{len(open_anomalies)} {'anomaly' if len(open_anomalies) == 1 else 'anomalies'} to review",
+                "ok": False,
+            }
+        )
     flags.append({"label": "On track goals", "ok": True})
     score = max(0, min(100, score))
     label = "Excellent" if score >= 80 else "Good" if score >= 65 else "Needs attention"
     return {"score": score, "label": label, "flags": flags}
 
 
-def _insights(income: Decimal, expenses: Decimal, prev_expenses: Decimal, recurring: list[RecurringPayment], anomalies: list[AnomalyEvent]) -> list[dict]:
+def _insights(
+    income: Decimal,
+    expenses: Decimal,
+    prev_expenses: Decimal,
+    recurring: list[RecurringPayment],
+    anomalies: list[AnomalyEvent],
+) -> list[dict]:
     items = []
     if prev_expenses:
         delta = expenses - prev_expenses
@@ -521,7 +574,9 @@ def _txn_payload(txn: Transaction) -> dict:
         "status": "Confirmed" if txn.is_verified else "Pending",
         "needs_review": txn.needs_review,
         "provenance": txn.provenance.value,
-        "confidence": float(txn.categorization_confidence) if txn.categorization_confidence is not None else None,
+        "confidence": float(txn.categorization_confidence)
+        if txn.categorization_confidence is not None
+        else None,
     }
 
 
@@ -530,7 +585,11 @@ def _alert_payloads(db: Session, anomalies: list[AnomalyEvent], limit: int = 30)
     each with its transaction date so repeat charges (e.g. monthly rent) are distinguishable."""
     shown = [item for item in anomalies if item.status != AnomalyStatus.dismissed][:limit]
     ids = [item.transaction_id for item in shown if item.transaction_id]
-    dates = dict(db.execute(select(Transaction.id, Transaction.txn_date).where(Transaction.id.in_(ids))).all()) if ids else {}
+    dates = (
+        dict(db.execute(select(Transaction.id, Transaction.txn_date).where(Transaction.id.in_(ids))).all())
+        if ids
+        else {}
+    )
     payloads = []
     for item in shown:
         payload = _anomaly_payload(item)

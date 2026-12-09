@@ -18,7 +18,7 @@ from sqlalchemy.orm import joinedload, sessionmaker
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.pool import StaticPool
 
-import app.models  # noqa: F401 — register every table on Base.metadata
+import app.models
 from app.core import login_guard, metrics
 from app.core.config import get_settings
 from app.core.dependencies import get_current_user
@@ -36,9 +36,14 @@ engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, p
 TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 USERS = {
-    "alice": dict(id="u-alice", external_id="ext-alice", email="alice@example.com", full_name="Alice A"),
-    "bob": dict(id="u-bob", external_id="ext-bob", email="bob@example.com", full_name="Bob B"),
-    "admin": dict(id="u-admin", external_id="ext-admin", email="ops@example.com", full_name="Ops"),
+    "alice": {
+        "id": "u-alice",
+        "external_id": "ext-alice",
+        "email": "alice@example.com",
+        "full_name": "Alice A",
+    },
+    "bob": {"id": "u-bob", "external_id": "ext-bob", "email": "bob@example.com", "full_name": "Bob B"},
+    "admin": {"id": "u-admin", "external_id": "ext-admin", "email": "ops@example.com", "full_name": "Ops"},
 }
 _current = {"name": "alice"}
 
@@ -86,7 +91,10 @@ def seed_ledger(user_id: str, rows: list[tuple[date, str, str]], *, balance: str
     """rows: (date, merchant, debit amount). Returns the account id."""
     with TestingSession() as db:
         account = FinancialAccount(
-            user_id=user_id, name="Savings", account_type=AccountType.savings, current_balance=Decimal(balance)
+            user_id=user_id,
+            name="Savings",
+            account_type=AccountType.savings,
+            current_balance=Decimal(balance),
         )
         db.add(account)
         db.flush()
@@ -152,7 +160,10 @@ def test_auth_bucket_is_separate_from_general(client: TestClient, monkeypatch: p
     assert client.get("/api/v1/health").status_code == 200
     assert client.get("/api/v1/health").status_code == 429
     # auth endpoints have their own budget
-    assert client.post("/api/v1/auth/login", json={"email": "x@example.com", "password": "nope"}).status_code == 401
+    assert (
+        client.post("/api/v1/auth/login", json={"email": "x@example.com", "password": "nope"}).status_code
+        == 401
+    )
 
 
 def test_login_lockout_after_repeated_failures(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -172,7 +183,9 @@ def test_login_lockout_after_repeated_failures(client: TestClient, monkeypatch: 
 
 def test_request_size_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(get_settings(), "max_request_bytes", 100)
-    response = client.post("/api/v1/scenarios", content=b"x" * 500, headers={"content-type": "application/json"})
+    response = client.post(
+        "/api/v1/scenarios", content=b"x" * 500, headers={"content-type": "application/json"}
+    )
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "payload_too_large"
 
@@ -182,10 +195,22 @@ def test_request_size_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch)
 
 def test_import_commit_idempotent_replay(client: TestClient) -> None:
     account_id = seed_ledger("u-alice", [])
-    records = [{"date": "2026-11-01", "description": "SWIGGY ORDER", "debit": "500", "credit": "0", "signed_amount": "-500"}]
+    records = [
+        {
+            "date": "2026-11-01",
+            "description": "SWIGGY ORDER",
+            "debit": "500",
+            "credit": "0",
+            "signed_amount": "-500",
+        }
+    ]
     headers = {"Idempotency-Key": "import-123"}
-    first = client.post("/api/v1/imports/commit", json={"account_id": account_id, "records": records}, headers=headers)
-    second = client.post("/api/v1/imports/commit", json={"account_id": account_id, "records": records}, headers=headers)
+    first = client.post(
+        "/api/v1/imports/commit", json={"account_id": account_id, "records": records}, headers=headers
+    )
+    second = client.post(
+        "/api/v1/imports/commit", json={"account_id": account_id, "records": records}, headers=headers
+    )
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json()
     with TestingSession() as db:
@@ -204,7 +229,12 @@ def test_concurrent_duplicate_idempotency_key_is_rejected_while_pending(client: 
     account_id = seed_ledger("u-alice", [])
     response = client.post(
         "/api/v1/imports/commit",
-        json={"account_id": account_id, "records": [{"date": "2026-11-01", "description": "X", "debit": "1", "credit": "0", "signed_amount": "-1"}]},
+        json={
+            "account_id": account_id,
+            "records": [
+                {"date": "2026-11-01", "description": "X", "debit": "1", "credit": "0", "signed_amount": "-1"}
+            ],
+        },
         headers={"Idempotency-Key": "same-key"},
     )
     assert response.status_code == 409
@@ -236,7 +266,14 @@ def test_audit_events_are_append_only() -> None:
     from app.services.audit import write_audit
 
     with TestingSession() as db:
-        event = write_audit(db, action="test.event", resource_type="test", user_id="u-alice", metadata={"password": "x"}, commit=True)
+        event = write_audit(
+            db,
+            action="test.event",
+            resource_type="test",
+            user_id="u-alice",
+            metadata={"password": "x"},
+            commit=True,
+        )
         assert json.loads(event.metadata_json)["password"] == "[redacted]"
         event.action = "tampered"
         with pytest.raises(AuditImmutableError):
@@ -281,7 +318,12 @@ def test_retry_is_bounded_with_backoff() -> None:
     assert len(sleeps) == 2
     assert all(0 <= delay <= 4.0 for delay in sleeps)
     with pytest.raises(ConnectionError):
-        retry_call(lambda: (_ for _ in ()).throw(ConnectionError()), attempts=2, retry_on=(ConnectionError,), sleep=lambda _: None)
+        retry_call(
+            lambda: (_ for _ in ()).throw(ConnectionError()),
+            attempts=2,
+            retry_on=(ConnectionError,),
+            sleep=lambda _: None,
+        )
     assert all(0 <= backoff_delay(n, base=0.25, cap=4.0) <= 4.0 for n in range(10))
 
 
@@ -306,7 +348,12 @@ def llm_on(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_llm_grounded_answer_is_accepted(llm_on, monkeypatch: pytest.MonkeyPatch) -> None:
-    reply = json.dumps({"answer": "Food & Dining took ₹18,969 last month — 43.7% of your ₹43,384 spend.", "highlights": ["Swiggy led at ₹7,420."]})
+    reply = json.dumps(
+        {
+            "answer": "Food & Dining took ₹18,969 last month — 43.7% of your ₹43,384 spend.",
+            "highlights": ["Swiggy led at ₹7,420."],
+        }
+    )
     monkeypatch.setattr(copilot_ai, "_call", lambda *a, **k: (reply, 120, 40))
     result = copilot_ai.narrate("How much on food?", FACTS_PAYLOAD)
     assert result["mode"] == "llm"
@@ -375,7 +422,9 @@ def test_anomaly_review_and_ownership(client: TestClient) -> None:
     client.post("/api/v1/anomalies/detect")
     anomaly_id = client.get("/api/v1/anomalies?status=open").json()["items"][0]["id"]
     as_user("bob")
-    assert client.post(f"/api/v1/anomalies/{anomaly_id}/review", json={"status": "dismissed"}).status_code == 404
+    assert (
+        client.post(f"/api/v1/anomalies/{anomaly_id}/review", json={"status": "dismissed"}).status_code == 404
+    )
     as_user("alice")
     reviewed = client.post(f"/api/v1/anomalies/{anomaly_id}/review", json={"status": "dismissed"})
     assert reviewed.json()["status"] == "dismissed"
@@ -385,7 +434,11 @@ def test_anomaly_review_and_ownership(client: TestClient) -> None:
 def test_risk_engine_signals(client: TestClient) -> None:
     today = date(2026, 11, 10)
     rows = [(today - timedelta(days=30 * i), "Swiggy", "450") for i in range(1, 6)]
-    rows += [(today, "Swiggy", "450"), (today, "Swiggy", "450"), (today, "Swiggy", "450")]  # velocity + duplicate
+    rows += [
+        (today, "Swiggy", "450"),
+        (today, "Swiggy", "450"),
+        (today, "Swiggy", "450"),
+    ]  # velocity + duplicate
     rows += [(today, "Jewellers", "48000")]  # new merchant, large, round
     seed_ledger("u-alice", rows)
     body = client.get("/api/v1/risk/transactions?limit=50").json()
@@ -418,7 +471,12 @@ def test_scenario_compare_shares_one_baseline(client: TestClient) -> None:
     typical_month("u-alice")
     body = client.post(
         "/api/v1/scenarios/compare",
-        json={"scenarios": [{"scenario_type": "job_loss"}, {"scenario_type": "income_reduction", "change_pct": 30}]},
+        json={
+            "scenarios": [
+                {"scenario_type": "job_loss"},
+                {"scenario_type": "income_reduction", "change_pct": 30},
+            ]
+        },
     ).json()
     assert [s["key"] for s in body["series"]] == ["baseline", "s0", "s1"]
     assert all(len(s["balances"]) == len(body["months"]) == 6 for s in body["series"])
@@ -427,7 +485,12 @@ def test_scenario_compare_shares_one_baseline(client: TestClient) -> None:
 
 
 def test_scenario_input_validation(client: TestClient) -> None:
-    assert client.post("/api/v1/scenarios", json={"scenario_type": "emergency_expense", "expense_amount": "-5"}).status_code == 422
+    assert (
+        client.post(
+            "/api/v1/scenarios", json={"scenario_type": "emergency_expense", "expense_amount": "-5"}
+        ).status_code
+        == 422
+    )
     assert client.post("/api/v1/scenarios", json={"scenario_type": "made_up"}).status_code == 400
 
 
@@ -487,7 +550,9 @@ def test_admin_endpoints_hidden_from_users(client: TestClient) -> None:
 
 def test_transactions_pagination_filter_sort(client: TestClient) -> None:
     typical_month("u-alice", spike="62999")
-    body = client.get("/api/v1/transactions?start=2026-06-01&end=2026-12-31&page=1&page_size=5&sort=amount_desc").json()
+    body = client.get(
+        "/api/v1/transactions?start=2026-06-01&end=2026-12-31&page=1&page_size=5&sort=amount_desc"
+    ).json()
     assert body["pagination"]["page_size"] == 5 and body["pagination"]["total"] == 31
     assert body["items"][0]["debit"] == "62999.00"
     filtered = client.get("/api/v1/transactions?start=2026-06-01&end=2026-12-31&q=netflix").json()
@@ -506,7 +571,7 @@ def test_metrics_and_headers(client: TestClient) -> None:
 
 
 def test_errors_never_leak_internals(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.api.v1 import router as router_module
+    from app.api.v1 import intelligence as router_module
 
     def explode(*_a, **_k):
         raise RuntimeError("secret connection string postgres://user:pw@db")
@@ -520,7 +585,12 @@ def test_errors_never_leak_internals(client: TestClient, monkeypatch: pytest.Mon
 def test_scenario_history_is_paginated(client: TestClient) -> None:
     typical_month("u-alice")
     for pct in (10, 20, 30):
-        assert client.post("/api/v1/scenarios", json={"scenario_type": "income_reduction", "change_pct": pct}).status_code == 200
+        assert (
+            client.post(
+                "/api/v1/scenarios", json={"scenario_type": "income_reduction", "change_pct": pct}
+            ).status_code
+            == 200
+        )
     first = client.get("/api/v1/scenarios/history?page=1&page_size=2").json()
     second = client.get("/api/v1/scenarios/history?page=2&page_size=2").json()
     assert first["pagination"] == {"page": 1, "page_size": 2, "total": 3, "pages": 2, "has_next": True}
