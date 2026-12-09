@@ -10,7 +10,7 @@
 
 Understand your spending, forecast your runway and test life decisions before you make them. Ask by typing or by voice. Every figure is computed from your own ledger, never guessed by a language model.
 
-**🔗 Live demo (Google Cloud Run): https://fintwin-web-REPLACE-WITH-YOUR-URL.a.run.app**
+**🔗 Live demo (Google Cloud Run): https://fintwin-web-hqpjy73goa-el.a.run.app**
 
 <br />
 
