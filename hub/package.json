@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test \"lib/__tests__/*.test.mts\"",
     "test:coverage": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/__tests__/**\" \"lib/__tests__/*.test.mts\"",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "next typegen && tsc --noEmit -p ."
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
