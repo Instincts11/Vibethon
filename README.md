@@ -14,7 +14,7 @@ Understand your spending, forecast your runway and test life decisions before yo
 
 <br />
 
-<img src="https://img.shields.io/badge/✅_tests-447_passing-22c55e?style=for-the-badge" alt="447 tests passing" />
+<img src="https://img.shields.io/badge/✅_tests-464_passing-22c55e?style=for-the-badge" alt="464 tests passing" />
 <img src="https://img.shields.io/badge/📈_coverage-82%25-10b981?style=for-the-badge" alt="82% backend coverage" />
 <img src="https://img.shields.io/badge/♿_WCAG-AA_contrast-0ea5e9?style=for-the-badge" alt="WCAG AA contrast" />
 <br />
@@ -123,7 +123,7 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 | **01 Code quality** | Layered services, typed contracts end to end, one error format, decisions recorded as ADRs | [`backend/app/services/`](backend/app/services) · [`hub/lib/api.ts`](hub/lib/api.ts) · [`docs/adr/`](docs/adr) |
 | **02 Security** | No secrets in code, validated inputs, scoped short-lived tokens, rate limits, IDOR tests, LLM guardrails | [Security](#-02-security) · [`docs/security.md`](docs/security.md) |
 | **03 Efficiency** | Deterministic answers before any AI call, Decimal maths, paginated queries, local speech models with capped threads | [Efficiency](#-03-efficiency) |
-| **04 Testing** | **447 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
+| **04 Testing** | **464 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
 | **05 Accessibility** | Semantic landmarks, skip link, 120+ ARIA attributes, keyboard navigation, WCAG AA contrast, reduced motion, voice as an alternative input | [Accessibility](#-05-accessibility) |
 | **06 Problem alignment** | Every feature answers "what happens to *my* money if…?"; the copilot refuses anything else | [The solution](#-the-solution-a-digital-twin-of-your-finances) |
 
@@ -156,18 +156,18 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 
 ### 🧪 04. Testing
 
-**447 automated tests, all passing.**
+**464 automated tests, all passing.**
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Backend (pytest) | **237**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
-| Web app (Node test runner) | **54** | Voice event parsing (malformed events dropped), browser voice routing (only verified answers reach the chat, thank-you ends the call), unclear-speech detection, speakable rupees and dates, error messages, browser-support checks |
+| Backend (pytest) | **245**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
+| Web app (Node test runner) | **63** | Voice event parsing (malformed events dropped), browser voice routing (only verified answers reach the chat, thank-you ends the call), unclear-speech detection, speakable rupees and dates, error messages, browser-support checks |
 | Voice agent (pytest) | **156** | Speech routing golden set (noise, unclear, cut-off, off-topic, thank-you), only verified answers reaching the chat, engine errors, quota fallback, and a real **round trip where Kokoro speaks a question and Whisper must hear it back word for word** |
 | Live end to end | script | [`smoke_e2e.py`](voice-agent/scripts/smoke_e2e.py) joins a real LiveKit room and checks the greeting, an off-topic refusal, background noise, one verified answer, and a warm goodbye |
 
 ```bash
-cd backend     && pip install -r requirements-dev.txt && pytest -q          # 237 tests + coverage
-cd hub         && npm test && npm run typecheck && npm run lint            # 54 tests, types, lint
+cd backend     && pip install -r requirements-dev.txt && pytest -q          # 245 tests + coverage
+cd hub         && npm test && npm run typecheck && npm run lint            # 63 tests, types, lint
 cd voice-agent && pip install -r requirements-dev.txt && pytest -q          # 156 tests
 ```
 

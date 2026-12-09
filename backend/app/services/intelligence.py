@@ -77,7 +77,9 @@ _ABOUT_USER = (
     " my ", " mine ", " our ", " ours ", " did i ", " have i ", " do i ", " am i ",
     " will i ", " can i afford", " i have ", " i've ", " i paid", " i spent", " i spend",
     " i saved", " i save", " i earn", " i bought", " i owe", " cost me", " costing me",
-    " we spent", " we spend", " we saved", " we paid", "last month", "this month",
+    " we spent", " we spend", " we saved", " we paid", " can we afford", " do we ",
+    " did we ", " have we ", " are we ", " will we ", " we have", " we owe", " we earn",
+    " we bought", " due ", " due?", "last month", "this month",
     "last week", "this week", "this year", "last year", " days ", " months ", "quarter",
     "lately", "so far",
 )

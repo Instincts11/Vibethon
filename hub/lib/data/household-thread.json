@@ -1,0 +1,61 @@
+{
+  "description": "Predefined @FinTwin answers for the landing page's household thread. Every figure is the demo household's real ledger (last month), as the live copilot computes it. Entries are in conversation order: after each answer, the next unanswered entry is suggested in the chat.",
+  "household": "Bhanu Priya's household",
+  "fallback": "I answer from your household's twin: spending, bills, goals, unusual charges, net worth and what-ifs.",
+  "entries": [
+    {
+      "id": "spending",
+      "question": "How much did we spend last month?",
+      "keywords": ["spend", "spent", "spending", "expense", "expenses", "total", "how much"],
+      "answer": "You spent ₹43,384 last month against ₹1,25,000 of income. That left ₹81,616 saved, a 65.3% savings rate."
+    },
+    {
+      "id": "biggest",
+      "question": "Where is most of our money going?",
+      "keywords": ["most", "biggest", "largest", "where", "category", "categories", "food", "dining", "going"],
+      "answer": "Food & Dining is the biggest share: ₹18,969, 43.7% of spending. Healthcare is next at ₹12,450, almost all of it one unusual charge."
+    },
+    {
+      "id": "unusual",
+      "question": "Anything unusual this month?",
+      "keywords": ["unusual", "anomaly", "anomalies", "strange", "odd", "suspicious", "fraud", "charge", "charges", "healthcare"],
+      "answer": "One charge stands out: a ₹12,450 healthcare payment against a usual ₹1,800. Worth confirming it was expected."
+    },
+    {
+      "id": "bills",
+      "question": "What bills do we have coming up?",
+      "keywords": ["bill", "bills", "due", "recurring", "subscription", "subscriptions", "emi", "electricity", "upcoming"],
+      "answer": "4 recurring payments, ₹29,448 a month: rent ₹25,000, electricity ₹2,800, internet ₹999 and Netflix ₹649."
+    },
+    {
+      "id": "goals",
+      "question": "Are we on track for our goals?",
+      "keywords": ["goal", "goals", "track", "target", "laptop", "emergency fund", "progress"],
+      "answer": "Laptop Upgrade is 60% there (₹12,000 of ₹20,000), Emergency Fund 50% (₹30,000 of ₹60,000) and Goa Trip 30% (₹15,000 of ₹50,000). Last month's ₹81,616 surplus is more than the ₹73,000 all three still need."
+    },
+    {
+      "id": "goa",
+      "question": "Can we afford the Goa trip now?",
+      "keywords": ["afford", "goa", "trip", "vacation", "holiday", "travel"],
+      "answer": "Yes. The Goa Trip needs ₹35,000 more, well within last month's ₹81,616 surplus, so it doesn't touch your ₹4,28,650 of liquid savings."
+    },
+    {
+      "id": "job-loss",
+      "question": "What if one of us loses a job?",
+      "keywords": ["job", "lose", "lost", "laid off", "salary", "income stops", "what if", "emergency"],
+      "answer": "In a 3-month job-loss simulation, your lowest balance would be ₹2,98,498, a low risk level. Liquid savings cover about 23 months of essentials. This is a simulation, not a guarantee."
+    },
+    {
+      "id": "net-worth",
+      "question": "What's our net worth?",
+      "keywords": ["net worth", "worth", "assets", "liabilities", "wealth", "own"],
+      "answer": "₹10,00,000: ₹12,50,000 in assets minus ₹2,50,000 in liabilities. ₹4,28,650 of it is liquid."
+    },
+    {
+      "id": "health",
+      "question": "How healthy are our finances?",
+      "keywords": ["health", "healthy", "score", "doing", "overall", "okay", "ok"],
+      "answer": "Your financial health score is 82 out of 100, Excellent. Reviewing the one unusual charge would lift it further."
+    }
+  ]
+}

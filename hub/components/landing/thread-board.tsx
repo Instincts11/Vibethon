@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import householdThread from "@/lib/data/household-thread.json";
+import { replyTo, type ThreadDataset, type ThreadEntry } from "@/lib/household-thread";
 import { MathUtils, Matrix4, Vector3 } from "three";
 import { api, type ForecastResponse, type HouseholdResponse, type OverviewResponse } from "@/lib/api";
 import { formatINR } from "@/lib/money";
@@ -507,12 +509,17 @@ function LineImage({ points }: { points: ForecastResponse["projection"] }) {
   );
 }
 
+const THREAD = householdThread as ThreadDataset;
+
 function Thread({ className = "", messages, title }: { className?: string; messages: { name: string; time: string; avatar: string; body: string }[]; title: string }) {
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
-  const [conversationId, setConversationId] = useState<string>();
-  const [turns, setTurns] = useState<{ question: string; body: string }[]>([]);
+  const [turns, setTurns] = useState<{ id: number; question: string; body: string }[]>([]);
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set());
+  const [suggested, setSuggested] = useState<ThreadEntry | null>(() => THREAD.entries[0] ?? null);
   const listRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   useEffect(() => {
     const list = listRef.current;
@@ -520,26 +527,27 @@ function Thread({ className = "", messages, title }: { className?: string; messa
     list.scrollTop = list.scrollHeight;
   }, [turns, pending]);
 
-  async function ask(event: FormEvent) {
-    event.preventDefault();
-    const question = draft.trim();
+  // Answers come from a predefined dataset (the demo household's real figures),
+  // so the thread works instantly, signed in or not, with no API call.
+  function send(question: string) {
     if (!question || pending) return;
     setDraft("");
     setPending(true);
-    setTurns((current) => [...current, { question, body: "" }]);
-    try {
-      const payload = await api.chat(question, conversationId);
-      setConversationId(payload.conversation_id);
-      setTurns((current) => current.map((turn, index) => (index === current.length - 1 ? { question, body: payload.answer } : turn)));
-    } catch {
-      setTurns((current) =>
-        current.map((turn, index) =>
-          index === current.length - 1 ? { question, body: "Intelligence couldn’t answer just now. Open Intelligence to ask your twin." } : turn,
-        ),
-      );
-    } finally {
+    const reply = replyTo(question, THREAD, answered);
+    const id = Date.now();
+    setTurns((current) => [...current, { id, question, body: "" }]);
+    setSuggested(null);
+    timerRef.current = window.setTimeout(() => {
+      setTurns((current) => current.map((turn) => (turn.id === id ? { ...turn, body: reply.answer } : turn)));
+      if (reply.entry) setAnswered((current) => new Set(current).add(reply.entry!.id));
+      setSuggested(reply.next);
       setPending(false);
-    }
+    }, 550);
+  }
+
+  function ask(event: FormEvent) {
+    event.preventDefault();
+    send(draft.trim());
   }
 
   return (
@@ -569,7 +577,7 @@ function Thread({ className = "", messages, title }: { className?: string; messa
           </div>
         ))}
         {turns.map((turn) => (
-          <div key={turn.question} className="space-y-4">
+          <div key={turn.id} className="space-y-4">
             <div className="flex gap-2.5">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700 dark:bg-zinc-700 dark:text-zinc-100">Y</span>
               <div className="min-w-0">
@@ -583,11 +591,33 @@ function Thread({ className = "", messages, title }: { className?: string; messa
               </span>
               <div className="min-w-0">
                 <p className="text-[13px] font-semibold leading-none text-violet-700 dark:text-violet-300">FinTwin</p>
-                <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">{turn.body || "Checking your twin…"}</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300" aria-live="polite">
+                  {turn.body || "Checking your twin…"}
+                </p>
               </div>
             </div>
           </div>
         ))}
+        {suggested && !pending ? (
+          <div className="flex gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-600 text-white">
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold leading-none text-violet-700 dark:text-violet-300">FinTwin</p>
+              <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">
+                {turns.length ? "Next, you could ask:" : "Try asking:"}
+              </p>
+              <button
+                type="button"
+                onClick={() => send(suggested.question)}
+                className="mt-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-left text-[12px] font-semibold text-violet-700 transition hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-violet-400/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
+              >
+                {suggested.question}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <form className="px-3 pb-2.5" onSubmit={ask}>

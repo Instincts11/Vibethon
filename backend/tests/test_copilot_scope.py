@@ -22,6 +22,11 @@ from app.services.seed import seed_demo
 
 IN_SCOPE = [
     "How much did I spend on food last month?",
+    # Household phrasing: "we" and "our" are the user too.
+    "What bills are due next?",
+    "Can we afford a 50000 vacation?",
+    "Are we on track for our goals?",
+    "Did we pay the electricity bill?",
     "How much did I save last month?",
     "What is my net worth?",
     "What's my health score?",
