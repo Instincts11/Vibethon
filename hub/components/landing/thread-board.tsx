@@ -545,6 +545,8 @@ function Thread({ className = "", messages, title }: { className?: string; messa
     }, 550);
   }
 
+  const showSuggestion = !draft && !pending && suggested !== null;
+
   function ask(event: FormEvent) {
     event.preventDefault();
     send(draft.trim());
@@ -598,40 +600,32 @@ function Thread({ className = "", messages, title }: { className?: string; messa
             </div>
           </div>
         ))}
-        {suggested && !pending ? (
-          <div className="flex gap-2.5">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-600 text-white">
-              <Sparkles className="h-3.5 w-3.5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[13px] font-semibold leading-none text-violet-700 dark:text-violet-300">FinTwin</p>
-              <p className="mt-1.5 text-[13px] leading-5 text-slate-600 dark:text-zinc-300">
-                {turns.length ? "Next, you could ask:" : "Try asking:"}
-              </p>
-              <button
-                type="button"
-                onClick={() => send(suggested.question)}
-                className="mt-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-left text-[12px] font-semibold text-violet-700 transition hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-violet-400/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
-              >
-                {suggested.question}
-              </button>
-            </div>
-          </div>
-        ) : null}
       </div>
 
       <form className="px-3 pb-2.5" onSubmit={ask}>
         <div className="rounded-2xl border border-violet-100 bg-violet-50/60 px-3.5 py-2.5 dark:border-white/10 dark:bg-[#0c0c0e]">
-          <label className="flex items-center gap-1.5 text-[13px]">
+          <div className="flex items-center gap-1.5 text-[13px]">
             <span className="shrink-0 font-semibold text-violet-600 dark:text-violet-400">@FinTwin</span>
+            {/* The next suggested question sits where the placeholder is; typing replaces it. */}
+            {showSuggestion ? (
+              <button
+                type="button"
+                onClick={() => send(suggested.question)}
+                aria-label={`Ask: ${suggested.question}`}
+                title={suggested.question}
+                className="min-w-0 shrink truncate rounded-full border border-violet-200 bg-white px-2.5 py-0.5 text-[12px] font-semibold text-violet-700 transition hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-violet-400/30 dark:bg-violet-500/10 dark:text-violet-200 dark:hover:bg-violet-500/20"
+              >
+                {suggested.question}
+              </button>
+            ) : null}
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Ask about this month"
+              placeholder={showSuggestion ? "" : "Ask about this month"}
               aria-label="Ask FinTwin in the household thread"
-              className="min-w-0 flex-1 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-200 dark:placeholder:text-zinc-500"
+              className="min-w-8 flex-1 bg-transparent text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-200 dark:placeholder:text-zinc-500"
             />
-          </label>
+          </div>
           <div className="mt-2 flex items-center gap-3 text-slate-400 dark:text-zinc-500">
             <Plus className="h-4 w-4" />
             <span className="text-[13px] font-semibold tracking-tight">Aa</span>
