@@ -54,6 +54,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: fitInit }} />
       </head>
       <body className="min-h-full bg-background font-sans text-foreground">
+        {/* First tab stop: keyboard and screen-reader users jump past the navigation. */}
+        <a href="#main-content" className="ft-skip-link">
+          Skip to main content
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>

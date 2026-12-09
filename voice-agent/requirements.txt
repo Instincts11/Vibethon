@@ -1,0 +1,11 @@
+# FinTwin voice agent (LiveKit Agents + local Whisper + local Kokoro voice). Python 3.11-3.12.
+# Speech runs inside the worker: free, no quota. Gemini speech is optional.
+livekit-agents[google,silero]~=1.9.1
+# Free, unlimited local text-to-speech (Apache-2.0). Model files are downloaded
+# on first start, or at image build time: python -m fintwin_voice.local_tts
+kokoro-onnx~=0.6.1
+# Free, unlimited local speech-to-text (MIT). Whisper base.en, downloaded on first
+# start or at image build time: python -m fintwin_voice.local_stt
+faster-whisper~=1.2.1
+httpx>=0.28,<1
+python-dotenv>=1.0

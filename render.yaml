@@ -27,6 +27,12 @@ services:
         sync: false # your key; leave empty to run with computed answers only
       - key: CORS_ORIGINS
         sync: false # the web app's URL, e.g. https://fintwin-web.onrender.com
+      - key: LIVEKIT_URL
+        sync: false # optional, enables voice chat: wss://<project>.livekit.cloud
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
 
   # Next.js web app. NEXT_PUBLIC_API_URL is built into the browser bundle, so
   # after changing it use "Clear build cache & deploy".
@@ -43,4 +49,30 @@ services:
         - hub/**
     envVars:
       - key: NEXT_PUBLIC_API_URL
+        sync: false # the API's URL + /api/v1, e.g. https://fintwin-api.onrender.com/api/v1
+
+  # Voice agent worker (optional): LiveKit around the API's verified chat engine.
+  # Speech runs inside the worker (Whisper listens, Kokoro speaks): free, with no
+  # per-request quota. Both models need ~2 GB RAM, so the standard plan;
+  # background workers need a paid Render plan in any case.
+  - type: worker
+    name: fintwin-voice
+    runtime: docker
+    plan: standard
+    region: singapore
+    dockerfilePath: ./voice-agent/Dockerfile
+    dockerContext: ./voice-agent
+    buildFilter:
+      paths:
+        - voice-agent/**
+    envVars:
+      - key: LIVEKIT_URL
+        sync: false # same three LiveKit values as the API
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false # optional: only if VOICE_STT_PROVIDER or VOICE_TTS_PROVIDER is gemini
+      - key: FINTWIN_API_URL
         sync: false # the API's URL + /api/v1, e.g. https://fintwin-api.onrender.com/api/v1

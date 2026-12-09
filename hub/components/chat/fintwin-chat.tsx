@@ -1,13 +1,20 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowUp,
+  AudioLines,
   Bot,
+  Check,
   Feather,
   LogIn,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Settings2,
   Sparkles,
   UserRound,
+  Volume2,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,8 +31,17 @@ import {
   type ReactNode,
 } from "react";
 import { FeatureTour, isTourQuestion, TOUR_QUESTION } from "@/components/chat/feature-tour";
-import { api, type ChatResponse } from "@/lib/api";
+import { type LiveNote, useVoiceSession } from "@/hooks/use-voice-session";
+import { api, type ChatResponse, type VoiceConfig } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import {
+  formatElapsed,
+  noticeLabel,
+  pickVoice,
+  statusLabel,
+  VOICE_PREF_KEY,
+  type VoiceAnswerEvent,
+} from "@/lib/voice";
 
 type ChatMessage = {
   error?: boolean;
@@ -35,6 +51,19 @@ type ChatMessage = {
   text: string;
   at: string;
   payload?: ChatResponse;
+  /** Asked and answered by voice. */
+  via?: "voice";
+  /** Voice answers carry these directly (the full payload stays server-side). */
+  insights?: string[];
+  ai?: ChatResponse["ai"];
+};
+
+type VoiceControls = ReturnType<typeof useVoiceSession> & {
+  available: boolean;
+  options: VoiceConfig["voices"];
+  chosen: string;
+  onChoose: (voice: string) => void;
+  onStart: () => void;
 };
 
 type ChatContextValue = {
@@ -96,6 +125,28 @@ function useFullscreenChat() {
   );
 }
 
+function subscribeStorage(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("fintwin-voice-pref", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("fintwin-voice-pref", callback);
+  };
+}
+
+function useVoicePref() {
+  const saved = useSyncExternalStore(
+    subscribeStorage,
+    () => window.localStorage.getItem(VOICE_PREF_KEY),
+    () => null,
+  );
+  const save = useCallback((voice: string) => {
+    window.localStorage.setItem(VOICE_PREF_KEY, voice);
+    window.dispatchEvent(new Event("fintwin-voice-pref"));
+  }, []);
+  return [saved, save] as const;
+}
+
 function clockLabel() {
   return new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
@@ -138,6 +189,60 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
       setMessages((current) => [...current, { role: "assistant", text, at: clockLabel(), error: true }]);
     },
   });
+
+  // ---- Voice chat (LiveKit + FinTwin voice agent) ----
+  const voiceConfig = useQuery({
+    queryKey: ["voice-config"],
+    queryFn: api.voiceConfig,
+    enabled: signedIn,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const voiceOptions = useMemo(
+    () => (voiceConfig.data?.enabled ? voiceConfig.data.voices : []),
+    [voiceConfig.data],
+  );
+  const [savedVoice, saveVoice] = useVoicePref();
+  const chosenVoice = pickVoice(
+    savedVoice,
+    voiceOptions.map((item) => item.id),
+    voiceConfig.data?.default_voice ?? "Kore",
+  );
+
+  // Only a verified answer from the user's data becomes a chat entry: exactly one
+  // question and one reply per spoken turn. Small talk, unclear audio, off-topic
+  // refusals and errors are spoken and shown briefly in the voice bar instead.
+  const onVoiceAnswer = useCallback((event: VoiceAnswerEvent) => {
+    const at = clockLabel();
+    if (event.conversation_id) setConversationId(event.conversation_id);
+    setMessages((current) => [
+      ...current,
+      { role: "user", text: event.question, at, via: "voice" },
+      { role: "assistant", text: event.answer, at, via: "voice", insights: event.insights, ai: event.ai },
+    ]);
+  }, []);
+  const voiceSession = useVoiceSession({ onAnswer: onVoiceAnswer });
+  const { start: startVoice, stop: stopVoice } = voiceSession;
+  const voice: VoiceControls = {
+    ...voiceSession,
+    available: signedIn && voiceOptions.length > 0,
+    options: voiceOptions,
+    chosen: chosenVoice,
+    onChoose: saveVoice,
+    onStart: () => void startVoice({ voice: chosenVoice, conversationId }),
+  };
+
+  // Signing out ends any live voice session (the mic must not outlive the account).
+  useEffect(() => {
+    if (!signedIn) void stopVoice();
+  }, [signedIn, stopVoice]);
+
+  // Closing the panel hides the voice controls, so it also ends voice chat:
+  // the microphone is never live without a visible way to stop it.
+  const closePanel = useCallback(() => {
+    setOpen(false);
+    void stopVoice();
+  }, [stopVoice]);
 
   const ask = useCallback(
     (value: string) => {
@@ -201,7 +306,8 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
         open={open}
         fullscreen={fullscreen}
         signedIn={signedIn}
-        onClose={() => setOpen(false)}
+        onClose={closePanel}
+        voice={voice}
         messages={messages}
         pending={chat.isPending}
         draft={draft}
@@ -211,7 +317,7 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
       <ChatLauncher
         open={open}
         hidden={open && fullscreen}
-        onToggle={() => setOpen((current) => !current)}
+        onToggle={() => (open ? closePanel() : setOpen(true))}
       />
     </ChatContext.Provider>
   );
@@ -271,11 +377,13 @@ function ChatPanel({
   draft,
   onDraft,
   onAsk,
+  voice,
 }: {
   open: boolean;
   fullscreen: boolean;
   signedIn: boolean;
   onClose: () => void;
+  voice: VoiceControls;
   messages: ChatMessage[];
   pending: boolean;
   draft: string;
@@ -285,6 +393,7 @@ function ChatPanel({
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
+  const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
 
   useEffect(() => {
     const thread = threadRef.current;
@@ -329,6 +438,26 @@ function ChatPanel({
             Online · Your Financial Intelligence Partner
           </p>
         </div>
+        {voice.available ? (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setVoiceMenuOpen((current) => !current)}
+              aria-label="Voice settings"
+              aria-expanded={voiceMenuOpen}
+              aria-controls="ft-voice-menu"
+              className="ft-chat-close"
+            >
+              <Settings2 className="h-4 w-4" />
+            </button>
+            {voiceMenuOpen ? (
+              <VoiceMenu
+                voice={voice}
+                onDone={() => setVoiceMenuOpen(false)}
+              />
+            ) : null}
+          </div>
+        ) : null}
         <button
           type="button"
           onClick={onClose}
@@ -393,15 +522,16 @@ function ChatPanel({
                 key={`${message.role}-${index}`}
                 at={message.at}
                 text={message.text}
+                voice={message.via === "voice"}
               />
             ) : (
-              <AssistantBubble key={`${message.role}-${index}`} at={message.at}>
+              <AssistantBubble key={`${message.role}-${index}`} at={message.at} voice={message.via === "voice"}>
                 <p className={message.error ? "text-rose-600 dark:text-rose-400" : undefined}>{message.text}</p>
-                {message.payload?.insights?.length ? (
+                {(message.payload?.insights ?? message.insights)?.length ? (
                   <div className="mt-3">
                     <p className="font-semibold">Key takeaways:</p>
                     <ul className="mt-1 space-y-1 text-slate-600 dark:text-zinc-300">
-                      {message.payload.insights.map((item) => (
+                      {(message.payload?.insights ?? message.insights ?? []).map((item) => (
                         <li key={item} className="flex gap-2">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
                           <span>{item}</span>
@@ -410,7 +540,10 @@ function ChatPanel({
                     </ul>
                   </div>
                 ) : null}
-                {message.payload?.ai ? <AnswerProvenance ai={message.payload.ai} /> : null}
+                {/* A greeting or a goodbye isn't computed from data: no provenance badge. */}
+                {(message.payload?.ai ?? message.ai) && (message.payload?.ai ?? message.ai)!.mode !== "smalltalk" ? (
+                  <AnswerProvenance ai={(message.payload?.ai ?? message.ai)!} />
+                ) : null}
               </AssistantBubble>
             ),
           )}
@@ -446,7 +579,8 @@ function ChatPanel({
 
       {signedIn ? (
         <>
-          <div className="ft-chat-suggestions">
+          {voice.active || voice.notice ? <VoiceBar voice={voice} /> : null}
+          <div className="ft-chat-suggestions" hidden={voice.active}>
             {SUGGESTIONS.map((item) => (
               <button
                 key={item.label}
@@ -486,9 +620,21 @@ function ChatPanel({
               value={draft}
               onChange={(event) => onDraft(event.target.value)}
               className="ft-chat-input"
-              placeholder="Ask anything about your finances..."
+              placeholder={voice.active ? "Speak, or type a question..." : "Ask anything about your finances..."}
               aria-label="Ask FinTwin AI"
             />
+            {/* While a session runs, its controls (mute, end) live in the voice bar. */}
+            {voice.available && !voice.active ? (
+              <button
+                type="button"
+                onClick={voice.onStart}
+                aria-label="Talk to FinTwin AI"
+                title="Talk instead of typing"
+                className="ft-chat-mic"
+              >
+                <Mic className="h-4 w-4" />
+              </button>
+            ) : null}
             <button
               type="submit"
               aria-label="Send"
@@ -504,12 +650,23 @@ function ChatPanel({
   );
 }
 
+function VoiceTag() {
+  return (
+    <span className="mr-1 inline-flex items-center gap-0.5 align-[-1px] text-[10px] font-semibold uppercase tracking-wide opacity-75">
+      <Mic className="h-3 w-3" aria-hidden />
+      <span className="sr-only">Spoken</span>
+    </span>
+  );
+}
+
 function AssistantBubble({
   children,
   at,
+  voice = false,
 }: {
   children: ReactNode;
   at: string;
+  voice?: boolean;
 }) {
   return (
     <div className="flex items-start gap-2">
@@ -520,6 +677,7 @@ function AssistantBubble({
         {children}
         {at ? (
           <p className="mt-1 text-right text-[10px] text-slate-400 dark:text-zinc-500">
+            {voice ? <VoiceTag /> : null}
             {at}
           </p>
         ) : null}
@@ -528,13 +686,16 @@ function AssistantBubble({
   );
 }
 
-function UserBubble({ text, at }: { text: string; at: string }) {
+function UserBubble({ text, at, voice = false }: { text: string; at: string; voice?: boolean }) {
   return (
     <div className="flex items-start justify-end gap-2">
       <div className="min-w-0 max-w-[85%] rounded-2xl rounded-tr-md bg-violet-600 px-3 py-2 text-[13px] leading-relaxed text-white">
         {text}
         {at ? (
-          <p className="mt-1 text-right text-[10px] text-violet-200">{at}</p>
+          <p className="mt-1 text-right text-[10px] text-violet-200">
+            {voice ? <VoiceTag /> : null}
+            {at}
+          </p>
         ) : null}
       </div>
       <span className="ft-chat-avatar ft-chat-avatar-user" aria-label="You">
@@ -547,16 +708,20 @@ function UserBubble({ text, at }: { text: string; at: string }) {
 
 /** Small badge telling the user where an answer came from and how it was checked. */
 function AnswerProvenance({ ai }: { ai: NonNullable<ChatResponse["ai"]> }) {
+  // A refusal is not an answer: never badge it as "computed from your records".
+  const refused = ai.mode === "blocked" || ai.mode === "out_of_scope";
   const label =
     ai.mode === "llm"
       ? `Worded by ${ai.provider ?? "AI"} · figures verified`
       : ai.mode === "blocked"
         ? "Safety filter · instructions ignored"
-        : "Computed from your records";
+        : ai.mode === "out_of_scope"
+          ? "Outside FinTwin's scope · not answered"
+          : "Computed from your records";
   const tone =
     ai.mode === "llm"
       ? "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/30"
-      : ai.mode === "blocked"
+      : refused
         ? "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"
         : "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30";
   const title =
@@ -566,9 +731,136 @@ function AnswerProvenance({ ai }: { ai: NonNullable<ChatResponse["ai"]> }) {
   return (
     <p className="mt-3">
       <span title={title} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ${tone}`}>
-        <span aria-hidden>{ai.mode === "llm" ? "✦" : ai.mode === "blocked" ? "!" : "✓"}</span>
+        <span aria-hidden>{ai.mode === "llm" ? "✦" : refused ? "!" : "✓"}</span>
         {label}
       </span>
     </p>
+  );
+}
+
+/** Live voice session controls, or the last voice notice. */
+function VoiceBar({ voice }: { voice: VoiceControls }) {
+  if (!voice.active && voice.notice) {
+    return (
+      <div
+        role={voice.notice.tone === "error" ? "alert" : "status"}
+        className="ft-voice-notice"
+        data-tone={voice.notice.tone}
+      >
+        <p className="min-w-0 flex-1">{voice.notice.text}</p>
+        <button type="button" onClick={voice.clearNotice} aria-label="Dismiss" className="ft-voice-icon-btn">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+  const label = statusLabel(voice.status, voice.agentState);
+  const speaking = voice.status === "live" && voice.agentState === "speaking";
+  const listening = voice.status === "live" && !speaking && voice.agentState !== "thinking";
+  return (
+    <div className="ft-voice-bar" data-state={voice.status === "live" ? voice.agentState : voice.status}>
+      <span className="ft-voice-orb" aria-hidden>
+        <AudioLines className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-[12.5px] font-semibold" aria-live="polite">
+          <span className="truncate">{voice.muted && listening ? "Muted" : label}</span>
+          {voice.startedAt ? <Elapsed since={voice.startedAt} /> : null}
+        </p>
+        {voice.liveNote && !voice.caption ? (
+          <LiveNoteLine note={voice.liveNote} />
+        ) : (
+          <p className="truncate text-[11.5px] opacity-75" aria-live="off">
+            {voice.caption || (listening && !voice.muted ? "Ask about spending, savings or a what-if." : "\u00a0")}
+          </p>
+        )}
+      </div>
+      {voice.audioBlocked ? (
+        <button type="button" onClick={() => void voice.unlockAudio()} className="ft-voice-chip">
+          <Volume2 className="h-3.5 w-3.5" /> Enable sound
+        </button>
+      ) : null}
+      <button
+        type="button"
+        onClick={() => void voice.toggleMute()}
+        aria-label={voice.muted ? "Unmute microphone" : "Mute microphone"}
+        aria-pressed={voice.muted}
+        className="ft-voice-icon-btn"
+        disabled={voice.status !== "live" && voice.status !== "reconnecting"}
+      >
+        {voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+      </button>
+      <button
+        type="button"
+        onClick={() => void voice.stop()}
+        aria-label="End voice chat"
+        className="ft-voice-icon-btn ft-voice-end"
+      >
+        <PhoneOff className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+/** A spoken turn that isn't in the chat: what was heard, and why there's no answer. */
+function LiveNoteLine({ note }: { note: LiveNote }) {
+  const label = noticeLabel(note.kind);
+  const detail = note.kind === "smalltalk" || !note.heard ? note.message : `“${note.heard}”`;
+  return (
+    <p className="ft-voice-note truncate text-[11.5px]" data-kind={note.kind} role="status" title={note.message}>
+      {label ? <span className="ft-voice-note-label">{label}</span> : null}
+      <span className="opacity-80">{detail}</span>
+    </p>
+  );
+}
+
+function Elapsed({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <span className="font-mono text-[11px] font-medium tabular-nums opacity-70" aria-hidden>
+      {formatElapsed((now - since) / 1000)}
+    </span>
+  );
+}
+
+function VoiceMenu({ voice, onDone }: { voice: VoiceControls; onDone: () => void }) {
+  return (
+    <div id="ft-voice-menu" role="dialog" aria-label="Voice settings" className="ft-voice-menu">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">
+        Assistant voice
+      </p>
+      <div role="radiogroup" aria-label="Assistant voice" className="mt-1.5 grid gap-1">
+        {voice.options.map((option) => {
+          const selected = option.id === voice.chosen;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => {
+                voice.onChoose(option.id);
+                onDone();
+              }}
+              className="ft-voice-option"
+              data-selected={selected ? "" : undefined}
+            >
+              <span className="font-semibold">{option.id}</span>
+              <span className="text-[11px] opacity-70">{option.style}</span>
+              {selected ? <Check className="ml-auto h-3.5 w-3.5" aria-hidden /> : null}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
+        {voice.active
+          ? "Applies to your next voice session."
+          : "Tap the mic to talk. It's only on while voice chat is open, and audio isn't recorded."}
+      </p>
+    </div>
   );
 }

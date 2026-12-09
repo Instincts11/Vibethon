@@ -103,11 +103,32 @@ limiter = _build_limiter()
 def classify_path(path: str) -> str:
     if "/auth/" in path:
         return "auth"
+    if "/voice/" in path:
+        return "voice"
     if any(token in path for token in ("/imports", "/transactions", "/accounts", "/goals", "/scenarios")):
         return "financial_write"
     if "/intelligence/" in path or "/reports/" in path:
         return "ai"
     return "general"
+
+
+def _token_identity(request: Request) -> str | None:
+    """Key signed-in traffic by account, not IP.
+
+    Many users can share one IP (offices, mobile carriers), and every voice turn
+    reaches the API from the voice agent's server, so per-IP buckets would make
+    users throttle each other. Only a valid signature counts: a forged token
+    falls back to the caller's IP.
+    """
+    header = request.headers.get("authorization") or ""
+    if not header.lower().startswith("bearer "):
+        return None
+    from app.core.security import TokenError, decode_access_token
+
+    try:
+        return f"user:{decode_access_token(header.split(' ', 1)[1].strip())}"
+    except TokenError:
+        return None
 
 
 def enforce_rate_limit(request: Request, user_id: str | None = None) -> None:
@@ -118,9 +139,10 @@ def enforce_rate_limit(request: Request, user_id: str | None = None) -> None:
         "financial_write": (settings.rate_limit_financial, settings.rate_limit_window_seconds),
         "ai": (settings.rate_limit_ai, settings.rate_limit_window_seconds),
         "general": (settings.rate_limit_general, settings.rate_limit_window_seconds),
+        "voice": (settings.rate_limit_voice, settings.rate_limit_window_seconds),
     }
     limit, window = limits[bucket]
-    identity = user_id or (request.client.host if request.client else "anonymous")
+    identity = user_id or _token_identity(request) or (request.client.host if request.client else "anonymous")
     key = f"{bucket}:{identity}:{request.url.path}"
     ok, retry_after = limiter.hit(key, limit, window)
     if not ok:

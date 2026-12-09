@@ -2,27 +2,33 @@ from fastapi import Depends, Header, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
-from app.core.security import TokenError, decode_access_token
+from app.core.security import VOICE_SCOPE, TokenError, decode_access_claims
 from app.database.session import get_db
 from app.models.user import User
 
 
-def get_current_user(
-    db: Session = Depends(get_db),
-    authorization: str | None = Header(default=None),
-    x_demo_user: str | None = Header(default=None, alias="X-Demo-User"),
+def _resolve_user(
+    db: Session,
+    authorization: str | None,
+    x_demo_user: str | None,
+    allowed_scopes: frozenset[str],
 ) -> User:
     settings = get_settings()
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
         try:
-            user_id = decode_access_token(token)
+            claims = decode_access_claims(token)
         except TokenError as exc:
             raise HTTPException(status_code=401, detail=exc.message) from exc
+        scope = claims.get("scp")
+        # Scoped tokens (e.g. the voice agent's) are least-privilege: only the
+        # routes that opt in accept them; a full session token has no scope.
+        if scope and scope not in allowed_scopes:
+            raise HTTPException(status_code=403, detail="This token is not allowed to use this endpoint.")
         user = (
             db.query(User)
             .options(joinedload(User.preferences))
-            .filter(User.id == user_id)
+            .filter(User.id == claims["sub"])
             .one_or_none()
         )
         if user is None:
@@ -48,6 +54,23 @@ def get_current_user(
             detail="Demo user is missing. Call POST /api/v1/demo/seed first.",
         )
     return user
+
+
+def get_current_user(
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(default=None),
+    x_demo_user: str | None = Header(default=None, alias="X-Demo-User"),
+) -> User:
+    return _resolve_user(db, authorization, x_demo_user, frozenset())
+
+
+def get_chat_user(
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(default=None),
+    x_demo_user: str | None = Header(default=None, alias="X-Demo-User"),
+) -> User:
+    """Like ``get_current_user`` but also accepts the voice agent's scoped token."""
+    return _resolve_user(db, authorization, x_demo_user, frozenset({VOICE_SCOPE}))
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:

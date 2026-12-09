@@ -34,7 +34,7 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
 
   return (
     <div className={`${display.variable} ft-app ft-auth-shell ${signup ? "ft-auth-shell--signup" : "ft-auth-shell--signin"}`}>
-      <div role="main" className={`ft-auth-stage ${signup ? "ft-auth-stage--flip" : ""}`}>
+      <div role="main" id="main-content" tabIndex={-1} className={`ft-auth-stage ${signup ? "ft-auth-stage--flip" : ""}`}>
         <section className="ft-auth-panel" aria-label={signup ? "Sign up" : "Sign in"}>
           <header className="ft-auth-top">
             <Link href="/" className="ft-auth-brand" aria-label="FinTwin AI home">

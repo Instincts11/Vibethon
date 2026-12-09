@@ -56,6 +56,15 @@ class Settings(BaseSettings):
     ai_input_cost_per_1k: float = 0.0
     ai_output_cost_per_1k: float = 0.0
 
+    # Voice chat (LiveKit). The API only mints room tokens; the speech side runs
+    # in the separate voice-agent worker. Voice is offered when all three are set.
+    livekit_url: str = ""
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
+    voice_agent_name: str = "fintwin-voice"
+    voice_session_max_seconds: int = 15 * 60
+    rate_limit_voice: int = 10
+
     # Background jobs
     job_workers: int = 1
     job_max_attempts: int = 3
@@ -77,6 +86,10 @@ class Settings(BaseSettings):
                 f"SECRET_KEY must be set to a random value of at least {MIN_PRODUCTION_SECRET_LENGTH} characters when APP_ENV=production."
             )
         return self
+
+    @property
+    def voice_enabled(self) -> bool:
+        return bool(self.livekit_url.strip() and self.livekit_api_key.strip() and self.livekit_api_secret.strip())
 
     @property
     def admin_email_set(self) -> set[str]:

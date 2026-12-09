@@ -163,6 +163,9 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ question, conversation_id: conversationId }),
     }),
+  voiceConfig: () => request<VoiceConfig>("/voice/config"),
+  voiceSession: (body: { voice?: string; conversation_id?: string }) =>
+    request<VoiceSessionResponse>("/voice/session", { method: "POST", body: JSON.stringify(body) }),
   forecasts: () => request<ForecastResponse>("/forecasts"),
   scenario: (scenarioType: string, delayDays = 30, expenseAmount?: string) =>
     request<ScenarioResponse>("/scenarios", {
@@ -456,13 +459,30 @@ export type ChatResponse = {
   conversation_id: string;
   deterministic_answer?: string;
   ai?: {
-    mode: "deterministic" | "llm" | "blocked";
+    mode: "deterministic" | "llm" | "blocked" | "out_of_scope" | "smalltalk";
     provider: string | null;
     model?: string;
     reason?: string;
     checks?: string[];
     usage?: { input_tokens: number; output_tokens: number; estimated_cost_usd: number };
   };
+};
+
+export type VoiceConfig = {
+  enabled: boolean;
+  max_session_seconds: number;
+  voices: { id: string; style: string }[];
+  default_voice: string;
+};
+
+export type VoiceSessionResponse = {
+  server_url: string;
+  participant_token: string;
+  room_name: string;
+  identity: string;
+  voice: string;
+  expires_at: number;
+  max_session_seconds: number;
 };
 
 export type ForecastResponse = {

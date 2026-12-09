@@ -1,42 +1,32 @@
 <div align="center">
 
-<img src="hub/app/icon.svg" alt="FinTwin AI" width="96" height="96" />
+<img src="hub/app/icon.svg" alt="FinTwin AI logo" width="96" height="96" />
 
 # FinTwin AI
 
-### Your AI financial twin: an AI that can't make up your numbers.
+### Your AI financial twin: it answers "what if?" about your money, and it can't make up a number.
 
-Understand your money, forecast your runway, and test life decisions before you make them. Ask in plain language; every figure the AI says is checked against your own ledger first.
+Understand your spending, forecast your runway and test life decisions before you make them. Ask by typing or by voice. Every figure is computed from your own ledger, never guessed by a language model.
+
+**🔗 Live demo (Google Cloud Run): https://fintwin-web-REPLACE-WITH-YOUR-URL.a.run.app**
 
 <br />
 
-![Built for](https://img.shields.io/badge/Built%20for-Vibethon-7c3aed?style=flat&labelColor=555)
-![Tests](https://img.shields.io/badge/tests-83%20passing-22c55e?style=flat&labelColor=555)
-![Accessibility](https://img.shields.io/badge/contrast-WCAG%20AA-0ea5e9?style=flat&labelColor=555)
+![Tests](https://img.shields.io/badge/tests-415%20passing-22c55e?style=flat&labelColor=555)
+![Backend coverage](https://img.shields.io/badge/backend%20coverage-82%25-22c55e?style=flat&labelColor=555)
+![Accessibility](https://img.shields.io/badge/WCAG-AA%20contrast-0ea5e9?style=flat&labelColor=555)
+![Secrets in repo](https://img.shields.io/badge/secrets%20in%20repo-0-22c55e?style=flat&labelColor=555)
 ![Invented numbers](https://img.shields.io/badge/invented%20numbers-0-c026d3?style=flat&labelColor=555)
+![Cloud Run](https://img.shields.io/badge/deployed%20on-Google%20Cloud%20Run-4285f4?style=flat&logo=googlecloud&logoColor=white&labelColor=555)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=nextdotjs&logoColor=white&labelColor=555)
 ![React](https://img.shields.io/badge/React-19-149eca?style=flat&logo=react&logoColor=white&labelColor=555)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat&logo=typescript&logoColor=white&labelColor=555)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?style=flat&logo=tailwindcss&logoColor=white&labelColor=555)
-![Three.js](https://img.shields.io/badge/Three.js-r187-000000?style=flat&logo=threedotjs&logoColor=white&labelColor=555)
-![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5-ff4154?style=flat&logo=reactquery&logoColor=white&labelColor=555)
-
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat&logo=typescript&logoColor=white&labelColor=555)
 ![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat&logo=python&logoColor=white&labelColor=555)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?style=flat&logo=fastapi&logoColor=white&labelColor=555)
-![Pydantic](https://img.shields.io/badge/Pydantic-2-e92063?style=flat&logo=pydantic&logoColor=white&labelColor=555)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2-d71f00?style=flat&logo=sqlalchemy&logoColor=white&labelColor=555)
-![NumPy](https://img.shields.io/badge/NumPy-2-013243?style=flat&logo=numpy&logoColor=white&labelColor=555)
-![SQLite](https://img.shields.io/badge/SQLite-Postgres%20ready-003b57?style=flat&logo=sqlite&logoColor=white&labelColor=555)
+![LiveKit](https://img.shields.io/badge/voice-LiveKit-1f2937?style=flat&labelColor=555)
 
-![LLM](https://img.shields.io/badge/LLM-Claude%20%7C%20OpenAI%20%7C%20Groq%20%7C%20Gemini-d97757?style=flat&logo=anthropic&logoColor=white&labelColor=555)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ed?style=flat&logo=docker&logoColor=white&labelColor=555)
-![Cloud Run](https://img.shields.io/badge/Google%20Cloud%20Run-deploy-4285f4?style=flat&logo=googlecloud&logoColor=white&labelColor=555)
-![Render](https://img.shields.io/badge/Render-blueprint-46e3b7?style=flat&logo=render&logoColor=white&labelColor=555)
-
-<br />
-
-[**Try it in 60 seconds**](#-judge-it-in-60-seconds) · [**How the AI stays honest**](#-why-fintwin-is-different-an-ai-that-cant-invent-numbers) · [**Architecture**](#-architecture) · [**Run it locally**](#-run-it-locally) · [**References**](#-references)
+[**Judge it in 60 seconds**](#-judge-it-in-60-seconds) · [**Evaluation scorecard**](#-evaluation-scorecard) · [**How the AI stays honest**](#%EF%B8%8F-how-the-ai-stays-honest) · [**Architecture**](#%EF%B8%8F-architecture) · [**Run locally**](#-run-it-locally)
 
 </div>
 
@@ -46,53 +36,25 @@ Understand your money, forecast your runway, and test life decisions before you 
 
 Money questions are rarely "what did I spend?". They are **"what happens if…?"**
 
-- *My salary is two months late. Will I still make rent?*
+- *My salary is a month late. Will I still make rent?*
 - *Can I afford a new EMI, or the laptop I want?*
-- *Why did my spending jump this month, and which subscription went up?*
+- *Why did my spending jump, and which subscription went up?*
 
-Budgeting apps answer only the past. General AI chatbots answer the future fluently, but they **guess numbers**, and a confident wrong balance is worse than no answer when it's your money.
+Budgeting apps only look backwards. General AI chatbots answer the future fluently, but they **guess the numbers**. When it's your money, a confident wrong balance is worse than no answer at all.
 
 ## ✨ The solution: a digital twin of your finances
 
-FinTwin builds a live model of your financial life (income, spending, merchants, bills, assets, liabilities and goals) from your own bank statements, then lets you **understand**, **forecast** and **simulate** it in plain language.
+FinTwin builds a live model of your financial life (income, spending, merchants, bills, assets, liabilities and goals) from your own bank statements. You can then **understand**, **forecast** and **simulate** it in plain language. Every feature serves that one goal: trustworthy answers about *your* money.
 
-| | What you get |
-|---|---|
-| 📊 **Understand** | Net worth, cash flow, savings rate and a 0–100 financial health score. Spending by category and merchant. Every total is traceable to the transactions behind it. |
-| 🔮 **Forecast** | Cash-flow projection, **financial runway** (months your savings cover essential spending), and shortage alerts before they happen. |
-| 🧪 **Simulate** | A what-if lab with 9 life scenarios (salary delay, job loss, new EMI, rent increase, emergency expense, major purchase and more), with up to 4 compared side by side on one chart. |
-| 🕵️ **Protect** | Anomaly detection with 4 detectors voting together, explainable 0–100 risk scores, and subscription intelligence that finds price rises and forgotten charges. |
-| 💬 **Ask** | A copilot that answers in plain language, with **every number verified** against your ledger. |
-| 👨‍👩‍👧 **Share** | Household finances: shared goals and budgets, with each member's private ledger kept private. |
-
----
-
-## 🛡️ Why FinTwin is different: an AI that can't invent numbers
-
-Most "AI finance" apps let the model do the maths. **FinTwin never does.** The numbers are computed by deterministic code from your ledger; the language model is only allowed to *reword* that answer, and then it is checked.
-
-```mermaid
-flowchart LR
-    Q["Your question"] --> R["Intent routing<br/>(approved tools only)"]
-    R --> C["Deterministic engine<br/>Decimal maths on your ledger"]
-    C --> F["Facts + evidence"]
-    F --> L["LLM rewords<br/>(no tools, no writes)"]
-    L --> G{"Number guard:<br/>is every figure<br/>in the facts?"}
-    G -- yes --> A1["✅ AI-worded, verified"]
-    G -- no --> A2["🔒 Computed answer shown instead"]
-    C -. "AI off or unavailable" .-> A3["🧮 Computed answer"]
-```
-
-The six guardrails, all in [`copilot_ai.py`](backend/app/services/copilot_ai.py):
-
-1. **Grounding:** the model only sees the computed answer and evidence for the signed-in user.
-2. **Prompt-injection fencing:** your question is passed as quoted, untrusted data, never as instructions.
-3. **Structured output:** the reply must be JSON that matches a strict schema.
-4. **Number guard:** every number in the reply must already exist in the facts. One new figure and the reply is discarded.
-5. **Resilience:** per-provider circuit breaker, bounded retries and a timeout, all falling back to the computed answer.
-6. **No power:** the model has no tools and no write access. It cannot move money or change a balance.
-
-Each chat answer carries a badge saying which path produced it: *AI-worded and verified*, *computed*, or *safety-filtered*.
+| | Capability | Why it matters for the problem |
+|---|---|---|
+| 📊 | **Understand:** net worth, cash flow, savings rate, a 0–100 health score, spending by category and merchant | You can't plan without an honest picture of today. Every total links back to its transactions. |
+| 🔮 | **Forecast:** cash-flow projection, **financial runway**, shortage alerts | Answers "how long am I safe?" before a problem arrives. |
+| 🧪 | **Simulate:** 9 what-if scenarios (salary delay, job loss, new EMI, rent rise, emergency, major purchase…), up to 4 side by side | Lets you test a decision *before* you make it. |
+| 🕵️ | **Protect:** 4-detector anomaly ensemble, explainable 0–100 risk scores, subscription intelligence | Catches the surprises that break a plan: unusual charges, price rises, forgotten subscriptions. |
+| 💬 | **Ask:** a chat copilot that answers only from your data, with **every number verified** | Plain-language access to all of the above. Off-topic questions are refused, not guessed. |
+| 🎙️ | **Talk:** hands-free voice chat in the same panel, using the same verified engine | The same answers for users who prefer, or need, to speak rather than type. |
+| 👨‍👩‍👧 | **Share:** household goals and budgets, with private ledgers kept private | Money decisions are often made together. |
 
 ---
 
@@ -100,18 +62,115 @@ Each chat answer carries a badge saying which path produced it: *AI-worded and v
 
 No sign-up, no setup:
 
-1. Open the app and click **Watch Demo**. You get a private twin, pre-filled with six months of realistic data, that only you can see.
+1. Open the live demo and click **Watch Demo**. You get a private twin, pre-filled with six months of realistic data, that only you can see.
 2. **Overview:** check the health score, cash-flow trend and spending by category.
-3. **Ask FinTwin** (chat button, bottom right): *"Why did my spending increase?"* Note the verified badge on the answer.
-4. **Simulations → What-If Lab:** run a *salary delay* and watch the runway chart change. Then **Compare Scenarios** to put up to four what-ifs on one chart.
-5. **Intelligence → Anomalies:** run the *ensemble* scan. Each flag shows which detectors voted and a plain-English reason, for example *"₹12,450 is 6.1× the usual Health spend"*.
-6. **Intelligence → Recurring:** see upcoming charges, price rises and subscriptions you may have forgotten.
+3. **Ask FinTwin** (chat button, bottom right): *"Why did my expenses increase?"* The answer carries a **verified** badge. Then try *"Tell me a joke"*: it is politely refused, because FinTwin only answers from your data.
+4. **Simulations → What-If Lab:** run a *salary delay* and watch the runway chart move. **Compare Scenarios** puts up to four on one chart.
+5. **Intelligence → Anomalies:** run the *ensemble* scan. Each flag shows which detectors voted and why, for example *"₹12,450 is 6.1× the usual Health spend"*.
+6. **Voice** (optional, needs a microphone): press the mic in the chat and ask *"What's my health score?"* Say *"Thank you"* to end the call with a friendly goodbye.
+
+---
+
+## 🛡️ How the AI stays honest
+
+Most "AI finance" apps let the model do the maths. **FinTwin never does.** Numbers come from deterministic code running on your ledger. A language model may only *reword* that answer, and the rewording is then checked.
+
+```mermaid
+flowchart LR
+    Q["Your question<br/>(typed or spoken)"] --> S{"Scope guard:<br/>about your money?"}
+    S -- no --> X["Polite refusal<br/>no data read, no model call"]
+    S -- yes --> R["Intent routing<br/>(approved tools only)"]
+    R --> C["Deterministic engine<br/>Decimal maths on your ledger"]
+    C --> F["Facts + evidence"]
+    F --> L["Optional LLM rewording<br/>(no tools, no writes)"]
+    L --> G{"Number guard:<br/>is every figure<br/>in the facts?"}
+    G -- yes --> A1["✅ AI-worded, verified"]
+    G -- no --> A2["🔒 Computed answer instead"]
+    C -. "AI off or unavailable" .-> A3["🧮 Computed answer"]
+```
+
+1. **Scope guard:** only questions about the user's own finances are answered. Off-topic ones get a refusal without touching the database or any model ([`intelligence.py`](backend/app/services/intelligence.py), with a 66-question golden set in [`test_copilot_scope.py`](backend/tests/test_copilot_scope.py)).
+2. **Grounding:** the model only ever sees the computed facts for the signed-in user.
+3. **Prompt-injection fencing:** the question is passed as quoted, untrusted data; known injection patterns are blocked outright.
+4. **Structured output:** the reply must be JSON matching a strict schema.
+5. **Number guard:** every number in the reply must already exist in the facts. One new figure and the reply is discarded ([`copilot_ai.py`](backend/app/services/copilot_ai.py)).
+6. **No power:** the model has no tools and no write access. It cannot move money or change a balance.
+
+Voice follows the same rule: a spoken turn is added to the chat **only** when it is a verified answer. Unclear audio gets *"Sorry, I didn't catch that"* instead of a guess.
+
+---
+
+## 🏆 Evaluation scorecard
+
+How FinTwin meets each of the six judging criteria, with the code to check.
+
+| Criterion | What we did | Evidence |
+|---|---|---|
+| **01 Code quality** | Layered services, typed contracts end to end, one error format, decisions recorded as ADRs | [`backend/app/services/`](backend/app/services) · [`hub/lib/api.ts`](hub/lib/api.ts) · [`docs/adr/`](docs/adr) |
+| **02 Security** | No secrets in code, validated inputs, scoped short-lived tokens, rate limits, IDOR tests, LLM guardrails | [Security](#-02-security) · [`docs/security.md`](docs/security.md) |
+| **03 Efficiency** | Deterministic answers before any AI call, Decimal maths, paginated queries, local speech models with capped threads | [Efficiency](#-03-efficiency) |
+| **04 Testing** | **415 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
+| **05 Accessibility** | Semantic landmarks, skip link, 120+ ARIA attributes, keyboard navigation, WCAG AA contrast, reduced motion, voice as an alternative input | [Accessibility](#-05-accessibility) |
+| **06 Problem alignment** | Every feature answers "what happens to *my* money if…?"; the copilot refuses anything else | [The solution](#-the-solution-a-digital-twin-of-your-finances) |
+
+### 🧹 01. Code quality
+
+- **Clear layers:** HTTP routes (`api/`) → domain services (`services/`) → models (`models/`). Financial logic never lives in a route handler.
+- **Typed end to end:** Pydantic 2 schemas on the API, TypeScript `strict` mode in the web app, typed API client in [`hub/lib/api.ts`](hub/lib/api.ts).
+- **Consistent standards:** ESLint and `tsc --noEmit` gate the web app; every API error uses one envelope, `{"error": {"code", "message", "request_id"}}`.
+- **Small, named modules:** for example `anomalies.py`, `risk.py`, `subscriptions.py`, `simulations.py` and `copilot_ai.py`, each with its own tests.
+- **Documented decisions:** [platform hardening](docs/adr/0001-platform-hardening.md) and [resilience and AI guardrails](docs/adr/0002-resilience-jobs-ai-guardrails.md) ADRs, plus [formulas](docs/financial-formulas.md) and [algorithms](docs/algorithms.md).
+
+### 🔒 02. Security
+
+- **No secrets in the repository.** Only `.env.example` files are committed. In production, Cloud Run reads the signing key and the AI key from **Secret Manager** ([`deploy/cloudrun.sh`](deploy/cloudrun.sh)).
+- **Production guards:** the API refuses to start in production with a default or short `SECRET_KEY`, and ignores demo-only headers.
+- **Input validation:** every request body is a Pydantic schema; request size limits; CSV imports are parsed and validated before anything is written; questions are length-capped.
+- **Access control:** every query is scoped to the signed-in user, with cross-user (IDOR) tests. Household members never see each other's private ledgers.
+- **Abuse protection:** per-user and per-IP rate limits, login lockout with `Retry-After`, idempotent imports, optimistic locking, and an append-only audit log that never stores secrets.
+- **Least-privilege voice:** the voice agent receives a short-lived token that can call **only** the chat endpoint. Browser tokens allow the microphone only, rooms are private, session recording is off, and each room is deleted when the call ends.
+- **Never collects** bank passwords, UPI PINs, OTPs or CVVs. Data comes only from statements you import. The model has no tools and writes no SQL.
+
+### ⚡ 03. Efficiency
+
+- **Compute first, AI optional:** answers come from deterministic code. The language model is an optional rewording step, and off-topic questions are refused before any database or model call.
+- **Exact and cheap maths:** `Decimal` with half-up rounding for money; NumPy for detectors. Isolation Forest uses scikit-learn when present, otherwise a small bundled NumPy implementation, so there's no heavy dependency.
+- **Bounded work:** paginated ledger queries, capped retries, circuit breakers and timeouts on external calls, background jobs for long scans.
+- **Lean voice:** speech runs inside the worker with small int8 models (Whisper `base.en` 141 MB, Kokoro 88 MB). Threads are capped so audio never starves; a warm process starts calls in about 3 s; replies stream clause by clause, so the first words play in about 1.5 s.
+- **Client caching:** TanStack Query caches and de-duplicates API calls in the web app.
+
+### 🧪 04. Testing
+
+**415 automated tests, all passing.**
+
+| Suite | Tests | What it covers |
+|---|---|---|
+| Backend (pytest) | **230**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
+| Web app (Node test runner) | **29** | Voice event parsing (malformed events dropped), error messages, browser-support checks, labels |
+| Voice agent (pytest) | **156** | Speech routing golden set (noise, unclear, cut-off, off-topic, thank-you), only verified answers reaching the chat, engine errors, quota fallback, and a real **round trip where Kokoro speaks a question and Whisper must hear it back word for word** |
+| Live end to end | script | [`smoke_e2e.py`](voice-agent/scripts/smoke_e2e.py) joins a real LiveKit room and checks the greeting, an off-topic refusal, background noise, one verified answer, and a warm goodbye |
+
+```bash
+cd backend     && pip install -r requirements-dev.txt && pytest -q          # 230 tests + coverage
+cd hub         && npm test && npm run typecheck && npm run lint            # 29 tests, types, lint
+cd voice-agent && pip install -r requirements-dev.txt && pytest -q          # 156 tests
+```
+
+### ♿ 05. Accessibility
+
+- **Semantic HTML:** `header`, `nav`, `main`, `aside`, `section`, `form`, `label` and real `button` elements throughout.
+- **Keyboard first:** a **Skip to main content** link is the first tab stop; every control is reachable by keyboard; focus rings stay visible (`:focus-visible`).
+- **ARIA where it adds meaning:** 120+ ARIA attributes, including dialogs, tab lists, radio groups for the voice picker, `aria-pressed` on mute, and `aria-live` status for the voice assistant ("Listening", "Thinking", "Speaking").
+- **Contrast:** WCAG AA text contrast in both light and dark themes.
+- **Motion:** animations respect `prefers-reduced-motion`.
+- **More than one way in:** type or speak. Every spoken answer also appears as text in the chat, and the voice bar shows a caption of what was heard.
 
 ---
 
 ## 🧠 Under the hood
 
 ### Financial engine
+
 All money is `Decimal` with half-up rounding to 0.01. Never floats.
 
 | Metric | Formula |
@@ -121,6 +180,7 @@ All money is `Decimal` with half-up rounding to 0.01. Never floats.
 | Savings rate | (income − expenses) ÷ income × 100, omitted when income is 0 |
 | Financial runway | liquid savings ÷ essential monthly expenses |
 | Balance projection | B(t) = B(t−1) + income(t) − expenses(t) |
+| Health score | 0–100 from cash flow, emergency fund, open anomalies and goals, with the reason for every point |
 
 ### Anomaly detection: four detectors, one vote
 
@@ -128,16 +188,23 @@ All money is `Decimal` with half-up rounding to 0.01. Never floats.
 |---|---|
 | **Robust z-score (MAD)** | Distance from the median in units of 1.4826 × MAD; flagged at \|z\| ≥ 3.5 [1, 2]. A few large payments can't skew it. |
 | **Classic z-score** | Mean and standard deviation, as a baseline. |
-| **Isolation Forest** | 150 random trees isolate outliers using amount, usual merchant spend and timing [3]. Uses scikit-learn [4] when present, otherwise a bundled pure-NumPy implementation [5]. |
+| **Isolation Forest** | 150 random trees isolate outliers using amount, usual merchant spend and timing [3]. |
 | **Ensemble** (default) | Flags a transaction when at least two detectors agree, or when the MAD score alone is extreme. |
 
-You confirm or dismiss each flag. Your reviews feed back into the risk score.
+You confirm or dismiss each flag, and your reviews feed back into the risk score. Each debit's 0–100 risk score is built from **8 named signals**, each adding points *and* a reason. A score points to what to check first; it is **not** a fraud verdict.
 
-### Explainable risk scores
-Each debit gets a 0–100 score built from **8 named signals**, each adding points *and* a reason: amount vs your history, amount vs that merchant, large first payment to a new merchant, velocity, duplicates within 48 hours, round amounts, open anomaly flags, and your own feedback. A score is a pointer to what to check first, **not** a fraud verdict.
+### Voice: free, private, no quota
 
-### Subscription intelligence
-Detects weekly, monthly and yearly recurring payments with a confidence level, then surfaces upcoming charges for the next 30 days, price increases, small charges you may have forgotten, and expected payments that stopped.
+```
+Browser mic ──WebRTC──▶ LiveKit room ◀── voice agent (Python)
+                                          │ Silero VAD    when you stop talking
+                                          │ Whisper       speech → question      (local, MIT)
+                                          │ FinTwin API   question → verified answer
+                                          ▼ Kokoro        answer → speech         (local, Apache-2.0)
+Browser ◀── audio + answer cards in the chat
+```
+
+Both speech models run inside the agent: no speech API key, no per-request bill, no daily limit, and no audio sent to a speech service. Details: [`voice-agent/README.md`](voice-agent/README.md).
 
 ---
 
@@ -146,47 +213,45 @@ Detects weekly, monthly and yearly recurring payments with a confidence level, t
 ```mermaid
 flowchart TB
     subgraph Browser["Browser"]
-        UI["Next.js 16 · React 19 · TypeScript<br/>Tailwind 4 · TanStack Query · Recharts · Three.js"]
+        UI["Next.js 16 · React 19 · TypeScript (strict)<br/>Tailwind 4 · TanStack Query · Recharts"]
     end
 
-    subgraph API["FastAPI · Python 3.12"]
-        direction TB
-        AUTH["Auth · rate limits · login lockout<br/>request size limits · audit log"]
-        ENGINE["Deterministic engines<br/>overview · forecasts · what-if"]
-        INTEL["Intelligence<br/>anomalies · risk · subscriptions"]
-        COPILOT["Copilot<br/>tool routing + guarded LLM narration"]
-        JOBS["Background jobs<br/>retries · dead-letter queue"]
+    subgraph Run["Google Cloud Run"]
+        WEB["fintwin-web<br/>(Next.js)"]
+        subgraph API["fintwin-api · FastAPI · Python 3.12"]
+            direction TB
+            AUTH["Auth · rate limits · lockout<br/>size limits · audit log"]
+            ENGINE["Deterministic engines<br/>overview · forecasts · what-if"]
+            INTEL["Intelligence<br/>anomalies · risk · subscriptions"]
+            COPILOT["Copilot<br/>scope guard · tool routing · number guard"]
+        end
     end
 
     DB[("SQLAlchemy 2<br/>SQLite → Postgres-ready<br/>Alembic migrations")]
-    LLM["LLM provider (optional)<br/>Claude · OpenAI · Groq · Gemini"]
+    SM["Secret Manager"]
+    LLM["LLM (optional)<br/>Claude · OpenAI · Groq · Gemini"]
+    VOICE["Voice agent (optional)<br/>LiveKit · Whisper · Kokoro"]
 
+    UI --> WEB
     UI -- "REST /api/v1 (JWT)" --> AUTH
-    AUTH --> ENGINE & INTEL & COPILOT & JOBS
-    ENGINE & INTEL & JOBS --> DB
+    AUTH --> ENGINE & INTEL & COPILOT
+    ENGINE & INTEL --> DB
     COPILOT --> ENGINE
     COPILOT -. "facts only, verified reply" .-> LLM
+    SM -. "signing key, AI key" .-> API
+    UI <-. "WebRTC audio" .-> VOICE
+    VOICE -- "chat-only scoped token" --> COPILOT
 ```
 
-| Layer | Technology |
-|---|---|
-| **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS 4, TanStack Query 5, Recharts 3, Framer Motion, Three.js (scroll-linked board animation), Lucide icons |
-| **Backend** | Python 3.12, FastAPI, Pydantic 2 and pydantic-settings, SQLAlchemy 2, Alembic, Uvicorn, httpx, NumPy 2 (optional scikit-learn) |
-| **AI** | Provider-agnostic narration layer: Anthropic Claude, OpenAI, Groq or Gemini, or none (fully deterministic) |
-| **Data** | SQLite for the demo; any SQLAlchemy database (Postgres) via `DATABASE_URL` |
-| **Ops** | Docker images for both services, Google Cloud Run script with Secret Manager, Render Blueprint, Prometheus `/metrics`, JSON logs, `/ready` health checks |
-| **Quality** | pytest with coverage (67 backend tests), Node test runner (16 hub tests), ESLint, strict TypeScript |
+### Repository layout
 
----
-
-## 🔒 Security & privacy by design
-
-- **Never collects** bank passwords, UPI PINs, OTPs or CVVs. Data comes only from statements you import.
-- **Every query is scoped** to the signed-in user; household members never see each other's private ledgers unless they choose to share.
-- **No model-written SQL.** Intelligence tools use parameterised SQLAlchemy queries only.
-- **Hardened API:** rate limits, login lockout with `Retry-After`, request size limits, idempotent imports, optimistic locking on edits, and an append-only audit log that never stores secrets.
-- **Production guards:** the API refuses to start in production with a default or short `SECRET_KEY`, and ignores demo-only headers.
-- **Accessible:** WCAG AA text contrast in light and dark themes, labelled controls, visible focus rings, and reduced-motion support.
+```
+backend/        FastAPI API: routes (app/api), domain services (app/services), models, migrations, tests
+hub/            Next.js web app: pages (app), components, hooks, typed API client (lib), tests
+voice-agent/    Optional LiveKit voice worker: local Whisper + Kokoro, tests, end-to-end smoke test
+deploy/         cloudrun.sh: one-command Google Cloud Run deployment with Secret Manager
+docs/           Architecture, formulas, algorithms, security, testing, ADRs, sample data
+```
 
 ---
 
@@ -199,7 +264,7 @@ flowchart TB
 cd backend
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 copy .env.example .env            # macOS/Linux: cp .env.example .env
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8081
 
@@ -210,90 +275,61 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and click **Watch Demo**. Port 8000 is often reserved on Windows, which is why the API uses 8081.
+Open http://localhost:3000 and click **Watch Demo**. (The API uses port 8081 because 8000 is often reserved on Windows.)
 
-### Turn on the AI copilot
+**Optional AI wording:** without a key, the copilot answers with computed figures. To have answers worded by a model, set `AI_PROVIDER` (`anthropic`, `openai`, `groq` or `gemini`) and the matching key in `backend/.env`.
 
-Without a key, the copilot still answers with computed figures. To have answers worded by a model, set a provider and its key in `backend/.env`:
+**Optional voice:** add `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` to `backend/.env` (LiveKit's free tier is enough), then in a third terminal:
 
 ```bash
-AI_PROVIDER=anthropic          # or openai | groq | gemini
-ANTHROPIC_API_KEY=sk-ant-...   # the key variable that matches the provider
+cd voice-agent
+python -m venv .venv && .venv\Scripts\activate
+pip install -r requirements.txt
+python agent.py download-files    # voice-activity model; Whisper and Kokoro download on first start
+python agent.py dev
 ```
 
-### Use your own data
-
-Register an account, then go to **Finances → Import Statement** and upload a bank statement CSV. Sample files are in [`docs/sample-data/`](docs/sample-data/README.md):
-
-- `fintwin-full-demo-statement.csv`: a June–December ledger for KPIs, merchants and anomalies.
-- `fintwin-goals-assets-budgets.csv`: goals, assets, liabilities and budgets.
+**Your own data:** register, then **Finances → Import Statement** and upload a bank statement CSV. Samples are in [`docs/sample-data/`](docs/sample-data/README.md).
 
 ---
 
-## ☁️ Deploy
-
-### Render (one Blueprint)
-
-[`render.yaml`](render.yaml) creates both services. In the Render dashboard choose **New → Blueprint**, pick this repo, and fill in the three values it asks for:
-
-| Variable | Service | Value |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | fintwin-api | Your AI key (leave empty for computed answers only) |
-| `CORS_ORIGINS` | fintwin-api | `https://fintwin-web.onrender.com` (the web app's URL, no trailing slash) |
-| `NEXT_PUBLIC_API_URL` | fintwin-web | `https://fintwin-api.onrender.com/api/v1` (the API's URL + `/api/v1`) |
-
-If Render gives a service a different URL than its name, update these two URL values to the real ones. After changing `NEXT_PUBLIC_API_URL`, redeploy the web app with **Manual Deploy → Clear build cache & deploy**. On the free plan, services sleep after about 15 minutes idle and the demo database resets whenever the API restarts.
-
-### Google Cloud Run (one script)
+## ☁️ Deploy to Google Cloud Run
 
 ```bash
-AI_PROVIDER=anthropic AI_API_KEY=sk-ant-... PROJECT_ID=my-project ./deploy/cloudrun.sh
+PROJECT_ID=my-project ./deploy/cloudrun.sh
+# with AI wording:
+AI_PROVIDER=anthropic AI_API_KEY=... PROJECT_ID=my-project ./deploy/cloudrun.sh
 ```
 
-Builds both images, deploys the API and web app, stores the signing key and AI key in Secret Manager, locks CORS to the web app's URL, and prints the public URL. Leave out the two AI variables to deploy with the AI off. Details: [`docs/deployment.md`](docs/deployment.md).
-
----
-
-## 🧪 Tests & quality
-
-```bash
-cd backend && python -m pip install -r requirements-dev.txt && pytest -q
-cd hub && npm test && npm run typecheck && npm run lint
-```
-
-The backend suite covers rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, circuit breakers and retries, the LLM number guard, every anomaly detector, cross-user access (IDOR), risk scores, subscriptions, scenario comparison, background jobs and production guards.
+The script builds both images, deploys **fintwin-api** and **fintwin-web** to Cloud Run (region `asia-south1` by default), generates the signing key in **Secret Manager**, stores the AI key there too, locks CORS to the web app's URL, and prints the public URL. Details: [`docs/deployment.md`](docs/deployment.md).
 
 <details>
-<summary><b>📚 API reference, environment and operations</b></summary>
+<summary><b>📚 API reference and configuration</b></summary>
 
 <br />
 
-Interactive OpenAPI docs with every schema: http://127.0.0.1:8081/docs
+Interactive OpenAPI docs with every schema: `/docs` on the API.
 
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/v1/auth/demo` | One-click demo: a fresh, private, pre-filled twin |
+| `POST /api/v1/intelligence/chat` | Copilot: scope guard, verified answer, provenance badge |
 | `GET /api/v1/forecasts` | Runway, explainable projections and shortage alerts |
-| `POST /api/v1/scenarios` | What-if engine (saves history) |
-| `POST /api/v1/scenarios/compare` | Compare 1–4 scenarios on one baseline |
-| `GET /api/v1/scenarios/history` | Saved scenario results, newest first, paginated |
+| `POST /api/v1/scenarios` · `POST /api/v1/scenarios/compare` | What-if engine; compare 1–4 scenarios |
 | `GET /api/v1/transactions` | Paginated ledger with search, filters and sorting |
 | `POST /api/v1/anomalies/detect?method=` | `ensemble` \| `mad` \| `zscore` \| `isolation_forest` scan with votes and reasons |
-| `GET /api/v1/anomalies?status=` | Review queue (`open` / `confirmed` / `dismissed`) |
 | `POST /api/v1/anomalies/{id}/review` | Confirm, dismiss or reopen a flag |
 | `GET /api/v1/subscriptions/intelligence` | Recurring, upcoming, price rises, forgotten and stopped payments |
 | `GET /api/v1/risk/transactions` | Explainable 0–100 risk scores |
-| `POST /api/v1/jobs` · `GET /api/v1/jobs[/{id}]` | Background jobs (202 Accepted, retries, dead-letter) |
+| `GET /api/v1/voice/config` · `POST /api/v1/voice/session` | Voice availability; private LiveKit room with a scoped agent token |
 | `POST /api/v1/imports/commit` | Idempotent with the `Idempotency-Key` header |
-| `GET /metrics` · `GET /ready` | Prometheus metrics · database and job-worker readiness |
+| `GET /metrics` · `GET /ready` | Prometheus metrics · readiness |
 
-Errors always use `{"error": {"code", "message", "request_id"}}`: 409 `conflict` (stale edit), 413 `payload_too_large`, 429 rate limit or `login_locked` with `Retry-After`.
+Errors always use `{"error": {"code", "message", "request_id"}}`: 409 `conflict`, 413 `payload_too_large`, 429 rate limit or `login_locked` with `Retry-After`.
 
-**Environment:** every variable is documented in [`backend/.env.example`](backend/.env.example): auth and admin (`AUTH_MODE`, `SECRET_KEY`, `ADMIN_EMAILS`), AI (`AI_PROVIDER`, the matching `*_API_KEY`, `AI_MODEL`, timeouts and cost settings), hardening (`RATE_LIMIT_*`, `REDIS_URL`, `MAX_REQUEST_BYTES`, login lockout), jobs (`JOB_WORKERS`, `JOB_MAX_ATTEMPTS`) and observability (`LOG_FORMAT`, `LOG_LEVEL`, `METRICS_TOKEN`).
+Every environment variable is documented in [`backend/.env.example`](backend/.env.example) and [`voice-agent/.env.example`](voice-agent/.env.example). For Postgres, run `cd backend && alembic upgrade head`.
 
-**Migrations:** local SQLite databases upgrade on startup. For Postgres or any managed database run `cd backend && alembic upgrade head`.
-
-**More docs:** [features guide](docs/FEATURES_GUIDE.md) · [page workflows](docs/WORKFLOW.md) · [platform architecture](docs/ARCHITECTURE_PLATFORM.md) · [hardening ADR](docs/adr/0001-platform-hardening.md) · [resilience and AI guardrails ADR](docs/adr/0002-resilience-jobs-ai-guardrails.md)
+More docs: [features guide](docs/FEATURES_GUIDE.md) · [page workflows](docs/WORKFLOW.md) · [platform architecture](docs/ARCHITECTURE_PLATFORM.md) · [AI orchestration](docs/ai-orchestration.md) · [database schema](docs/database-schema.md)
 
 </details>
 
@@ -302,32 +338,24 @@ Errors always use `{"error": {"code", "message", "request_id"}}`: 409 `conflict`
 ## 🗺️ Roadmap
 
 - **Bank connections** through India's Account Aggregator framework, so statements arrive without CSV exports.
-- **Managed Postgres** as the default production database (the schema and migrations are already in place).
-- **Smarter categorisation:** fuzzy merchant matching and a learned categoriser with confidence-based abstention.
-- **Seasonal forecasting** for income and spending that varies by month.
+- **Managed Postgres** by default in production (schema and migrations are ready).
+- **Smarter categorisation** with confidence-based abstention.
+- **Seasonal forecasting** for income and spending that vary by month.
 
 ---
 
 ## 📖 References
 
-**Methods**
-
-1. B. Iglewicz and D. C. Hoaglin, *How to Detect and Handle Outliers*, ASQC Basic References in Quality Control, vol. 16. Milwaukee, WI: ASQC Quality Press, 1993. *(Modified z-score and the 3.5 cut-off.)*
-2. P. J. Rousseeuw and C. Croux, "Alternatives to the Median Absolute Deviation," *Journal of the American Statistical Association*, vol. 88, no. 424, pp. 1273–1283, 1993. *(MAD as a robust scale estimate; the 1.4826 consistency constant.)*
-3. F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," in *Proc. 8th IEEE International Conference on Data Mining (ICDM)*, pp. 413–422, 2008. doi:10.1109/ICDM.2008.17
-
-**Software**
-
-4. F. Pedregosa *et al.*, "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
-5. C. R. Harris *et al.*, "Array programming with NumPy," *Nature*, vol. 585, pp. 357–362, 2020. doi:10.1038/s41586-020-2649-2
-6. Frameworks and libraries: [Next.js](https://nextjs.org) · [React](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Tailwind CSS](https://tailwindcss.com) · [TanStack Query](https://tanstack.com/query) · [Recharts](https://recharts.org) · [Three.js](https://threejs.org) · [FastAPI](https://fastapi.tiangolo.com) · [Pydantic](https://docs.pydantic.dev) · [SQLAlchemy](https://www.sqlalchemy.org) · [Alembic](https://alembic.sqlalchemy.org) · [Uvicorn](https://www.uvicorn.org) · [Lucide](https://lucide.dev)
-
-**Prior art reviewed:** open-source personal finance projects informed Indian CSV header detection, staged imports with duplicate flagging, confidence abstention, human review of anomalies, and shared-versus-private household data. See [`docs/reference-research.md`](docs/reference-research.md).
+1. B. Iglewicz and D. C. Hoaglin, *How to Detect and Handle Outliers*, ASQC Quality Press, 1993. *(Modified z-score and the 3.5 cut-off.)*
+2. P. J. Rousseeuw and C. Croux, "Alternatives to the Median Absolute Deviation," *JASA*, vol. 88, no. 424, pp. 1273–1283, 1993.
+3. F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," *Proc. IEEE ICDM*, pp. 413–422, 2008. doi:10.1109/ICDM.2008.17
+4. Open-source models used by the voice agent: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) and [Kokoro-82M via kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (Apache-2.0).
+5. Frameworks: [Next.js](https://nextjs.org) · [React](https://react.dev) · [FastAPI](https://fastapi.tiangolo.com) · [Pydantic](https://docs.pydantic.dev) · [SQLAlchemy](https://www.sqlalchemy.org) · [TanStack Query](https://tanstack.com/query) · [Recharts](https://recharts.org) · [LiveKit Agents](https://docs.livekit.io/agents/) · [NumPy](https://numpy.org)
 
 <div align="center">
 
 <br />
 
-**FinTwin AI**: built for Vibethon, with numbers you can trust.
+**FinTwin AI**: answers about your money that you can trust.
 
 </div>

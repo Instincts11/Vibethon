@@ -36,14 +36,27 @@ def verify_password(password: str, stored: str | None) -> bool:
     return hmac.compare_digest(candidate.hex(), digest)
 
 
-def create_access_token(user_id: str) -> str:
+#: Scope of the short-lived token handed to the voice agent. It may only ask the
+#: copilot questions (see ``get_chat_user``); every other route refuses it.
+VOICE_SCOPE = "voice"
+
+
+def create_access_token(user_id: str, *, ttl_seconds: int = TOKEN_TTL_SECONDS, scope: str | None = None) -> str:
     header = _b64({"alg": "HS256", "typ": "JWT"})
-    payload = _b64({"sub": user_id, "exp": int(time.time()) + TOKEN_TTL_SECONDS})
+    claims: dict = {"sub": user_id, "exp": int(time.time()) + ttl_seconds}
+    if scope:
+        claims["scp"] = scope
+    payload = _b64(claims)
     signature = _sign(f"{header}.{payload}")
     return f"{header}.{payload}.{signature}"
 
 
 def decode_access_token(token: str) -> str:
+    return decode_access_claims(token)["sub"]
+
+
+def decode_access_claims(token: str) -> dict:
+    """Verify signature and expiry; return the claims (``sub`` is guaranteed)."""
     try:
         header, payload, signature = token.split(".")
     except ValueError as exc:
@@ -60,7 +73,7 @@ def decode_access_token(token: str) -> str:
     subject = claims.get("sub")
     if not isinstance(subject, str) or not subject:
         raise TokenError("Sign in required.")
-    return subject
+    return claims
 
 
 def _sign(message: str) -> str:

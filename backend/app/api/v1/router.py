@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import router as auth_router
 from app.core import metrics
 from app.core.config import get_settings
-from app.core.dependencies import get_current_user, require_admin
+from app.core.dependencies import get_chat_user, get_current_user, require_admin
 from app.core.rate_limit import limiter
 from app.core.resilience import breaker_snapshots
 from app.database.session import get_db
@@ -18,6 +18,7 @@ from app.models.user import User
 from app.services.anomalies import detect_amount_anomalies, list_anomalies, review_anomaly
 from app.services.audit import write_audit
 from app.services import feedback as feedback_service
+from app.services import voice as voice_service
 from app.services.finance import (
     compare_periods,
     compute_overview,
@@ -43,6 +44,11 @@ router.include_router(auth_router, prefix="/auth", tags=["auth"])
 class ChatRequest(BaseModel):
     question: str = Field(min_length=2)
     conversation_id: str | None = None
+
+
+class VoiceSessionRequest(BaseModel):
+    voice: str | None = Field(default=None, max_length=20)
+    conversation_id: str | None = Field(default=None, max_length=64)
 
 
 class ScenarioRequest(BaseModel):
@@ -239,9 +245,44 @@ def analytics_cashflow(
 def intelligence_chat(
     payload: ChatRequest,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    # Also accepts the voice agent's chat-only token (see services/voice.py).
+    user: User = Depends(get_chat_user),
 ) -> dict:
     return chat(db, user, payload.question, payload.conversation_id)
+
+
+@router.get("/voice/config")
+def voice_config() -> dict:
+    """Whether voice chat is available, and the voices the UI may offer."""
+    return voice_service.voice_config(get_settings())
+
+
+@router.post("/voice/session")
+def voice_session(
+    payload: VoiceSessionRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Mint a LiveKit token for a private room with the FinTwin voice agent dispatched."""
+    try:
+        session = voice_service.create_voice_session(
+            get_settings(), user, voice=payload.voice, conversation_id=payload.conversation_id
+        )
+    except voice_service.VoiceNotConfigured as exc:
+        raise HTTPException(status_code=503, detail={"code": "voice_not_configured", "message": str(exc)}) from exc
+    metrics.inc("fintwin_voice_sessions_total", {"voice": session.voice})
+    write_audit(
+        db,
+        action="voice.session_start",
+        resource_type="voice_session",
+        resource_id=session.room_name,
+        user_id=user.id,
+        metadata={"voice": session.voice},
+        request_id=getattr(request.state, "request_id", None),
+        commit=True,
+    )
+    return session.as_dict()
 
 
 @router.get("/intelligence/conversations")
