@@ -11,11 +11,19 @@
 # AI_PROVIDER is one of anthropic | openai | groq | gemini. Re-running without
 # AI_API_KEY keeps the key already stored.
 #
+# Keep data across restarts with a free hosted Postgres (e.g. Neon) by passing
+# its connection string once; it is stored in Secret Manager, never in a file:
+#   DATABASE_URL='postgresql://...' PROJECT_ID=my-project ./deploy/cloudrun.sh
+# Without it, the API uses SQLite in the instance's /tmp (fine for demos).
+#
 # Needs: gcloud (logged in), openssl. Safe to re-run: every step is idempotent.
 set -euo pipefail
 
 PROJECT_ID="${PROJECT_ID:?Set PROJECT_ID to your Google Cloud project id}"
 REGION="${REGION:-asia-south1}"
+# The API runs next to its database: every page makes many small queries, so a
+# cross-region hop (Mumbai -> Singapore) per query adds seconds. Neon's nearest
+# region to India is AWS Singapore, so with DATABASE_URL the API defaults there.
 API_SERVICE="${API_SERVICE:-fintwin-api}"
 WEB_SERVICE="${WEB_SERVICE:-fintwin-web}"
 REPO="${REPO:-fintwin}"
@@ -24,6 +32,10 @@ ADMIN_EMAILS="${ADMIN_EMAILS:-}"
 AI_PROVIDER="$(printf '%s' "${AI_PROVIDER:-none}" | tr '[:upper:]' '[:lower:]')"
 AI_API_KEY="${AI_API_KEY:-}"
 AI_SECRET_NAME="${AI_SECRET_NAME:-fintwin-ai-key}"
+DATABASE_URL="${DATABASE_URL:-}"
+DB_SECRET_NAME="${DB_SECRET_NAME:-fintwin-database-url}"
+if [ -n "$DATABASE_URL" ]; then API_REGION="${API_REGION:-asia-southeast1}"; fi
+API_REGION="${API_REGION:-$REGION}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 gcloud config set project "$PROJECT_ID" >/dev/null
@@ -69,13 +81,31 @@ case "$AI_PROVIDER" in
   *) echo "Unknown AI_PROVIDER '${AI_PROVIDER}'. Use anthropic, openai, groq, gemini or none." >&2; exit 1 ;;
 esac
 
+if [ -n "$DATABASE_URL" ]; then
+  echo "› Storing the database URL in Secret Manager…"
+  if gcloud secrets describe "$DB_SECRET_NAME" >/dev/null 2>&1; then
+    printf '%s' "$DATABASE_URL" | gcloud secrets versions add "$DB_SECRET_NAME" --data-file=- >/dev/null
+  else
+    printf '%s' "$DATABASE_URL" | gcloud secrets create "$DB_SECRET_NAME" --data-file=- >/dev/null
+  fi
+fi
+if gcloud secrets describe "$DB_SECRET_NAME" >/dev/null 2>&1; then
+  gcloud secrets add-iam-policy-binding "$DB_SECRET_NAME" \
+    --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+    --role=roles/secretmanager.secretAccessor >/dev/null
+  SECRETS="${SECRETS},DATABASE_URL=${DB_SECRET_NAME}:latest"
+  echo "› Database: hosted Postgres (data survives restarts)."
+else
+  echo "› Database: SQLite in /tmp (resets on restart). Pass DATABASE_URL to keep data."
+fi
+
 echo "› Deploying API ($API_SERVICE)…"
-# One instance: the demo SQLite database lives in that instance's /tmp.
-gcloud run deploy "$API_SERVICE" --source "$ROOT/backend" --region "$REGION" \
+# One instance: in-memory rate limits (and SQLite, when used) live in it.
+gcloud run deploy "$API_SERVICE" --source "$ROOT/backend" --region "$API_REGION" \
   --allow-unauthenticated --max-instances 1 --memory 512Mi \
   --set-secrets "$SECRETS" \
   --set-env-vars "^|^APP_ENV=production|AUTH_MODE=demo|ADMIN_EMAILS=${ADMIN_EMAILS}|AI_PROVIDER=${AI_PROVIDER}"
-API_URL="$(gcloud run services describe "$API_SERVICE" --region "$REGION" --format='value(status.url)')"
+API_URL="$(gcloud run services describe "$API_SERVICE" --region "$API_REGION" --format='value(status.url)')"
 
 echo "› Building web image against ${API_URL}/api/v1…"
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/${WEB_SERVICE}:$(date +%Y%m%d%H%M%S)"
@@ -86,9 +116,13 @@ echo "› Deploying web app ($WEB_SERVICE)…"
 gcloud run deploy "$WEB_SERVICE" --image "$IMAGE" --region "$REGION" \
   --allow-unauthenticated --memory 512Mi
 WEB_URL="$(gcloud run services describe "$WEB_SERVICE" --region "$REGION" --format='value(status.url)')"
+# Cloud Run serves each service at two addresses; allow both, and nothing else.
+WEB_URLS="$(gcloud run services describe "$WEB_SERVICE" --region "$REGION" \
+  --format='value(metadata.annotations."run.googleapis.com/urls")' | tr -d '[]" ')"
+WEB_ORIGINS="${WEB_URLS:-$WEB_URL}"
 
-echo "› Allowing only the web app origin on the API (CORS)…"
-gcloud run services update "$API_SERVICE" --region "$REGION" --update-env-vars "CORS_ORIGINS=${WEB_URL}"
+echo "› Allowing only the web app origins on the API (CORS)…"
+gcloud run services update "$API_SERVICE" --region "$API_REGION" --update-env-vars "^|^CORS_ORIGINS=${WEB_ORIGINS}"
 
 cat <<DONE
 

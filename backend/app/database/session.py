@@ -1,4 +1,6 @@
+import ssl
 from collections.abc import Generator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -10,9 +12,37 @@ class Base(DeclarativeBase):
     pass
 
 
+def engine_url(raw: str) -> tuple[str, bool]:
+    """(SQLAlchemy URL, needs TLS) for a database URL as hosts hand it out.
+
+    Postgres uses pg8000, a pure-Python driver: no compiled library, so it runs
+    anywhere. libpq-only query options (`sslmode`, `channel_binding`) are
+    removed; `sslmode=require` (Neon's default) becomes a verified TLS context.
+    """
+    for prefix in ("postgres://", "postgresql://", "postgresql+psycopg://", "postgresql+pg8000://"):
+        if raw.startswith(prefix):
+            parts = urlsplit("postgresql+pg8000://" + raw[len(prefix):])
+            query = dict(parse_qsl(parts.query))
+            tls = query.pop("sslmode", "disable") not in {"disable", "allow", "prefer"}
+            query.pop("channel_binding", None)
+            return urlunsplit(parts._replace(query=urlencode(query))), tls
+    return raw, False
+
+
+def engine_options(url: str, tls: bool) -> dict:
+    if url.startswith("sqlite"):
+        return {"connect_args": {"check_same_thread": False}}
+    # Serverless Postgres (e.g. Neon) suspends when idle and drops connections:
+    # test each pooled connection before use and recycle them well before that.
+    options: dict = {"pool_pre_ping": True, "pool_recycle": 240, "pool_size": 5, "max_overflow": 5}
+    if tls:
+        options["connect_args"] = {"ssl_context": ssl.create_default_context()}
+    return options
+
+
 settings = get_settings()
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, future=True, connect_args=connect_args)
+DATABASE_URL, _TLS = engine_url(settings.database_url)
+engine = create_engine(DATABASE_URL, future=True, **engine_options(DATABASE_URL, _TLS))
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
 

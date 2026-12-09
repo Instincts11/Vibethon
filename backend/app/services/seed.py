@@ -74,19 +74,27 @@ def user_needs_static_twin(db: Session, user: User) -> bool:
 
 
 def _ensure_global_categories(db: Session) -> dict[str, TransactionCategory]:
-    categories: dict[str, TransactionCategory] = {}
-    for name, kind, color, essential in CATEGORY_DEFS:
-        category = db.scalar(
+    # One query, then one batched insert for any missing: each statement is a
+    # network round trip on a hosted database, and every demo click runs this.
+    names = [name for name, *_ in CATEGORY_DEFS]
+    categories = {
+        category.name: category
+        for category in db.scalars(
             select(TransactionCategory).where(
                 TransactionCategory.user_id.is_(None),
-                TransactionCategory.name == name,
+                TransactionCategory.name.in_(names),
             )
         )
-        if category is None:
-            category = TransactionCategory(user_id=None, name=name, kind=kind, color=color, is_essential=essential)
-            db.add(category)
-            db.flush()
-        categories[name] = category
+    }
+    missing = [
+        TransactionCategory(user_id=None, name=name, kind=kind, color=color, is_essential=essential)
+        for name, kind, color, essential in CATEGORY_DEFS
+        if name not in categories
+    ]
+    if missing:
+        db.add_all(missing)
+        db.flush()
+        categories.update({category.name: category for category in missing})
     return categories
 
 
@@ -108,23 +116,20 @@ def populate_static_twin(db: Session, user: User, *, commit: bool = True) -> Use
 
     categories = _ensure_global_categories(db)
 
-    merchants: dict[str, Merchant] = {}
-    for name, brand, category_name, aliases in MERCHANT_DEFS:
-        merchant = db.scalar(
-            select(Merchant).where(Merchant.user_id == user.id, Merchant.canonical_name == name)
-        )
-        if merchant is None:
-            merchant = Merchant(
-                user_id=user.id,
-                canonical_name=name,
-                brand=brand,
-                default_category_id=categories[category_name].id,
-            )
-            db.add(merchant)
-            db.flush()
-            for alias in aliases:
-                db.add(MerchantAlias(merchant_id=merchant.id, alias=alias))
-        merchants[name] = merchant
+    merchants: dict[str, Merchant] = {
+        merchant.canonical_name: merchant
+        for merchant in db.scalars(select(Merchant).where(Merchant.user_id == user.id))
+    }
+    new_merchants = [
+        (Merchant(user_id=user.id, canonical_name=name, brand=brand, default_category_id=categories[category_name].id), aliases)
+        for name, brand, category_name, aliases in MERCHANT_DEFS
+        if name not in merchants
+    ]
+    if new_merchants:
+        db.add_all([merchant for merchant, _ in new_merchants])
+        db.flush()  # one batched insert assigns every id
+        db.add_all([MerchantAlias(merchant_id=merchant.id, alias=alias) for merchant, aliases in new_merchants for alias in aliases])
+        merchants.update({merchant.canonical_name: merchant for merchant, _ in new_merchants})
 
     savings = FinancialAccount(
         user_id=user.id,

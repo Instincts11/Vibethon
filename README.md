@@ -14,7 +14,7 @@ Understand your spending, forecast your runway and test life decisions before yo
 
 <br />
 
-<img src="https://img.shields.io/badge/✅_tests-440_passing-22c55e?style=for-the-badge" alt="440 tests passing" />
+<img src="https://img.shields.io/badge/✅_tests-443_passing-22c55e?style=for-the-badge" alt="443 tests passing" />
 <img src="https://img.shields.io/badge/📈_coverage-82%25-10b981?style=for-the-badge" alt="82% backend coverage" />
 <img src="https://img.shields.io/badge/♿_WCAG-AA_contrast-0ea5e9?style=for-the-badge" alt="WCAG AA contrast" />
 <br />
@@ -123,7 +123,7 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 | **01 Code quality** | Layered services, typed contracts end to end, one error format, decisions recorded as ADRs | [`backend/app/services/`](backend/app/services) · [`hub/lib/api.ts`](hub/lib/api.ts) · [`docs/adr/`](docs/adr) |
 | **02 Security** | No secrets in code, validated inputs, scoped short-lived tokens, rate limits, IDOR tests, LLM guardrails | [Security](#-02-security) · [`docs/security.md`](docs/security.md) |
 | **03 Efficiency** | Deterministic answers before any AI call, Decimal maths, paginated queries, local speech models with capped threads | [Efficiency](#-03-efficiency) |
-| **04 Testing** | **440 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
+| **04 Testing** | **443 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
 | **05 Accessibility** | Semantic landmarks, skip link, 120+ ARIA attributes, keyboard navigation, WCAG AA contrast, reduced motion, voice as an alternative input | [Accessibility](#-05-accessibility) |
 | **06 Problem alignment** | Every feature answers "what happens to *my* money if…?"; the copilot refuses anything else | [The solution](#-the-solution-a-digital-twin-of-your-finances) |
 
@@ -150,22 +150,23 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 - **Compute first, AI optional:** answers come from deterministic code. The language model is an optional rewording step, and off-topic questions are refused before any database or model call.
 - **Exact and cheap maths:** `Decimal` with half-up rounding for money; NumPy for detectors. Isolation Forest uses scikit-learn when present, otherwise a small bundled NumPy implementation, so there's no heavy dependency.
 - **Bounded work:** paginated ledger queries, capped retries, circuit breakers and timeouts on external calls, background jobs for long scans.
+- **Few round trips:** creating a demo twin takes 21 SQL statements, down from 73, by batching look-ups and inserts; pooled database connections are health-checked and recycled before the serverless database idles them out.
 - **Lean voice:** speech runs inside the worker with small int8 models (Whisper `base.en` 141 MB, Kokoro 88 MB). Threads are capped so audio never starves; a warm process starts calls in about 3 s; replies stream clause by clause, so the first words play in about 1.5 s.
 - **Client caching:** TanStack Query caches and de-duplicates API calls in the web app.
 
 ### 🧪 04. Testing
 
-**440 automated tests, all passing.**
+**443 automated tests, all passing.**
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Backend (pytest) | **234**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
+| Backend (pytest) | **237**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
 | Web app (Node test runner) | **50** | Voice event parsing (malformed events dropped), browser voice routing (only verified answers reach the chat, thank-you ends the call), unclear-speech detection, speakable rupees and dates, error messages, browser-support checks |
 | Voice agent (pytest) | **156** | Speech routing golden set (noise, unclear, cut-off, off-topic, thank-you), only verified answers reaching the chat, engine errors, quota fallback, and a real **round trip where Kokoro speaks a question and Whisper must hear it back word for word** |
 | Live end to end | script | [`smoke_e2e.py`](voice-agent/scripts/smoke_e2e.py) joins a real LiveKit room and checks the greeting, an off-topic refusal, background noise, one verified answer, and a warm goodbye |
 
 ```bash
-cd backend     && pip install -r requirements-dev.txt && pytest -q          # 234 tests + coverage
+cd backend     && pip install -r requirements-dev.txt && pytest -q          # 237 tests + coverage
 cd hub         && npm test && npm run typecheck && npm run lint            # 50 tests, types, lint
 cd voice-agent && pip install -r requirements-dev.txt && pytest -q          # 156 tests
 ```
@@ -250,7 +251,7 @@ flowchart TB
         end
     end
 
-    DB[("SQLAlchemy 2<br/>SQLite → Postgres-ready<br/>Alembic migrations")]
+    DB[("Neon serverless Postgres (free tier)<br/>SQLAlchemy 2 · pg8000<br/>SQLite for local dev")]
     SM["Secret Manager"]
     LLM["LLM (optional)<br/>Claude · OpenAI · Groq · Gemini"]
     VOICE["Voice agent (optional)<br/>LiveKit · Whisper · Kokoro"]
@@ -322,9 +323,11 @@ python agent.py dev
 PROJECT_ID=my-project ./deploy/cloudrun.sh
 # with AI wording:
 AI_PROVIDER=anthropic AI_API_KEY=... PROJECT_ID=my-project ./deploy/cloudrun.sh
+# with a free Neon Postgres database, so data survives restarts:
+DATABASE_URL='postgresql://...neon.tech/neondb?sslmode=require' PROJECT_ID=my-project ./deploy/cloudrun.sh
 ```
 
-The script builds both images, deploys **fintwin-api** and **fintwin-web** to Cloud Run (region `asia-south1` by default), generates the signing key in **Secret Manager**, stores the AI key there too, locks CORS to the web app's URL, and prints the public URL. Details: [`docs/deployment.md`](docs/deployment.md).
+The script builds both images, deploys **fintwin-web** to Cloud Run in Mumbai (`asia-south1`) and **fintwin-api** next to its database (Singapore, `asia-southeast1`, when `DATABASE_URL` is set: one round trip per query instead of a cross-region hop, which took dashboard requests from about 10 s to about 1 s), generates the signing key in **Secret Manager**, stores the AI key and database URL there too, locks CORS to the web app's two Cloud Run addresses, and prints the public URL. The live demo runs entirely on free tiers: Cloud Run, Neon Postgres, Groq and browser speech. Details: [`docs/deployment.md`](docs/deployment.md).
 
 <details>
 <summary><b>📚 API reference and configuration</b></summary>
@@ -361,7 +364,7 @@ More docs: [features guide](docs/FEATURES_GUIDE.md) · [page workflows](docs/WOR
 ## 🗺️ Roadmap
 
 - **Bank connections** through India's Account Aggregator framework, so statements arrive without CSV exports.
-- **Managed Postgres** by default in production (schema and migrations are ready).
+- **Read replicas and point-in-time restore** on Neon as usage grows (production already runs on Postgres).
 - **Smarter categorisation** with confidence-based abstention.
 - **Seasonal forecasting** for income and spending that vary by month.
 
