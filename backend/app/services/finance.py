@@ -54,6 +54,16 @@ def period_totals(transactions: list[Transaction]) -> tuple[Decimal, Decimal]:
     return money(income), money(expenses)
 
 
+#: Below this many rows (or with no income yet), the current month is too early to summarise.
+MIN_ROWS_FOR_THIS_MONTH = 10
+
+
+def _month_too_early(start: date, end: date, income: Decimal, transactions: list[Transaction]) -> bool:
+    """True when the automatic period landed on a month with too little data to read well."""
+    this_month = start.day == 1 and start.year == end.year and start.month == end.month
+    return this_month and (income == ZERO or len(transactions) < MIN_ROWS_FOR_THIS_MONTH)
+
+
 def owned_accounts(db: Session, user: User) -> list[FinancialAccount]:
     return db.scalars(select(FinancialAccount).where(FinancialAccount.user_id == user.id)).all()
 
@@ -75,6 +85,14 @@ def compute_overview(
         start, end, label = resolve_period(period_key, tz, fy)
     transactions = db.scalars(_txns(db, user.id, start, end)).all()
     income, expenses = period_totals(transactions)
+    if period_key == "auto" and _month_too_early(start, end, income, transactions):
+        # Early in a month (no salary yet, a handful of rows) "this month" reads as
+        # a collapse: income -100%, negative cash flow. Open on last month instead.
+        last_start, last_end, last_label = resolve_period("last_month", tz, fy)
+        last_transactions = db.scalars(_txns(db, user.id, last_start, last_end)).all()
+        if last_transactions:
+            start, end, label, transactions = last_start, last_end, last_label, last_transactions
+            income, expenses = period_totals(transactions)
 
     accounts = owned_accounts(db, user)
     assets = db.scalars(select(Asset).where(Asset.user_id == user.id)).all()
@@ -416,7 +434,7 @@ def _health_score(income: Decimal, expenses: Decimal, runway: Decimal | None, an
         flags.append({"label": "No major anomalies", "ok": True})
     else:
         score -= 6
-        flags.append({"label": f"{len(open_anomalies)} anomalies to review", "ok": False})
+        flags.append({"label": f"{len(open_anomalies)} {'anomaly' if len(open_anomalies) == 1 else 'anomalies'} to review", "ok": False})
     flags.append({"label": "On track goals", "ok": True})
     score = max(0, min(100, score))
     label = "Excellent" if score >= 80 else "Good" if score >= 65 else "Needs attention"

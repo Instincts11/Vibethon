@@ -14,7 +14,7 @@ Understand your spending, forecast your runway and test life decisions before yo
 
 <br />
 
-<img src="https://img.shields.io/badge/✅_tests-415_passing-22c55e?style=for-the-badge" alt="415 tests passing" />
+<img src="https://img.shields.io/badge/✅_tests-440_passing-22c55e?style=for-the-badge" alt="440 tests passing" />
 <img src="https://img.shields.io/badge/📈_coverage-82%25-10b981?style=for-the-badge" alt="82% backend coverage" />
 <img src="https://img.shields.io/badge/♿_WCAG-AA_contrast-0ea5e9?style=for-the-badge" alt="WCAG AA contrast" />
 <br />
@@ -67,7 +67,7 @@ FinTwin builds a live model of your financial life (income, spending, merchants,
 | 🧪 | **Simulate:** 9 what-if scenarios (salary delay, job loss, new EMI, rent rise, emergency, major purchase…), up to 4 side by side | Lets you test a decision *before* you make it. |
 | 🕵️ | **Protect:** 4-detector anomaly ensemble, explainable 0–100 risk scores, subscription intelligence | Catches the surprises that break a plan: unusual charges, price rises, forgotten subscriptions. |
 | 💬 | **Ask:** a chat copilot that answers only from your data, with **every number verified** | Plain-language access to all of the above. Off-topic questions are refused, not guessed. |
-| 🎙️ | **Talk:** hands-free voice chat in the same panel, using the same verified engine | The same answers for users who prefer, or need, to speak rather than type. |
+| 🎙️ | **Talk:** hands-free voice chat in the same panel, using the same verified engine, free in any Chrome or Edge browser | The same answers for users who prefer, or need, to speak rather than type. |
 | 👨‍👩‍👧 | **Share:** household goals and budgets, with private ledgers kept private | Money decisions are often made together. |
 
 ---
@@ -81,7 +81,7 @@ No sign-up, no setup:
 3. **Ask FinTwin** (chat button, bottom right): *"Why did my expenses increase?"* The answer carries a **verified** badge. Then try *"Tell me a joke"*: it is politely refused, because FinTwin only answers from your data.
 4. **Simulations → What-If Lab:** run a *salary delay* and watch the runway chart move. **Compare Scenarios** puts up to four on one chart.
 5. **Intelligence → Anomalies:** run the *ensemble* scan. Each flag shows which detectors voted and why, for example *"₹12,450 is 6.1× the usual Health spend"*.
-6. **Voice** (optional, needs a microphone): press the mic in the chat and ask *"What's my health score?"* Say *"Thank you"* to end the call with a friendly goodbye.
+6. **Voice** (Chrome or Edge, needs a microphone): press the mic in the chat and ask *"What's my health score?"* Say *"Thank you"* to end the call with a friendly goodbye.
 
 ---
 
@@ -123,7 +123,7 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 | **01 Code quality** | Layered services, typed contracts end to end, one error format, decisions recorded as ADRs | [`backend/app/services/`](backend/app/services) · [`hub/lib/api.ts`](hub/lib/api.ts) · [`docs/adr/`](docs/adr) |
 | **02 Security** | No secrets in code, validated inputs, scoped short-lived tokens, rate limits, IDOR tests, LLM guardrails | [Security](#-02-security) · [`docs/security.md`](docs/security.md) |
 | **03 Efficiency** | Deterministic answers before any AI call, Decimal maths, paginated queries, local speech models with capped threads | [Efficiency](#-03-efficiency) |
-| **04 Testing** | **415 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
+| **04 Testing** | **440 automated tests**, 82% backend coverage, golden sets for scope and speech, a live end-to-end voice test | [Testing](#-04-testing) · [`docs/testing.md`](docs/testing.md) |
 | **05 Accessibility** | Semantic landmarks, skip link, 120+ ARIA attributes, keyboard navigation, WCAG AA contrast, reduced motion, voice as an alternative input | [Accessibility](#-05-accessibility) |
 | **06 Problem alignment** | Every feature answers "what happens to *my* money if…?"; the copilot refuses anything else | [The solution](#-the-solution-a-digital-twin-of-your-finances) |
 
@@ -155,18 +155,18 @@ How FinTwin meets each of the six judging criteria, with the code to check.
 
 ### 🧪 04. Testing
 
-**415 automated tests, all passing.**
+**440 automated tests, all passing.**
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Backend (pytest) | **230**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
-| Web app (Node test runner) | **29** | Voice event parsing (malformed events dropped), error messages, browser-support checks, labels |
+| Backend (pytest) | **234**, 82% line coverage | Formulas, anomaly detectors, risk scores, subscriptions, scenarios, rate limits, login lockout, idempotency, optimistic locking, audit-log immutability, IDOR, production guards, LLM number guard, voice tokens, and a **golden set** of in-scope, off-topic, greeting and closing questions with the tool each must reach |
+| Web app (Node test runner) | **50** | Voice event parsing (malformed events dropped), browser voice routing (only verified answers reach the chat, thank-you ends the call), unclear-speech detection, speakable rupees and dates, error messages, browser-support checks |
 | Voice agent (pytest) | **156** | Speech routing golden set (noise, unclear, cut-off, off-topic, thank-you), only verified answers reaching the chat, engine errors, quota fallback, and a real **round trip where Kokoro speaks a question and Whisper must hear it back word for word** |
 | Live end to end | script | [`smoke_e2e.py`](voice-agent/scripts/smoke_e2e.py) joins a real LiveKit room and checks the greeting, an off-topic refusal, background noise, one verified answer, and a warm goodbye |
 
 ```bash
-cd backend     && pip install -r requirements-dev.txt && pytest -q          # 230 tests + coverage
-cd hub         && npm test && npm run typecheck && npm run lint            # 29 tests, types, lint
+cd backend     && pip install -r requirements-dev.txt && pytest -q          # 234 tests + coverage
+cd hub         && npm test && npm run typecheck && npm run lint            # 50 tests, types, lint
 cd voice-agent && pip install -r requirements-dev.txt && pytest -q          # 156 tests
 ```
 
@@ -207,7 +207,16 @@ All money is `Decimal` with half-up rounding to 0.01. Never floats.
 
 You confirm or dismiss each flag, and your reviews feed back into the risk score. Each debit's 0–100 risk score is built from **8 named signals**, each adding points *and* a reason. A score points to what to check first; it is **not** a fraud verdict.
 
-### Voice: free, private, no quota
+### Voice: free, two ways, no quota
+
+Voice chat picks the best engine available, and both cost nothing:
+
+| Mode | When | How it works |
+|---|---|---|
+| **Browser voice** (live demo) | No voice server configured | The browser's built-in speech recognition (Web Speech API) hears the question, the **same verified chat endpoint** answers it, and the browser's speech synthesis reads it aloud. No server, no key, no bill. |
+| **Voice agent** | LiveKit configured | A Python worker runs local open-source models, shown below. No audio leaves your infrastructure. |
+
+Both modes behave the same: only verified answers enter the chat, unclear speech gets *"Sorry, I didn't catch that"*, off-topic questions are refused, and *"thank you"* ends the call with a warm goodbye.
 
 ```
 Browser mic ──WebRTC──▶ LiveKit room ◀── voice agent (Python)
@@ -218,7 +227,7 @@ Browser mic ──WebRTC──▶ LiveKit room ◀── voice agent (Python)
 Browser ◀── audio + answer cards in the chat
 ```
 
-Both speech models run inside the agent: no speech API key, no per-request bill, no daily limit, and no audio sent to a speech service. Details: [`voice-agent/README.md`](voice-agent/README.md).
+In agent mode, both speech models run inside the agent: no speech API key, no per-request bill, no daily limit, and no audio sent to a speech service. Details: [`voice-agent/README.md`](voice-agent/README.md).
 
 ---
 

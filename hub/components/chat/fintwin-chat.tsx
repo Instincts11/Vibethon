@@ -31,6 +31,7 @@ import {
   type ReactNode,
 } from "react";
 import { FeatureTour, isTourQuestion, TOUR_QUESTION } from "@/components/chat/feature-tour";
+import { browserVoiceAvailable, useBrowserVoice, useBrowserVoices } from "@/hooks/use-browser-voice";
 import { type LiveNote, useVoiceSession } from "@/hooks/use-voice-session";
 import { api, type ChatResponse, type VoiceConfig } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -58,8 +59,10 @@ type ChatMessage = {
   ai?: ChatResponse["ai"];
 };
 
-type VoiceControls = ReturnType<typeof useVoiceSession> & {
+type VoiceControls = Omit<ReturnType<typeof useVoiceSession>, "start"> & {
   available: boolean;
+  /** "agent": LiveKit voice agent. "browser": the browser's own speech, no server. */
+  mode: "agent" | "browser";
   options: VoiceConfig["voices"];
   chosen: string;
   onChoose: (voice: string) => void;
@@ -190,7 +193,9 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // ---- Voice chat (LiveKit + FinTwin voice agent) ----
+  // ---- Voice chat ----
+  // With a LiveKit voice agent configured, voice runs through it. Otherwise it
+  // runs free in the browser (Web Speech API), answered by the same endpoint.
   const voiceConfig = useQuery({
     queryKey: ["voice-config"],
     queryFn: api.voiceConfig,
@@ -202,11 +207,16 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
     () => (voiceConfig.data?.enabled ? voiceConfig.data.voices : []),
     [voiceConfig.data],
   );
+  const agentVoice = voiceOptions.length > 0;
+  const browserCapable = useSyncExternalStore(noSubscribe, browserVoiceAvailable, () => false);
+  const browserMode = signedIn && !agentVoice && !voiceConfig.isLoading && browserCapable;
+  const browserVoices = useBrowserVoices(browserMode);
+  const menuOptions = agentVoice ? voiceOptions : browserVoices;
   const [savedVoice, saveVoice] = useVoicePref();
   const chosenVoice = pickVoice(
     savedVoice,
-    voiceOptions.map((item) => item.id),
-    voiceConfig.data?.default_voice ?? "Kore",
+    menuOptions.map((item) => item.id),
+    agentVoice ? (voiceConfig.data?.default_voice ?? "Kore") : (browserVoices[0]?.id ?? ""),
   );
 
   // Only a verified answer from the user's data becomes a chat entry: exactly one
@@ -221,12 +231,20 @@ export function FinTwinChatProvider({ children }: { children: ReactNode }) {
       { role: "assistant", text: event.answer, at, via: "voice", insights: event.insights, ai: event.ai },
     ]);
   }, []);
-  const voiceSession = useVoiceSession({ onAnswer: onVoiceAnswer });
-  const { start: startVoice, stop: stopVoice } = voiceSession;
+  const agentSession = useVoiceSession({ onAnswer: onVoiceAnswer });
+  const browserSession = useBrowserVoice({ onAnswer: onVoiceAnswer });
+  const voiceSession = agentVoice ? agentSession : browserSession;
+  const { start: startVoice } = voiceSession;
+  const { stop: stopAgentVoice } = agentSession;
+  const { stop: stopBrowserVoice } = browserSession;
+  const stopVoice = useCallback(async () => {
+    await Promise.all([stopAgentVoice(), stopBrowserVoice()]);
+  }, [stopAgentVoice, stopBrowserVoice]);
   const voice: VoiceControls = {
     ...voiceSession,
-    available: signedIn && voiceOptions.length > 0,
-    options: voiceOptions,
+    available: signedIn && (agentVoice || browserMode),
+    mode: agentVoice ? "agent" : "browser",
+    options: menuOptions,
     chosen: chosenVoice,
     onChoose: saveVoice,
     onStart: () => void startVoice({ voice: chosenVoice, conversationId }),
@@ -438,7 +456,7 @@ function ChatPanel({
             Online · Your Financial Intelligence Partner
           </p>
         </div>
-        {voice.available ? (
+        {voice.available && voice.options.length > 0 ? (
           <div className="relative">
             <button
               type="button"
@@ -827,6 +845,11 @@ function Elapsed({ since }: { since: number }) {
   );
 }
 
+/** `browserVoiceAvailable` never changes while the page is open. */
+function noSubscribe() {
+  return () => undefined;
+}
+
 function VoiceMenu({ voice, onDone }: { voice: VoiceControls; onDone: () => void }) {
   return (
     <div id="ft-voice-menu" role="dialog" aria-label="Voice settings" className="ft-voice-menu">
@@ -859,7 +882,9 @@ function VoiceMenu({ voice, onDone }: { voice: VoiceControls; onDone: () => void
       <p className="mt-2 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
         {voice.active
           ? "Applies to your next voice session."
-          : "Tap the mic to talk. It's only on while voice chat is open, and audio isn't recorded."}
+          : voice.mode === "browser"
+            ? "Tap the mic to talk. Your browser's built-in speech service turns your voice into text; FinTwin never records audio."
+            : "Tap the mic to talk. It's only on while voice chat is open, and audio isn't recorded."}
       </p>
     </div>
   );

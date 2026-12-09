@@ -103,7 +103,7 @@ export default function OverviewPage() {
                 As of {data.as_of}
               </span>
               <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-violet-100 dark:bg-white/5 dark:text-zinc-400 dark:ring-white/10">
-                {data.accounts.length} accounts · {ledgerRows.length} ledger rows
+                {data.accounts.length} accounts · {ledgerRows.length} ledger {ledgerRows.length === 1 ? "row" : "rows"}
               </span>
             </div>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-4xl">
@@ -530,7 +530,7 @@ export default function OverviewPage() {
               footnote={
                 data.spending_by_category[0]
                   ? `${data.spending_by_category[0].name} leads this period`
-                  : `${ledgerRows.length} ledger rows in view`
+                  : `${ledgerRows.length} ledger ${ledgerRows.length === 1 ? "row" : "rows"} in view`
               }
             />
             <MiniStat
@@ -1323,7 +1323,7 @@ export default function OverviewPage() {
               {data.period.label}.
             </p>
             <p className="mt-4 text-sm font-semibold text-violet-700 dark:text-violet-300">
-              As of {data.as_of} · {ledgerRows.length} ledger rows in view
+              As of {data.as_of} · {ledgerRows.length} ledger {ledgerRows.length === 1 ? "row" : "rows"} in view
             </p>
           </div>
           <div className="flex flex-col rounded-2xl bg-violet-50/90 p-5 dark:bg-white/5">

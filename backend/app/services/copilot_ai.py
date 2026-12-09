@@ -37,7 +37,7 @@ logger = logging.getLogger("fintwin.copilot_ai")
 
 PROVIDERS: dict[str, dict[str, str]] = {
     "openai": {"url": "https://api.openai.com/v1/chat/completions", "model": "gpt-4o-mini", "key": "openai_api_key"},
-    "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "model": "llama-3.3-70b-versatile", "key": "groq_api_key"},
+    "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "model": "openai/gpt-oss-120b", "key": "groq_api_key"},
     "gemini": {
         "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         "model": "gemini-2.0-flash",

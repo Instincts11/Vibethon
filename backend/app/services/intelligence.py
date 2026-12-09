@@ -575,7 +575,7 @@ def _compose_response(question: str, intent: str, period: str, result: dict) -> 
         items = categories["items"]
         label = categories["period"]["label"].lower()
         if items:
-            answer = f"You spent {_rupees(categories['total'])} across {len(items)} categories in {label}. Here's the breakup:"
+            answer = f"You spent {_rupees(categories['total'])} across {len(items)} {'category' if len(items) == 1 else 'categories'} in {label}. Here's the breakup:"
             insights = [f"{item['name']} — {_rupees(item['amount'])} ({item['share']}%)" for item in items[:6]]
             if len(items) > 6:
                 rest = sum(Decimal(item["amount"]) for item in items[6:])
