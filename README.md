@@ -4,7 +4,7 @@
 
 # FinTwin AI
 
-## 💜 Your money has answers. Now you can just ask.
+## 💜 Every "what if?" about your money, answered honestly.
 
 <a href="#%EF%B8%8F-how-the-ai-stays-honest"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=22&duration=2800&pause=900&color=A855F7&center=true&vCenter=true&width=640&lines=Every+number+computed.+Never+guessed.;Will+I+make+rent+if+my+salary+is+late%3F;Simulate+life+decisions+before+you+make+them.;Just+ask+out+loud%3A+voice+built+in." alt="Every number computed. Never guessed." /></a>
 
