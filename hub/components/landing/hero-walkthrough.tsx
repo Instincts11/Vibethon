@@ -1,5 +1,6 @@
 import { Bell, Check, ChevronDown, Percent, Search, Shield, Sparkles, Wallet } from "lucide-react";
 import { BrandIcon } from "@/components/brand/logo";
+import { HeroAvatar, HeroGreeting } from "@/components/landing/hero-greeting";
 
 const PAGES = ["Overview", "Finances", "Intelligence", "Simulations"] as const;
 
@@ -38,14 +39,14 @@ export function HeroWalkthrough() {
           <div className="ml-auto flex items-center gap-2 text-slate-400 dark:text-zinc-500">
             <Search className="h-3.5 w-3.5" />
             <Bell className="h-3.5 w-3.5" />
-            <span className="h-6 w-6 overflow-hidden rounded-full bg-gradient-to-br from-violet-300 to-violet-600" />
+            <HeroAvatar />
           </div>
         </div>
 
         <div className="relative min-h-[380px] rounded-[24px] bg-[var(--ft-card-soft)] p-4 dark:bg-[#161618] sm:min-h-[420px] sm:p-5">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-2xl">Good evening, Bhanu Priya! 👋</p>
+            <div className="min-w-0">
+              <HeroGreeting />
               <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">Here&apos;s your financial snapshot for November.</p>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-violet-700 ring-1 ring-violet-100 dark:bg-[#111113] dark:text-violet-300 dark:ring-white/10">

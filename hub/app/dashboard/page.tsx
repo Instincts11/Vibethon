@@ -28,6 +28,7 @@ import { inkStyle } from "@/lib/ink";
 import { formatCompactINR, formatINR, moneyToneClass } from "@/lib/money";
 import { useOverview } from "@/hooks/use-overview";
 import { useAuth } from "@/lib/auth";
+import { timeGreeting } from "@/lib/greeting";
 
 type ActivityTab = "transactions" | "bills" | "budgets" | "anomalies";
 
@@ -77,7 +78,7 @@ export default function OverviewPage() {
   }
 
   const savings = data.kpis.savings_rate ? `${data.kpis.savings_rate}%` : "Unavailable";
-  const greeting = timeGreeting();
+  const greeting = timeGreeting(new Date().getHours());
   const budgetCategories = data.budgets.flatMap((budget) => budget.categories);
   const ledgerRows = (txns.data?.items?.length ? txns.data.items : data.recent_transactions).slice(0, 12);
   const billTotal = data.upcoming_bills.reduce((sum, bill) => sum + Number(bill.expected_amount || 0), 0);
@@ -1810,13 +1811,6 @@ function buildCategoryRows(
     barLabel: `${item.share.toFixed(0)}% of spend`,
     caption: "Period spend",
   }));
-}
-
-function timeGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
 }
 
 function changeHint(value: number | null) {
